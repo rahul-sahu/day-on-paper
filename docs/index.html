@@ -39,8 +39,9 @@
   .previews img.p2 { transform: rotate(1.5deg) translateY(1.75rem); }
   .previews img:hover { transform: scale(1.04); position: relative; z-index: 1; }
 
-  footer { text-align: center; padding: 2rem 1.5rem 2.5rem; font: .9rem/1.6 "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
-  footer a { color: var(--ink); }
+  .top { text-align: center; padding: .7rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,.08);
+         font: .82rem/1.5 "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .top a { color: var(--ink); }
 
   @media (max-width: 820px) {
     main { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; }
@@ -54,6 +55,7 @@
 </style>
 </head>
 <body>
+  <div class="top">This is an open source project. Want to contribute? <a href="https://github.com/rahul-sahu/day-on-paper/pulls">Create a PR on GitHub</a>.</div>
   <main>
     <section>
       <h1>Day <em>on</em> Paper</h1>
@@ -68,9 +70,5 @@
       <img class="p2" src="page-2.png" alt="Page 2: birthdays, to-do list, puzzles and tear-off coupons">
     </section>
   </main>
-  <footer>
-    This is an open source project.<br>
-    Want to contribute? <a href="https://github.com/rahul-sahu/day-on-paper/pulls">Create a PR on GitHub</a>.
-  </footer>
 </body>
 </html>
