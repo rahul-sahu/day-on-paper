@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day on Paper</title>
-<meta name="claude:search" content="Minimal landing page for Day on Paper, an open source project that prints a personal two-page morning newspaper. It shows the title, a one-line description, two buttons (Connect with Claude, Host on Local AI) and two newspaper page previews side by side (a swipeable row on phones) on a warm paper background. Like a product homepage or GitHub Pages site.">
+<meta name="claude:search" content="Minimal landing page for Day on Paper, an open source project that prints a personal two-page morning newspaper. It shows the title, a one-line description, two buttons (Connect with Claude, which reveals a one-line Claude Code setup command with a Copy button, and Host on Local AI) and two newspaper page previews side by side (a swipeable row on phones) on a warm paper background. Like a product homepage or GitHub Pages site.">
 
 <meta name="description" content="Print a fun, two-page morning newspaper made just for you: your schedule, your people, delightful news, and puzzles.">
 <meta property="og:title" content="Day on Paper">
@@ -26,10 +26,24 @@
   p.lede { font-size: 1.25rem; line-height: 1.55; margin: 0 0 2.25rem; max-width: 30rem; }
 
   .cta { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .cta a { font: 600 .95rem/1 "Helvetica Neue", Arial, sans-serif; text-decoration: none; letter-spacing: .02em;
-           padding: .95rem 1.4rem; border: 1.5px solid var(--ink); color: var(--ink); transition: transform .15s; }
-  .cta a.primary { background: var(--ink); color: var(--paper); }
-  .cta a:hover { transform: translateY(-2px); }
+  .cta a, .cta button { font: 600 .95rem/1 "Helvetica Neue", Arial, sans-serif; text-decoration: none; letter-spacing: .02em;
+           padding: .95rem 1.4rem; border: 1.5px solid var(--ink); color: var(--ink); background: transparent;
+           cursor: pointer; transition: transform .15s; }
+  .cta .primary { background: var(--ink); color: var(--paper); }
+  .cta a:hover, .cta button:hover { transform: translateY(-2px); }
+  .cta :focus-visible, .setup button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* Claude Code one-liner */
+  .setup { margin-top: 1rem; max-width: 34rem; border: 1.5px solid var(--ink); background: #fff; }
+  .setup[hidden] { display: none; }
+  .setup .row { display: flex; align-items: stretch; }
+  .setup code { flex: 1; min-width: 0; padding: .85rem 1rem; font: .82rem/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+                overflow-wrap: anywhere; user-select: all; }
+  .setup button { border: 0; border-left: 1.5px solid var(--ink); background: var(--ink); color: var(--paper);
+                  font: 600 .85rem/1 "Helvetica Neue", Arial, sans-serif; padding: 0 1.1rem; cursor: pointer; min-width: 5.5rem; }
+  .setup small { display: block; border-top: 1px solid rgba(0,0,0,.1); padding: .55rem 1rem;
+                 font: .78rem/1.4 "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .setup small a { color: var(--ink); }
 
   /* both pages fully visible, side by side; a swipeable row on phones */
   .previews { display: flex; gap: 1.25rem; align-items: flex-start; padding: 1rem 0 2rem; }
@@ -61,8 +75,15 @@
       <h1>Day <em>on</em> Paper</h1>
       <p class="lede">Print a fun, two-page morning newspaper made just for you: your schedule, your people, delightful news, and puzzles.</p>
       <div class="cta">
-        <a class="primary" href="https://github.com/rahul-sahu/day-on-paper#option-a-with-claude">Connect with Claude</a>
+        <button class="primary" id="cc" type="button" aria-expanded="false" aria-controls="setup">Connect with Claude</button>
         <a href="https://github.com/rahul-sahu/day-on-paper#option-b-with-local-ai-private-free-offline">Host on Local AI</a>
+      </div>
+      <div class="setup" id="setup" hidden>
+        <div class="row">
+          <code id="cmd">claude "Set up Day on Paper from https://github.com/rahul-sahu/day-on-paper and connect it to Claude Desktop"</code>
+          <button id="copy" type="button">Copy</button>
+        </div>
+        <small>Paste in Terminal. Needs <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a>.</small>
       </div>
     </section>
     <section class="previews" aria-label="Sample edition">
@@ -70,5 +91,28 @@
       <img class="p2" src="page-2.png" alt="Page 2: birthdays, to-do list, puzzles and tear-off coupons">
     </section>
   </main>
+<script>
+{
+  const cc = document.getElementById('cc'), panel = document.getElementById('setup');
+  const copy = document.getElementById('copy'), cmd = document.getElementById('cmd');
+  cc.addEventListener('click', () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    cc.setAttribute('aria-expanded', String(open));
+    if (open) copy.focus();
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cmd.textContent);
+      copy.textContent = 'Copied';
+    } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(cmd);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = 'Press ⌘C';
+    }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+  });
+}
+</script>
 </body>
 </html>
