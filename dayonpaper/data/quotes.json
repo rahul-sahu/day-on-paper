@@ -1,0 +1,140 @@
+[
+{
+"mood": "great",
+"text": "Against the assault of laughter nothing can stand.",
+"author": "Mark Twain",
+"work": "The Mysterious Stranger"
+},
+{
+"mood": "great",
+"text": "Forever is composed of nows.",
+"author": "Emily Dickinson",
+"work": "poem"
+},
+{
+"mood": "great",
+"text": "Let your life lightly dance on the edges of Time like dew on the tip of a leaf.",
+"author": "Rabindranath Tagore",
+"work": "Stray Birds"
+},
+{
+"mood": "great",
+"text": "How far that little candle throws his beams! So shines a good deed in a weary world.",
+"author": "William Shakespeare",
+"work": "The Merchant of Venice"
+},
+{
+"mood": "great",
+"text": "Optimism is the faith that leads to achievement.",
+"author": "Helen Keller",
+"work": "Optimism"
+},
+{
+"mood": "good",
+"text": "Well done is better than well said.",
+"author": "Benjamin Franklin",
+"work": "Poor Richard's Almanack"
+},
+{
+"mood": "good",
+"text": "Begin at once to live, and count each separate day as a separate life.",
+"author": "Seneca",
+"work": "Letters to Lucilius"
+},
+{
+"mood": "good",
+"text": "All life is an experiment. The more experiments you make the better.",
+"author": "Ralph Waldo Emerson",
+"work": "Journals"
+},
+{
+"mood": "good",
+"text": "Do what you can, with what you have, where you are.",
+"author": "Theodore Roosevelt",
+"work": "An Autobiography"
+},
+{
+"mood": "good",
+"text": "A journey of a thousand miles begins with a single step.",
+"author": "Lao Tzu",
+"work": "Tao Te Ching"
+},
+{
+"mood": "meh",
+"text": "If you shed tears when you miss the sun, you also miss the stars.",
+"author": "Rabindranath Tagore",
+"work": "Stray Birds"
+},
+{
+"mood": "meh",
+"text": "Hope is the thing with feathers that perches in the soul.",
+"author": "Emily Dickinson",
+"work": "poem"
+},
+{
+"mood": "meh",
+"text": "Our doubts are traitors, and make us lose the good we oft might win by fearing to attempt.",
+"author": "William Shakespeare",
+"work": "Measure for Measure"
+},
+{
+"mood": "meh",
+"text": "Faith is the bird that feels the light and sings when the dawn is still dark.",
+"author": "Rabindranath Tagore",
+"work": "Fireflies"
+},
+{
+"mood": "meh",
+"text": "Simplify, simplify.",
+"author": "Henry David Thoreau",
+"work": "Walden"
+},
+{
+"mood": "tired",
+"text": "Rest is not idleness.",
+"author": "John Lubbock",
+"work": "The Use of Life"
+},
+{
+"mood": "tired",
+"text": "Sleep that knits up the ravell'd sleeve of care.",
+"author": "William Shakespeare",
+"work": "Macbeth"
+},
+{
+"mood": "tired",
+"text": "Finish every day and be done with it. You have done what you could.",
+"author": "Ralph Waldo Emerson",
+"work": "letter to his daughter"
+},
+{
+"mood": "tired",
+"text": "Early to bed and early to rise, makes a man healthy, wealthy, and wise.",
+"author": "Benjamin Franklin",
+"work": "Poor Richard's Almanack"
+},
+{
+"mood": "stressed",
+"text": "We are more often frightened than hurt; and we suffer more from imagination than from reality.",
+"author": "Seneca",
+"work": "Letters to Lucilius"
+},
+{
+"mood": "stressed",
+"text": "There is nothing either good or bad, but thinking makes it so.",
+"author": "William Shakespeare",
+"work": "Hamlet"
+},
+{
+"mood": "stressed",
+"text": "The best way out is always through.",
+"author": "Robert Frost",
+"work": "A Servant to Servants"
+},
+{
+"mood": "stressed",
+"text": "Nothing is so fatiguing as the eternal hanging on of an uncompleted task.",
+"author": "William James",
+"work": "letter"
+}
+]

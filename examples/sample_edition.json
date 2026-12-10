@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-10",
+ "reader": "Alex",
+ "city": "Seattle",
+ "weather": {
+  "summary": "Showers",
+  "high": 46,
+  "low": 39,
+  "unit": "F",
+  "rain_pct": 80,
+  "uv": 1.2,
+  "gear": [
+   "umbrella",
+   "jacket"
+  ]
+ },
+ "quote": {
+  "text": "Rest is not idleness.",
+  "author": "John Lubbock",
+  "work": "The Use of Life",
+  "because": "For yesterday's 6 hours of meetings."
+ },
+ "poem": {
+  "kind": "haiku",
+  "title": "",
+  "lines": [
+   "Grey sky, quiet street",
+   "one umbrella opens wide",
+   "then a hundred more"
+  ]
+ },
+ "news_world": [
+  {
+   "headline": "Otters crack the pebble economy",
+   "summary": "Aquarium otters figured out that handing keepers a pebble earns a fish. Staff report inflation.",
+   "source": "The Example Gazette",
+   "topic": "Animals"
+  },
+  {
+   "headline": "Comet officially named after an office dog",
+   "summary": "Astronomers let their newest discovery carry the name of Biscuit, a beagle who 'supervised' every night shift.",
+   "source": "Example Science Wire",
+   "topic": "Space"
+  },
+  {
+   "headline": "Sourdough starter turns 150; bakery throws a party",
+   "summary": "The 1876 starter got candles, a cake made from itself, and a slightly confusing speech.",
+   "source": "Example Times",
+   "topic": "Food"
+  },
+  {
+   "headline": "Robot vacuum finishes a marathon, declines medal",
+   "summary": "An engineering club let it loop a track for 26.2 miles. It docked itself at the finish line.",
+   "source": "The Example Gazette",
+   "topic": "Science"
+  },
+  {
+   "headline": "Town swaps parking tickets for poems for a week",
+   "summary": "Officers left haiku on windshields instead of fines. Several drivers say they parked badly on purpose.",
+   "source": "Example Post",
+   "topic": "Good news"
+  },
+  {
+   "headline": "Climate talks end with a deal before sunrise",
+   "summary": "Negotiators agreed to fund adaptation projects after talks ran overnight. Details due next week.",
+   "source": "Example Wire",
+   "topic": "World"
+  }
+ ],
+ "news_local": [
+  {
+   "headline": "Fog delay turns ferry into a 200-person choir",
+   "summary": "Stuck mid-sound for an hour, passengers sang through three sea shanties and one very long ballad.",
+   "source": "Example Local",
+   "topic": "Ferries"
+  },
+  {
+   "headline": "Library's 'borrow a telescope' waitlist hits 900",
+   "summary": "The program lends portable telescopes for two weeks. Clear skies not included.",
+   "source": "Example Local",
+   "topic": "Libraries"
+  },
+  {
+   "headline": "Rainy-day coffee discount is back; baristas brace",
+   "summary": "Caf\u00e9s knock a dollar off when it rains before 9am. Which, here, is most days.",
+   "source": "Example Local",
+   "topic": "Coffee"
+  }
+ ],
+ "schedule": [
+  {
+   "start": "09:00",
+   "end": "09:15",
+   "title": "Team standup"
+  },
+  {
+   "start": "09:30",
+   "end": "10:30",
+   "title": "Q1 launch plan review",
+   "important": true,
+   "with": [
+    "Maya",
+    "Dana"
+   ],
+   "note": "Settle the pricing tier and name a launch owner; bring the comparison table."
+  },
+  {
+   "start": "10:00",
+   "end": "11:00",
+   "title": "Partner pricing sync",
+   "important": true,
+   "with": [
+    "Lee"
+   ],
+   "note": "Review the revised co-marketing timeline before the call."
+  },
+  {
+   "start": "11:00",
+   "end": "12:00",
+   "title": "Focus block"
+  },
+  {
+   "start": "12:00",
+   "end": "13:00",
+   "title": "Lunch"
+  },
+  {
+   "start": "15:00",
+   "end": "15:30",
+   "title": "1:1 with Marcus",
+   "with": [
+    "Marcus"
+   ]
+  },
+  {
+   "start": "16:30",
+   "end": "17:15",
+   "title": "Interview loop debrief",
+   "important": true,
+   "with": [
+    "Ana",
+    "Omar",
+    "Kim"
+   ],
+   "note": "Three candidates, one strong yes so far; come with a hire/no-hire call."
+  }
+ ],
+ "all_day": [
+  "Holiday party"
+ ],
+ "markets": [
+  {
+   "symbol": "AMZN",
+   "price": 231.4,
+   "change_pct": 1.1,
+   "shares": 10
+  },
+  {
+   "symbol": "NVDA",
+   "price": 182.75,
+   "change_pct": -6.3,
+   "shares": 5
+  },
+  {
+   "symbol": "VOO",
+   "price": 612.55,
+   "change_pct": 0.2,
+   "shares": 3
+  }
+ ],
+ "market_flags": [
+  "NVDA fell 6.3% (your alert: \u00b15%)."
+ ],
+ "occasions": [
+  {
+   "name": "Lena",
+   "kind": "birthday",
+   "when": "Today",
+   "days_away": 0
+  },
+  {
+   "name": "Sam & Jordan",
+   "kind": "anniversary",
+   "when": "Dec 14",
+   "days_away": 4,
+   "detail": "8th anniversary",
+   "gift_idea": "A two-player board game and a picnic blanket."
+  },
+  {
+   "name": "Mom",
+   "kind": "birthday",
+   "when": "Dec 21",
+   "days_away": 11,
+   "detail": "turns 64",
+   "gift_idea": "A herb garden kit and a new mystery novel."
+  }
+ ]
+}

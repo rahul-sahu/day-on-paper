@@ -1,0 +1,154 @@
+"""`dayonpaper` command line.
+
+  dayonpaper init             write ~/.dayonpaper/config.toml
+  dayonpaper calendar-auth    one-time Google sign-in for the calendar server
+  dayonpaper doctor           check model, calendar, printer, PDF engine
+  dayonpaper run              make (and print) today's paper
+  dayonpaper run --demo       no model, no calendar: see the paper in 30 seconds
+  dayonpaper mood tired       log how today felt (great, good, meh, tired, stressed)
+  dayonpaper printers         list printers
+  dayonpaper schedule 06:00   print every morning (macOS)
+  dayonpaper unschedule
+  dayonpaper mcp              run the MCP server (for Claude Desktop etc.)
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+import httpx
+
+from . import config as config_mod
+
+
+def _doctor(cfg) -> int:
+    ok = True
+
+    def line(good, msg, fix=""):
+        nonlocal ok
+        ok &= bool(good)
+        print(("  ✓ " if good else "  ✗ ") + msg + ("" if good or not fix else f"\n      → {fix}"))
+
+    print("Day on Paper doctor")
+    m = cfg.model
+    if m.get("provider") == "ollama":
+        try:
+            tags = httpx.get(m.get("ollama_url", "http://localhost:11434").rstrip("/") + "/api/tags", timeout=3).json()
+            names = [t["name"] for t in tags.get("models", [])]
+            line(True, "Ollama is running")
+            want = m.get("name", "")
+            line(any(n == want or n.split(":")[0] == want for n in names), f"model {want} is pulled", f"ollama pull {want}")
+        except Exception:
+            line(False, "Ollama is running", "Install from ollama.com and open the app (or `ollama serve`)")
+    elif m.get("provider") == "claude":
+        line(bool(os.environ.get("ANTHROPIC_API_KEY")), "ANTHROPIC_API_KEY is set", "export ANTHROPIC_API_KEY=...")
+    else:
+        line(True, "demo mode (no model)")
+
+    cal = cfg.calendar
+    if cal.get("enabled"):
+        line(shutil.which(cal.get("command", "npx")), f"{cal.get('command', 'npx')} is installed", "brew install node")
+        cred = Path(cal.get("credentials", "")).expanduser()
+        line(cred.exists(), f"Google OAuth credentials at {cred}",
+             "Create a Desktop OAuth client in Google Cloud (Calendar API enabled), download the JSON to this path")
+        tok = Path(os.environ.get("GOOGLE_CALENDAR_MCP_TOKEN_PATH",
+                                  Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "google-calendar-mcp" / "tokens.json"))
+        line(tok.exists(), "signed in to Google Calendar", "dayonpaper calendar-auth")
+    else:
+        line(True, "calendar disabled")
+
+    try:
+        import weasyprint  # noqa: F401
+        line(True, "PDF engine (WeasyPrint)")
+    except Exception:
+        line(False, "PDF engine (WeasyPrint)", "brew install pango && pip install weasyprint")
+
+    if cfg.printer.get("enabled"):
+        from .printing import list_printers
+        lp = list_printers()
+        want = cfg.printer.get("name") or lp.get("default")
+        line(want and want in lp["printers"], f"printer {want or '(no default)'} available",
+             "Set [printer] name to one of: " + ", ".join(lp["printers"]) if lp["printers"] else "Add a printer in System Settings")
+    print("All good." if ok else "Fix the ✗ items above, then run `dayonpaper run`.")
+    return 0 if ok else 1
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="dayonpaper", description="Your day on paper.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init")
+    sub.add_parser("doctor")
+    sub.add_parser("calendar-auth")
+    sub.add_parser("printers")
+    md = sub.add_parser("mood", help="log how today felt: great, good, meh, tired, stressed")
+    md.add_argument("feeling")
+    r = sub.add_parser("run")
+    r.add_argument("--demo", action="store_true", help="no model, no calendar")
+    r.add_argument("--no-print", action="store_true")
+    r.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    s = sub.add_parser("schedule")
+    s.add_argument("at", help="HH:MM, 24-hour")
+    sub.add_parser("unschedule")
+    sub.add_parser("mcp")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "init":
+        p = config_mod.init()
+        print(f"Config at {p}. Edit it, then run `dayonpaper doctor`.")
+        return 0
+    if a.cmd == "mcp":
+        from .server import mcp
+        mcp.run("stdio")
+        return 0
+    if a.cmd == "mood":
+        from .mood import log_mood, quote_for
+        from datetime import timedelta
+        try:
+            m = log_mood(a.feeling)
+        except ValueError as e:
+            print(e)
+            return 1
+        print(f"Noted: today felt {m}. Tomorrow's paper opens with something for that.")
+        return 0
+    if a.cmd == "printers":
+        from .printing import list_printers
+        print(list_printers())
+        return 0
+    if a.cmd == "unschedule":
+        from .schedule import uninstall
+        print(uninstall())
+        return 0
+
+    if a.cmd == "run" and a.demo and not config_mod.CONFIG_PATH.exists():
+        cfg = config_mod.Config(reader=None, city=None)
+    else:
+        cfg = config_mod.load()
+
+    if a.cmd == "doctor":
+        return _doctor(cfg)
+    if a.cmd == "calendar-auth":
+        env = dict(os.environ, GOOGLE_OAUTH_CREDENTIALS=str(Path(cfg.calendar.get("credentials", "")).expanduser()))
+        return subprocess.call(["npx", "-y", "@cocal/google-calendar-mcp", "auth"], env=env)
+    if a.cmd == "schedule":
+        from .schedule import install
+        for m in install(a.at, cfg.out / "logs"):
+            print(m)
+        return 0
+    if a.cmd == "run":
+        from .runner import run
+        if a.demo:
+            cfg.model = {"provider": "demo"}
+            cfg.calendar = {**cfg.calendar, "enabled": False}
+        result = run(cfg, day=date.fromisoformat(a.date) if a.date else None,
+                     do_print=False if a.no_print else None)
+        return 0 if result.get("html_path") else 1
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,53 @@
+{
+"adventures": {
+"any": [
+"Take a different route home and spot three things you've never noticed.",
+"Order something you've never tried at your usual coffee place.",
+"Text someone you haven't talked to in a year. Just: thinking of you.",
+"Eat lunch away from every screen. Yes, every one.",
+"Learn the name of someone you see every day but have never met.",
+"Ask a coworker what they're secretly great at.",
+"Cook one dish from a cuisine you've never cooked.",
+"Leave a book you've finished somewhere for a stranger to find.",
+"Play a song you loved at 16, start to finish, no skipping.",
+"Spend ten minutes doing absolutely nothing. Set a timer.",
+"Write a three-line letter to yourself, one year from now.",
+"Find the oldest building within a ten-minute walk."
+],
+"rainy": [
+"Visit a bookstore and buy the book with the best first line.",
+"Find a caf\u00e9 you've never been to and stay for one full chapter.",
+"Crack a window and listen to the rain for two whole minutes.",
+"Make the fanciest hot drink your kitchen allows.",
+"Walk in the rain for five minutes. Umbrella optional."
+],
+"sunny": [
+"Eat lunch outside, even if it's just a bench.",
+"Take a 15-minute walk with no destination and no podcast.",
+"Find the best view within a mile and stand there for one minute.",
+"Photograph one beautiful thing and send it to someone."
+],
+"cold": [
+"Find the coziest corner in your neighbourhood and claim it for 20 minutes.",
+"Make soup from whatever is in the fridge."
+]
+},
+"compliments": [
+"You make hard things look easy.",
+"Your energy changes a room, in the best way.",
+"I always learn something when I talk to you.",
+"You're the person people are glad to see.",
+"Your questions make everyone think better.",
+"You have great taste. In everything.",
+"You handle pressure with real grace.",
+"You make people feel heard.",
+"Your laugh is contagious.",
+"You're braver than you give yourself credit for.",
+"Things just work better when you're involved.",
+"You notice the details everyone else misses.",
+"You explain things so they finally make sense.",
+"Your kindness is not small. It travels.",
+"You bring out the best in people.",
+"You're genuinely fun to be around."
+]
+}

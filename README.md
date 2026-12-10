@@ -1,0 +1,107 @@
+# Day on Paper
+
+**Your day, printed.** A fun, two-page morning newspaper made just for you: your schedule, your
+people, delightful news, and puzzles. Written by AI (Claude, or a model running privately on your
+own computer) and printed before you wake up.
+
+| Page 1 | Page 2 |
+|---|---|
+| ![page 1](examples/sample.png) | ![page 2](examples/sample-page2.png) |
+
+<sub>The sample uses made-up stories and people. [Download the sample PDF](examples/sample.pdf).</sub>
+
+## What's in it
+
+- **A gratitude prompt** to start the day, with a quote picked for how yesterday went
+- **Weather**, plus what to bring: umbrella, jacket, coat or sunglasses
+- **Your Day**: a "calendar forecast" ("Heavy meeting front, clearing after 3pm"), every event, and short briefs for the important ones
+- **Fun news**: quirky, surprising, good-news stories first, tuned to your interests, plus your city
+- **Birthdays & anniversaries** for the next 15 days, with gift ideas
+- **Your stocks** (optional), with alerts from *your own* rules, never AI advice
+- **A haiku** about your day, a **to-do list**, **puzzles** (chess, riddle, sudoku or word search)
+- **Tear-off coupons**: a tiny adventure for today, and a compliment to pass on
+- **Answers**, printed upside down
+
+AI only writes the words. Schedules, prices, weather, puzzles and layout are handled by code, so
+the paper can't invent a meeting or a stock price.
+
+## Setup
+
+You'll need a Mac (Linux works too), Python 3.11+, and [Homebrew](https://brew.sh).
+
+```bash
+brew install pango node
+git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+dayonpaper init                     # creates ~/.dayonpaper/config.toml: add your name, city, interests, people
+dayonpaper run --demo --no-print    # see a paper in 30 seconds, no AI or accounts needed
+```
+
+Then pick how the paper gets written.
+
+### Option A: with Claude
+
+**Claude Desktop** (uses the calendar and apps you've already connected in Claude):
+
+1. Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, using the path from `which dayonpaper-mcp`:
+   ```json
+   { "mcpServers": { "day-on-paper": { "command": "/full/path/to/.venv/bin/dayonpaper-mcp" } } }
+   ```
+2. Restart Claude Desktop and ask: **"Make today's Day on Paper and print it."**
+
+**Or fully automatic with the Claude API:** set `provider = "claude"` in your config,
+run `pip install -e ".[claude]"` and `export ANTHROPIC_API_KEY=...`, then follow the calendar and schedule steps below.
+
+### Option B: with local AI (private, free, offline)
+
+1. Install [Ollama](https://ollama.com) and download a model:
+   ```bash
+   ollama pull gemma4:e4b          # 16GB Mac; use gemma4:26b if you have 24GB+ RAM
+   ```
+2. In `~/.dayonpaper/config.toml`, keep `provider = "ollama"`.
+3. Connect Google Calendar (one time, ~10 minutes):
+   - In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
+   - Under **OAuth consent screen**, choose External and add yourself as a test user.
+   - Under **Credentials**, create an **OAuth client ID** (type: Desktop app) and download the JSON.
+   - Save it as `~/.dayonpaper/gcp-oauth.keys.json`, then run `dayonpaper calendar-auth`.
+4. Check everything and print:
+   ```bash
+   dayonpaper doctor                # tells you exactly what's missing
+   dayonpaper run                   # makes today's paper and prints it two-sided
+   dayonpaper schedule 06:00        # every morning from now on
+   ```
+
+The calendar is read-only: Day on Paper can't change anything on it.
+
+## Make it yours
+
+Everything lives in `~/.dayonpaper/config.toml`:
+
+```toml
+[news]
+interests = ["space", "science", "animals", "food"]
+tone = "fun"                        # or "serious"
+
+[[people]]
+name = "Mom"
+birthday = "1962-12-21"             # include the year to show their age
+likes = "gardening, mystery novels"
+
+[puzzles]
+prefer = ["chess", "riddle"]        # any two: chess, riddle, sudoku, wordsearch
+
+[finance]
+enabled = false                     # turn on to track your stocks
+```
+
+Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will be picked for it.
+
+## For developers
+
+- `pytest -q` runs the test suite; the calendar and model are faked, so no accounts are needed.
+- Every chess puzzle is machine-verified to have exactly one solution (`python tools/gen_chess.py`).
+- The same engine runs as an MCP server (`dayonpaper-mcp`, or `--http` for ChatGPT and Gemini connectors).
+
+MIT licensed. Built with [python-chess](https://python-chess.readthedocs.io), [WeasyPrint](https://weasyprint.org),
+[Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp).
