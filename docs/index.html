@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day on Paper</title>
+<meta name="description" content="Print a fun, two-page morning newspaper made just for you: your schedule, your people, delightful news, and puzzles.">
+<meta property="og:title" content="Day on Paper">
+<meta property="og:description" content="Print a fun, two-page morning newspaper made just for you: your schedule, your people, delightful news, and puzzles.">
+<meta property="og:image" content="https://rahul-sahu.github.io/day-on-paper/page-1.png">
+<style>
+  :root { --ink: #111; --paper: #f6f4ef; --muted: #6b6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: Georgia, "Times New Roman", serif;
+         display: flex; flex-direction: column; min-height: 100vh; }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem;
+         max-width: 1120px; width: 100%; margin: 0 auto; padding: 4rem 2rem 2rem; }
+
+  h1 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: .95; margin: 0 0 1.5rem; letter-spacing: -.01em;
+       border-bottom: 4px double var(--ink); padding-bottom: 1.25rem; }
+  h1 em { font-weight: 400; }
+  p.lede { font-size: 1.25rem; line-height: 1.55; margin: 0 0 2.25rem; max-width: 30rem; }
+
+  .cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .cta a { font: 600 .95rem/1 "Helvetica Neue", Arial, sans-serif; text-decoration: none; letter-spacing: .02em;
+           padding: .95rem 1.4rem; border: 1.5px solid var(--ink); color: var(--ink); transition: transform .15s; }
+  .cta a.primary { background: var(--ink); color: var(--paper); }
+  .cta a:hover { transform: translateY(-2px); }
+
+  .previews { position: relative; height: min(78vh, 640px); }
+  .previews img { position: absolute; width: 62%; background: #fff; box-shadow: 0 18px 40px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+                  transition: transform .3s; }
+  .previews img.p2 { right: 0; top: 8%; transform: rotate(4deg); }
+  .previews img.p1 { left: 0; top: 0; transform: rotate(-3deg); z-index: 1; }
+  .previews:hover img.p1 { transform: rotate(-5deg) translateX(-12px); }
+  .previews:hover img.p2 { transform: rotate(6deg) translateX(12px); }
+
+  footer { text-align: center; padding: 2rem 1.5rem 2.5rem; font: .9rem/1.6 "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  footer a { color: var(--ink); }
+
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 2.5rem; }
+    .previews { height: 118vw; max-height: 560px; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Day <em>on</em> Paper</h1>
+      <p class="lede">Print a fun, two-page morning newspaper made just for you: your schedule, your people, delightful news, and puzzles.</p>
+      <div class="cta">
+        <a class="primary" href="https://github.com/rahul-sahu/day-on-paper#option-a-with-claude">Connect with Claude</a>
+        <a href="https://github.com/rahul-sahu/day-on-paper#option-b-with-local-ai-private-free-offline">Host on Local AI</a>
+      </div>
+    </section>
+    <section class="previews" aria-label="Sample edition">
+      <img class="p2" src="page-2.png" alt="Page 2: birthdays, to-do list, puzzles and tear-off coupons">
+      <img class="p1" src="page-1.png" alt="Page 1: gratitude prompt, calendar forecast, schedule and news">
+    </section>
+  </main>
+  <footer>
+    This is an open source project.<br>
+    Want to contribute? <a href="https://github.com/rahul-sahu/day-on-paper/pulls">Create a PR on GitHub</a>.
+  </footer>
+</body>
+</html>
