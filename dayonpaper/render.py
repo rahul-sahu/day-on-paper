@@ -9,7 +9,9 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from markupsafe import Markup
 
 from . import coupons, puzzles
+from .fontcss import font_face_css
 from .forecast import calendar_forecast
+from .pdf import PdfError, html_to_pdf
 from .schema import Edition
 
 for _name in ("weasyprint", "fontTools"):  # keep stdio MCP output clean
@@ -86,19 +88,18 @@ def build(edition: Edition, model_label: str = "unknown", out: Path | None = Non
         important=[x for x in edition.schedule if x.important], ampm=_ampm, puzzles=pz,
         portfolio=_portfolio(edition), model_label=model_label,
         adventure=coupons.tiny_adventure(d, edition.weather.model_dump() if edition.weather else None),
-        compliment=coupons.compliment(d))
+        compliment=coupons.compliment(d), fonts=font_face_css())
 
     stem = f"dayonpaper-{d.isoformat()}"
     html_path = out / f"{stem}.html"
     html_path.write_text(html, encoding="utf-8")
 
     result = {"html_path": str(html_path), "pdf_path": None, "pages": None}
+    pdf_path = out / f"{stem}.pdf"
     try:
-        from weasyprint import HTML
-        doc = HTML(string=html, base_url=str(out)).render()
-        pdf_path = out / f"{stem}.pdf"
-        doc.write_pdf(pdf_path)
-        result.update(pdf_path=str(pdf_path), pages=len(doc.pages))
-    except ImportError:
-        result["note"] = "Install weasyprint for PDF output; HTML was written and prints well from a browser."
+        r = html_to_pdf(html_path, pdf_path)
+        result.update(pdf_path=str(pdf_path), pages=r["pages"], engine=r["engine"])
+    except PdfError as e:
+        result["note"] = ("No PDF engine found, so only the HTML was written (it prints well from any browser). "
+                          f"Install Google Chrome to get PDFs and automatic printing. Details: {e}")
     return result

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Day on Paper · {{ e.date.strftime('%A, %B %-d, %Y') }}</title>
+<style>{{ fonts|safe }}</style>
 <style>
   @page { size: Letter; margin: 0.42in 0.5in; }
   * { box-sizing: border-box; }
-  body { font-family: Georgia, "Times New Roman", serif; color: #111; font-size: 9.4pt; line-height: 1.3; margin: 0; }
-  .sans { font-family: "Helvetica Neue", Arial, sans-serif; }
+  body { font-family: "DOP Serif", Georgia, "Times New Roman", serif; color: #111; font-size: 9.4pt; line-height: 1.3; margin: 0; }
+  .sans { font-family: "DOP Sans", "Helvetica Neue", Arial, sans-serif; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
-  h2 { font: 700 8.6pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1.2px;
+  h2 { font: 700 8.6pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1.2px;
        border-bottom: 1.5px solid #111; margin: 0 0 6px; padding-bottom: 2px; }
   h2 small { font-weight: 400; letter-spacing: .4px; text-transform: none; color: #555; }
   .empty { color: #666; font-style: italic; font-size: 8.6pt; margin: 0 0 8px; }
@@ -18,43 +19,43 @@
 
   /* masthead */
   .mast { display: flex; align-items: center; border-bottom: 3px double #111; padding-bottom: 6px; margin-bottom: 8px; }
-  .mast .l, .mast .r { width: 1.95in; font: 7.8pt/1.35 "Helvetica Neue", Arial, sans-serif; }
+  .mast .l, .mast .r { width: 1.95in; font: 7.8pt/1.35 "DOP Sans", "Helvetica Neue", Arial, sans-serif; }
   .mast .l { text-transform: uppercase; letter-spacing: .6px; }
   .mast .r { text-align: right; }
   .mast h1 { flex: 1; text-align: center; font-size: 38pt; margin: 0; font-weight: 700; letter-spacing: .5px; }
   .mast h1 em { font-weight: 400; }
-  .wx-big { font: 700 15pt Georgia, serif; }
+  .wx-big { font: 700 15pt "DOP Serif", Georgia, serif; }
   .wx-sum { font-size: 8pt; }
   .gear { margin-top: 3px; }
-  .gear span { display: inline-block; margin-left: 6px; font: 700 7.4pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .4px; }
+  .gear span { display: inline-block; margin-left: 6px; font: 700 7.4pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .4px; }
   .gear svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 2px; }
 
   /* 1. gratitude */
   .grat { display: flex; gap: 18px; border-bottom: 1px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
   .grat .ask { flex: 1.35; }
-  .grat .q { font: italic 700 15pt/1.2 Georgia, serif; margin-bottom: 2px; }
+  .grat .q { font: italic 700 15pt/1.2 "DOP Serif", Georgia, serif; margin-bottom: 2px; }
   .grat .quote { flex: 1; border-left: 0.6px solid #aaa; padding-left: 14px; font-style: italic; font-size: 10.5pt; line-height: 1.35; align-self: center; }
-  .grat .quote .by { font: 7.4pt "Helvetica Neue", Arial, sans-serif; font-style: normal; color: #444; margin-top: 3px; }
+  .grat .quote .by { font: 7.4pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; font-style: normal; color: #444; margin-top: 3px; }
 
   /* 2. your day */
   .day { display: flex; gap: 16px; border-bottom: 1px solid #111; padding-bottom: 10px; margin-bottom: 10px; }
   .fc { width: 2.25in; background: #f0f0f0; padding: 7px 9px; }
-  .fc .k { font: 700 6.8pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: #555; }
-  .fc .cond { font: 700 14pt/1.1 Georgia, serif; margin: 2px 0 3px; }
+  .fc .k { font: 700 6.8pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: #555; }
+  .fc .cond { font: 700 14pt/1.1 "DOP Serif", Georgia, serif; margin: 2px 0 3px; }
   .fc .line { font-style: italic; font-size: 8.8pt; margin-bottom: 4px; }
-  .fc .d { font: 7.8pt/1.35 "Helvetica Neue", Arial, sans-serif; margin: 2px 0; padding-left: 9px; text-indent: -9px; }
+  .fc .d { font: 7.8pt/1.35 "DOP Sans", "Helvetica Neue", Arial, sans-serif; margin: 2px 0; padding-left: 9px; text-indent: -9px; }
   .agenda { flex: 1; }
   .bar { position: relative; margin: 2px 0 14px; border-bottom: 0.6px solid #777; }
   .bar .blk { position: absolute; height: 9px; background: #bbb; border-right: 1px solid #fff; }
   .bar .blk.imp { background: #111; }
-  .bar .tick { position: absolute; bottom: -11px; font: 6.4pt "Helvetica Neue", Arial, sans-serif; color: #666; transform: translateX(-50%); }
+  .bar .tick { position: absolute; bottom: -11px; font: 6.4pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; color: #666; transform: translateX(-50%); }
   .bar .tk { position: absolute; bottom: 0; height: 3px; border-left: 0.6px solid #777; }
   table.ag { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
   table.ag td { padding: 1.5px 0; vertical-align: top; }
-  table.ag td.tm { width: 0.95in; font: 7.8pt "Helvetica Neue", Arial, sans-serif; color: #444; padding-top: 2.5px; }
+  table.ag td.tm { width: 0.95in; font: 7.8pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; color: #444; padding-top: 2.5px; }
   table.ag tr.imp td.ti { font-weight: 700; }
   table.ag .note { font-weight: 400; font-style: italic; font-size: 8pt; color: #333; }
-  table.ag .with { font: 7.2pt "Helvetica Neue", Arial, sans-serif; color: #666; font-weight: 400; }
+  table.ag .with { font: 7.2pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; color: #666; font-weight: 400; }
   .allday { font-size: 7.8pt; margin-bottom: 4px; }
   .allday span { border: 0.5px solid #555; padding: 0 4px; margin-right: 3px; }
 
@@ -62,7 +63,7 @@
   .cols3 { columns: 3; column-gap: 14px; column-rule: 0.5px solid #aaa; margin-bottom: 8px; }
   .cols2 { columns: 2; column-gap: 14px; column-rule: 0.5px solid #aaa; margin-bottom: 8px; }
   .bite { break-inside: avoid; margin-bottom: 7px; }
-  .bite .topic { font: 6.8pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .8px; color: #555; }
+  .bite .topic { font: 6.8pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .8px; color: #555; }
   .bite h3 { font-size: 10.6pt; margin: 1px 0 2px; line-height: 1.15; }
   .bite p { margin: 0; font-size: 9pt; }
   .bite .src { font-size: 7.2pt; color: #555; font-style: italic; }
@@ -78,31 +79,31 @@
   .note { font-size: 8pt; margin: 4px 0; }
   .flag { font-size: 8pt; margin: 3px 0; padding-left: 10px; text-indent: -10px; }
   .occ { margin-bottom: 7px; font-size: 8.6pt; }
-  .occ .when { font: 700 7pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .6px; }
+  .occ .when { font: 700 7pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .6px; }
   .occ .when.today { background: #111; color: #fff; padding: 0 3px; }
   .occ .gift { font-style: italic; font-size: 8pt; color: #333; }
   .poem { margin-top: 10px; border-top: 1px solid #111; padding-top: 6px; text-align: center; }
   .poem .lines2 { font-style: italic; font-size: 10.5pt; line-height: 1.5; }
-  .poem .t { font: 700 7.6pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 3px; }
+  .poem .t { font: 700 7.6pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 3px; }
   .todo { list-style: none; margin: 0; padding: 0; }
   .todo li { border-bottom: 0.5px solid #999; height: 0.3in; position: relative; padding-left: 18px; }
   .todo li:before { content: ""; position: absolute; left: 0; bottom: 4px; width: 9px; height: 9px; border: 1px solid #333; }
 
   .pzrow { display: flex; gap: 18px; }
   .pz { flex: 1; }
-  .pz .prompt { font: 8.4pt "Helvetica Neue", Arial, sans-serif; margin-bottom: 4px; }
+  .pz .prompt { font: 8.4pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; margin-bottom: 4px; }
   .pz .board { text-align: center; }
   .pz .board svg { width: 2.4in; height: 2.4in; }
   .riddle { font-size: 13pt; line-height: 1.35; font-style: italic; margin: 6px 0 10px; }
   .scratch { border: 0.5px dashed #999; height: 1.2in; }
   table.sd { border-collapse: collapse; margin: 0 auto; }
-  table.sd td { width: 0.25in; height: 0.25in; border: 0.5px solid #777; text-align: center; font: 11pt "Helvetica Neue", Arial, sans-serif; }
+  table.sd td { width: 0.25in; height: 0.25in; border: 0.5px solid #777; text-align: center; font: 11pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; }
   table.sd tr:nth-child(3n) td { border-bottom: 2px solid #111; }
   table.sd tr:first-child td { border-top: 2px solid #111; }
   table.sd td:nth-child(3n) { border-right: 2px solid #111; }
   table.sd td:first-child { border-left: 2px solid #111; }
   table.ws { border-collapse: collapse; margin: 0 auto; }
-  table.ws td { width: 0.2in; height: 0.2in; text-align: center; font: 700 9pt "Courier New", monospace; }
+  table.ws td { width: 0.2in; height: 0.2in; text-align: center; font: 700 9pt "DOP Mono", "Courier New", monospace; }
   .words { font-size: 7.6pt; text-align: center; margin-top: 3px; }
 
   /* tear-off coupons */
@@ -111,14 +112,14 @@
   .cut .sc svg { width: 16px; height: 16px; }
   .coupons { display: flex; gap: 14px; }
   .coupon { flex: 1; border: 1.2px dashed #333; border-radius: 6px; padding: 8px 12px; }
-  .coupon .k { font: 700 7pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1.2px; }
-  .coupon .big { font: italic 700 12pt/1.25 Georgia, serif; margin: 4px 0 5px; }
-  .coupon .fine { font: 7.2pt "Helvetica Neue", Arial, sans-serif; color: #444; }
+  .coupon .k { font: 700 7pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: 1.2px; }
+  .coupon .big { font: italic 700 12pt/1.25 "DOP Serif", Georgia, serif; margin: 4px 0 5px; }
+  .coupon .fine { font: 7.2pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; color: #444; }
   .coupon .tally span { display: inline-block; width: 11px; height: 11px; border: 0.8px solid #333; margin-right: 3px; vertical-align: -2px; }
 
   .answers { margin-top: 10px; border-top: 1px solid #111; padding-top: 4px; transform: rotate(180deg);
-             font: 7.6pt "Helvetica Neue", Arial, sans-serif; color: #333; }
-  .foot { font-size: 6.6pt; color: #888; text-align: center; margin-top: 4px; font-family: "Helvetica Neue", Arial, sans-serif; }
+             font: 7.6pt "DOP Sans", "Helvetica Neue", Arial, sans-serif; color: #333; }
+  .foot { font-size: 6.6pt; color: #888; text-align: center; margin-top: 4px; font-family: "DOP Sans", "Helvetica Neue", Arial, sans-serif; }
 </style>
 </head>
 <body>

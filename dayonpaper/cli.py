@@ -62,11 +62,10 @@ def _doctor(cfg) -> int:
     else:
         line(True, "calendar disabled")
 
-    try:
-        import weasyprint  # noqa: F401
-        line(True, "PDF engine (WeasyPrint)")
-    except Exception:
-        line(False, "PDF engine (WeasyPrint)", "brew install pango && pip install weasyprint")
+    from .pdf import available, find_chrome
+    engines = available()
+    line(bool(engines), "PDF engine: " + (f"{engines[0]}" + (f" ({find_chrome()})" if engines[0] == "chrome" else "") if engines else "none"),
+         "Install Google Chrome (or Edge/Brave/Chromium); nothing else needed")
 
     if cfg.printer.get("enabled"):
         from .printing import list_printers

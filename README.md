@@ -27,10 +27,10 @@ the paper can't invent a meeting or a stock price.
 
 ## Setup
 
-You'll need a Mac (Linux works too), Python 3.11+, and [Homebrew](https://brew.sh).
+You'll need a Mac (Linux and Windows work too), Python 3.11+, and Google Chrome (or Edge, Brave or
+Chromium), which turns the paper into a PDF. Nothing else to install.
 
 ```bash
-brew install pango node
 git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
@@ -59,7 +59,7 @@ run `pip install -e ".[claude]"` and `export ANTHROPIC_API_KEY=...`, then follow
    ```bash
    ollama pull gemma4:e4b          # 16GB Mac; use gemma4:26b if you have 24GB+ RAM
    ```
-2. In `~/.dayonpaper/config.toml`, keep `provider = "ollama"`.
+2. In `~/.dayonpaper/config.toml`, keep `provider = "ollama"`, and install Node (`brew install node`) for the calendar connection.
 3. Connect Google Calendar (one time, ~10 minutes):
    - In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
    - Under **OAuth consent screen**, choose External and add yourself as a test user.
@@ -101,7 +101,9 @@ Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will
 
 - `pytest -q` runs the test suite; the calendar and model are faked, so no accounts are needed.
 - Every chess puzzle is machine-verified to have exactly one solution (`python tools/gen_chess.py`).
+- PDFs are made with headless Chrome by default; set `DAYONPAPER_PDF_ENGINE=playwright` or `weasyprint` to use another engine.
+- Fonts (Gelasio, Arimo, Cousine; SIL Open Font License) are embedded in every edition, so it looks the same on any computer.
 - The same engine runs as an MCP server (`dayonpaper-mcp`, or `--http` for ChatGPT and Gemini connectors).
 
-MIT licensed. Built with [python-chess](https://python-chess.readthedocs.io), [WeasyPrint](https://weasyprint.org),
+MIT licensed. Built with [python-chess](https://python-chess.readthedocs.io), headless Chrome,
 [Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp).
