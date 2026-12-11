@@ -60,7 +60,7 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
     feel = mood.yesterday(day, yesterday_events, **({"path": mood_log} if mood_log else {}))
     quote = {**mood.quote_for(feel["mood"], day, fun.get("quote_style", "mix")), "because": feel["because"]} if fun.get("quote", True) else None
     log(f"  mood: {feel['mood']} ({feel['because'] or 'default'})")
-    schedule, all_day = calendar_mcp.build_schedule(events, tz, cal.get("skip_keywords", []))
+    schedule, all_day = calendar_mcp.build_schedule(events, tz, cal.get("skip_keywords", []), day=day)
     log(f"  calendar: {len(schedule)} events, {sum(e['important'] for e in schedule)} marked important")
 
     occ = occasions.merge(occasions.from_people(cfg.people, day), occasions.from_calendar(birthday_events, day))
@@ -85,10 +85,10 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
         market = []
 
     # 2. Write (the model's only jobs) -----------------------------------
-    news = writer.write_news(cfg.model, headlines, interests, cfg.city, cfg.news.get("tone", "fun"))
+    news = writer.write_news(cfg.model, headlines, interests, cfg.city, cfg.news.get("tone", "fun"), log=log)
     log(f"  wrote {len(news.get('news_world', []))} international + {len(news.get('news_local', []))} local bites")
-    schedule = writer.write_notes(cfg.model, schedule)
-    occ = writer.write_gifts(cfg.model, occ)
+    schedule = writer.write_notes(cfg.model, schedule, log=log)
+    occ = writer.write_gifts(cfg.model, occ, log=log)
     poem = writer.write_poem(cfg.model, day, fun.get("poem", "haiku"), {
         "date": day.strftime("%A, %B %-d"), "city": cfg.city, "weather": weather,
         "first_meeting": next((e["title"] for e in schedule), None), "meetings_today": len(schedule),

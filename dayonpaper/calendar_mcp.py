@@ -59,10 +59,13 @@ def _domain(email: str) -> str:
     return email.split("@")[-1].lower() if "@" in email else ""
 
 
-def build_schedule(events: list[dict], tz: str, skip_keywords: list[str], max_important: int = 3):
+def build_schedule(events: list[dict], tz: str, skip_keywords: list[str], max_important: int = 3, day=None):
     """Every timed event for the day view; code (not the model) marks up to 3 as important.
-    Returns (schedule, all_day)."""
+    `day` is the paper's date: events that started before it show from 00:00, events that run past it
+    end at 23:59, and events entirely outside it are dropped. Returns (schedule, all_day)."""
     zone = ZoneInfo(tz)
+    day_start = datetime.combine(day, time.min, zone) if day else None
+    day_end = day_start + timedelta(days=1) if day else None
     skip = [k.lower() for k in skip_keywords]
     schedule, all_day = [], []
     for ev in events:
@@ -75,14 +78,22 @@ def build_schedule(events: list[dict], tz: str, skip_keywords: list[str], max_im
             continue
         s_dt = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(zone)
         e_dt = datetime.fromisoformat(end.replace("Z", "+00:00")).astimezone(zone) if end else s_dt + timedelta(minutes=30)
+        if day is None:  # no date given: treat the event's own start day as the paper's day
+            d0 = datetime.combine(s_dt.date(), time.min, zone)
+            lo, hi = d0, d0 + timedelta(days=1)
+        else:
+            lo, hi = day_start, day_end
+        if e_dt <= lo or s_dt >= hi:
+            continue
+        shown_start = "00:00" if s_dt < lo else s_dt.strftime("%H:%M")
+        shown_end = "23:59" if e_dt >= hi else e_dt.strftime("%H:%M")
         people = [a for a in ev.get("attendees") or [] if not a.get("self") and not a.get("resource")]
         me = next((a.get("email", "") for a in ev.get("attendees") or [] if a.get("self")), "")
         external = sum(1 for a in people if _domain(a.get("email", "")) not in ("", _domain(me)))
         routine = any(k in title.lower() for k in skip)
         score = len(people) + 3 * external + (2 if ev.get("description") else 0) + (0 if ev.get("recurringEventId") else 1)
         schedule.append({
-            "id": ev.get("id", ""), "start": s_dt.strftime("%H:%M"),
-            "end": (e_dt if e_dt.date() == s_dt.date() else s_dt.replace(hour=23, minute=59)).strftime("%H:%M"),
+            "id": ev.get("id", ""), "start": shown_start, "end": shown_end,
             "title": title, "with": [a.get("displayName") or a.get("email", "").split("@")[0] for a in people][:4],
             "description": (ev.get("description") or "")[:800], "location": ev.get("location") or "",
             "score": -99 if (routine or not people) else score, "important": False})

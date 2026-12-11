@@ -31,9 +31,9 @@ CONDITIONS = [  # (max meeting hours, condition, one-liner)
 
 def calendar_forecast(schedule, day_start: int = 9 * 60, day_end: int = 18 * 60) -> dict:
     """schedule: Event-like objects with .start/.end ('HH:MM') and .with_ (attendees)."""
-    meetings = sorted([e for e in schedule if getattr(e, "with_", None)], key=lambda e: e.start)
+    meetings = sorted([e for e in schedule if getattr(e, "with_", None)], key=lambda e: _m(e.start))
     # your own focus blocks are focus time, not busy time
-    busy = sorted([e for e in schedule if not any(k in e.title.lower() for k in FOCUS_WORDS)], key=lambda e: e.start)
+    busy = sorted([e for e in schedule if not any(k in e.title.lower() for k in FOCUS_WORDS)], key=lambda e: _m(e.start))
     hours = sum(_m(e.end) - _m(e.start) for e in meetings) / 60
     cond, line = next((c, l) for h, c, l in CONDITIONS if hours <= h)
     details = []
