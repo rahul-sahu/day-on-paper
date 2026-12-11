@@ -4,11 +4,15 @@
 people, delightful news, and puzzles. Written by AI (Claude, or a model running privately on your
 own computer) and printed before you wake up.
 
+<!-- Hero photo slot: add a real photo of a printed paper here (docs/hero.jpg) above the rendered pages. -->
+
 | Page 1 | Page 2 |
 |---|---|
 | ![page 1](examples/sample.png) | ![page 2](examples/sample-page2.png) |
 
 <sub>The sample uses made-up stories and people. [Download the sample PDF](examples/sample.pdf).</sub>
+
+If Day on Paper makes your mornings better, a ⭐ helps other people find it.
 
 ## What's in it
 
@@ -135,6 +139,12 @@ enabled = false                     # turn on to track your stocks
 
 Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will be picked for it.
 
+## Roadmap
+
+- **Now:** runs locally with Claude (Claude Desktop, Claude Code) or a model on your own computer (Ollama).
+- **Next:** a hosted connector, so people on ChatGPT and Grok can add Day on Paper without installing anything. We'll build it once the project reaches 100 GitHub stars.
+- **Ideas we'd love help with:** see the [good first issues](https://github.com/rahul-sahu/day-on-paper/labels/good%20first%20issue) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## For developers
 
 - `pytest -q` runs the test suite; the calendar and model are faked, so no accounts are needed.
@@ -145,3 +155,5 @@ Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will
 
 MIT licensed. Built with [python-chess](https://python-chess.readthedocs.io), headless Chrome,
 [Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp).
+
+If you print one, we'd love to see it: share a photo in an issue. And if you like it, a ⭐ helps.
