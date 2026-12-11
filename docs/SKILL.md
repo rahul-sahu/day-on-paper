@@ -51,3 +51,7 @@ a permission prompt.
 Once the tools show up (a restart may be needed first), follow the `day-on-paper` skill, or if you
 only have the tools: call `get_newspaper_spec` and follow its instructions. The reader's calendar
 comes from the calendar connector they already use in this assistant.
+
+The first paper starts with five short setup questions from `get_reader_profile`; save the answers
+with `save_reader_profile`. Afterwards, if the reader wants the paper every morning, follow the
+`schedule-day-on-paper` skill.

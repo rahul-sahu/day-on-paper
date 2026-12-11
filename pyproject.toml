@@ -1,6 +1,6 @@
 [project]
 name = "day-on-paper"
-version = "0.7.0"
+version = "0.8.0"
 description = "Your day, printed: a fun two-page morning newspaper written by Claude or a local AI model."
 readme = "README.md"
 license = { text = "MIT" }

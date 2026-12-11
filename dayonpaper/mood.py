@@ -64,8 +64,11 @@ def yesterday(day: date, yesterday_events: list[dict] | None, path: Path = LOG) 
     return {"mood": "good", "because": ""}
 
 
-def quote_for(mood: str, day: date) -> dict:
+def quote_for(mood: str, day: date, style: str = "mix") -> dict:
+    """A quote for how yesterday felt, in the reader's style: "funny", "motivational" or "mix"."""
     bank = json.loads(DATA.read_text())
+    if style in ("funny", "motivational"):
+        bank = [q for q in bank if q.get("style") == style] or bank
     pool = [q for q in bank if q["mood"] == mood] or bank
     q = pool[day.toordinal() % len(pool)]
     return {"text": q["text"], "author": q["author"], "work": q["work"]}

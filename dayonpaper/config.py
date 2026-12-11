@@ -1,6 +1,8 @@
 """User config: ~/.dayonpaper/config.toml (created by `dayonpaper init`)."""
 from __future__ import annotations
 
+import json
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -62,6 +64,7 @@ chess_source = "builtin"       # or "lichess" for Lichess's daily puzzle (needs 
 
 [fun]
 quote = true                   # a quote picked for how yesterday felt (`dayonpaper mood tired`)
+quote_style = "mix"            # funny, motivational, or mix
 poem = "haiku"                 # "haiku", "poem", or "off"
 
 [calendar]
@@ -94,7 +97,7 @@ class Config:
     finance: dict = field(default_factory=lambda: {"enabled": False})
     people: list[dict] = field(default_factory=list)
     puzzles: dict = field(default_factory=lambda: {"prefer": ["chess", "riddle"]})
-    fun: dict = field(default_factory=lambda: {"quote": True, "poem": "haiku"})
+    fun: dict = field(default_factory=lambda: {"quote": True, "quote_style": "mix", "poem": "haiku"})
     calendar: dict = field(default_factory=lambda: {"enabled": False})
     printer: dict = field(default_factory=lambda: {"enabled": False})
 
@@ -118,4 +121,104 @@ def init(path: Path | None = None, force: bool = False) -> Path:
     if path.exists() and not force:
         return path
     path.write_text(TEMPLATE)
+    return path
+
+
+# ------------------------------------------------- Saving setup answers
+
+QUOTE_STYLES = ("funny", "motivational", "mix")
+
+
+def _toml_value(v) -> str:
+    """A TOML literal for the simple values setup saves. JSON strings are valid TOML basic strings."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    if isinstance(v, str):
+        return json.dumps(v)
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(_toml_value(x) for x in v) + "]"
+    raise TypeError(f"can't save {type(v).__name__} to config")
+
+
+def _section_of(line: str) -> str | None:
+    m = re.match(r"^\s*\[\[?\s*([A-Za-z0-9_.\-]+)\s*\]\]?\s*(#.*)?$", line)
+    return m.group(1) if m else None
+
+
+def set_values(text: str, changes: dict) -> str:
+    """Set keys in a TOML file's text, keeping its comments and everything else.
+
+    `changes` maps "key" (top level) or "section.key" to a value. Only single-line
+    values are replaced; the caller checks the result still parses.
+    """
+    lines = text.splitlines()
+    for dotted, value in changes.items():
+        section, _, key = dotted.rpartition(".")
+        section = section or None
+        new = f"{key} = {_toml_value(value)}"
+        current, start, end, found = None, 0 if section is None else None, None, False
+        for i, line in enumerate(lines):
+            s = _section_of(line)
+            if s is not None:
+                if current == section and start is not None and end is None:
+                    end = i
+                current = s
+                if s == section and start is None:
+                    start = i + 1
+                continue
+            if current == section and re.match(rf"^\s*{re.escape(key)}\s*=", line):
+                comment = re.search(r"(\s+#[^\"'\]]*)$", line)  # keep a trailing comment
+                lines[i] = new + (comment.group(1) if comment else "")
+                found = True
+                break
+        if found:
+            continue
+        if section is None:
+            first = next((i for i, l in enumerate(lines) if _section_of(l) is not None), len(lines))
+            while first > 0 and not lines[first - 1].strip():
+                first -= 1
+            lines.insert(first, new)
+        elif start is None:
+            lines += ["", f"[{section}]", new]
+        else:
+            lines.insert(start, new)
+    return "\n".join(lines) + "\n"
+
+
+def save_profile(answers: dict, path: Path | None = None) -> Path:
+    """Save the setup questionnaire's answers to config.toml.
+
+    Creates a small config if there is none (never the sample template, whose
+    example birthdays would print as real ones). An existing config keeps its
+    other settings and comments; the old file is kept as config.toml.bak.
+    """
+    path = path or CONFIG_PATH
+    changes = {}
+    for k in ("reader", "city", "latitude", "longitude", "timezone", "fahrenheit"):
+        if answers.get(k) is not None:
+            changes[k] = answers[k]
+    if answers.get("interests") is not None:
+        changes["news.interests"] = list(answers["interests"])
+    if answers.get("puzzles") is not None:
+        changes["puzzles.prefer"] = list(answers["puzzles"])
+    if answers.get("quote_style") is not None:
+        changes["fun.quote_style"] = answers["quote_style"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        old = path.read_text()
+        path.with_name(path.name + ".bak").write_text(old)
+    else:
+        old = ("# Day on Paper settings, saved from your setup answers.\n"
+               "# This file stays on your computer. Day on Paper has no server.\n")
+    new = set_values(old, changes)
+    data = tomllib.loads(new)  # never write a file that won't load
+    for dotted, value in changes.items():
+        node = data
+        for part in dotted.split("."):
+            node = node.get(part, {}) if isinstance(node, dict) else {}
+        if node != value and not (isinstance(value, tuple) and list(value) == node):
+            raise ValueError(f"couldn't save {dotted}; edit {path} by hand")
+    path.write_text(new)
     return path
