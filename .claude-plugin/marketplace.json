@@ -1,0 +1,17 @@
+{
+  "name": "day-on-paper",
+  "owner": {
+    "name": "Rahul Sahu"
+  },
+  "metadata": {
+    "description": "Day on Paper: your day, printed. A fun two-page morning newspaper written by Claude."
+  },
+  "plugins": [
+    {
+      "name": "day-on-paper",
+      "source": "./plugin",
+      "description": "Make a printable two-page morning newspaper from your calendar, your people, fun news and puzzles.",
+      "category": "productivity"
+    }
+  ]
+}

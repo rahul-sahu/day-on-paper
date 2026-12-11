@@ -1,0 +1,12 @@
+{
+  "name": "day-on-paper",
+  "version": "0.7.0",
+  "description": "Your day, printed: a fun two-page morning newspaper with your schedule, birthdays, good news, a haiku and puzzles. Runs on your own computer.",
+  "author": {
+    "name": "Rahul Sahu"
+  },
+  "homepage": "https://github.com/rahul-sahu/day-on-paper",
+  "repository": "https://github.com/rahul-sahu/day-on-paper",
+  "license": "MIT",
+  "keywords": ["newspaper", "morning", "calendar", "print", "puzzles"]
+}
