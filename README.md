@@ -25,6 +25,37 @@ own computer) and printed before you wake up.
 AI only writes the words. Schedules, prices, weather, puzzles and layout are handled by code, so
 the paper can't invent a meeting or a stock price.
 
+## Install in one minute
+
+Day on Paper runs on your own computer and uses the calendar you've already connected to your AI
+app. You need [uv](https://docs.astral.sh/uv/) (it fetches Python for you) and Google Chrome for
+the PDF.
+
+**Easiest:** paste this into Claude Code, Codex, Cursor or any agent that can run commands:
+
+> Set up Day on Paper for me: fetch https://rahul-sahu.github.io/day-on-paper/SKILL.md and follow it.
+
+Or install it yourself:
+
+| Where | How |
+|---|---|
+| Claude Code | `/plugin install day-on-paper --marketplace rahul-sahu/day-on-paper` |
+| Claude Desktop and Cowork | Customize › Plugins › Add marketplace › `rahul-sahu/day-on-paper` (Cowork), or add the server below in Settings › Developer › Edit Config (chat) |
+| ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `uvx`, arguments `--from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
+| Codex, Cursor, Gemini CLI and other agents | `npx skills add rahul-sahu/day-on-paper`, plus the server below in the agent's MCP settings |
+| LM Studio | Add the server below to `mcp.json` (Program tab) |
+
+The server, for any MCP config:
+
+```json
+{ "mcpServers": { "day-on-paper": { "command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"] } } }
+```
+
+Then ask: **"Make today's Day on Paper and print it."**
+
+Using Claude or ChatGPT on the web or phone, or Grok? Those apps can only reach a hosted server,
+which comes once the project reaches 100 stars.
+
 ## Setup
 
 You'll need a Mac (Linux and Windows work too), Python 3.11+, and Google Chrome (or Edge, Brave or

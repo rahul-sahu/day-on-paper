@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "day-on-paper": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"]
+    }
+  }
+}
