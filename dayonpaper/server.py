@@ -23,7 +23,9 @@ from .schema import SPEC, Edition
 mcp = MCPServer(
     name="dayonpaper",
     instructions=(
-        "Day on Paper builds a printable two-page morning newspaper. Call get_newspaper_spec and get_reader_profile first, "
+        "Day on Paper builds a printable two-page morning newspaper. Call get_newspaper_spec and get_reader_profile first. "
+        "If the profile says setup_needed, ask the reader its questions in one message and save the answers with "
+        "save_reader_profile. Then "
         "gather news, today's calendar and birthdays with your own tools, call get_quotes for prices and rule flags, "
         "then call render_newspaper, then print_newspaper if the reader wants it printed. Fix any validation errors it returns and retry."
     ),
@@ -44,19 +46,98 @@ def _cfg():
         return None
 
 
+SETUP_QUESTIONS = [
+    "What's your name?",
+    "Where do you live? We use it for your local news and weather.",
+    "What are your interests? You can be as general or as specific as you like (for example football, music, science).",
+    "Which puzzles do you like? Pick up to two: chess, riddles, sudoku, word search.",
+    "What kind of quotes do you prefer: funny, motivational, or a mix?",
+]
+PRIVACY = ("Day on Paper has no server and collects nothing. Your answers are saved in a file on your own "
+           "computer (~/.dayonpaper/config.toml), and your calendar is read through your own tools.")
+PUZZLE_NAMES = {"chess": "chess", "riddle": "riddle", "riddles": "riddle", "sudoku": "sudoku",
+                "sudokus": "sudoku", "word search": "wordsearch", "word searches": "wordsearch",
+                "wordsearch": "wordsearch", "wordsearches": "wordsearch"}
+
+
 @mcp.tool()
 def get_reader_profile() -> dict:
-    """The reader's saved preferences: city, news interests, puzzle choices, holdings (if finance is
-    enabled) and people whose birthdays/anniversaries to track. Call this before writing the edition."""
+    """The reader's saved preferences: name, city, news interests, puzzle choices, quote style, holdings
+    (if finance is enabled) and people whose birthdays/anniversaries to track. Call this before writing
+    the edition. If it returns setup_needed, ask the reader the `questions` in one message, starting
+    with the `privacy` line, and save their answers with save_reader_profile."""
     c = _cfg()
     if not c:
-        return {"note": "No ~/.dayonpaper/config.toml; ask the reader for their city and interests."}
+        return {"setup_needed": True, "questions": SETUP_QUESTIONS, "privacy": PRIVACY}
     return {"reader": c.reader, "city": c.city, "interests": c.news.get("interests", []),
             "news_tone": c.news.get("tone", "fun"),
+            "quote_style": c.fun.get("quote_style", "mix"),
             "finance_enabled": bool(c.finance.get("enabled")),
             "tickers": [s["symbol"] for s in c.finance.get("stocks", [])] if c.finance.get("enabled") else [],
             "puzzles": c.puzzles.get("prefer", ["chess", "riddle"]),
             "people": [{k: p.get(k) for k in ("name", "relation", "birthday", "anniversary", "likes")} for p in c.people]}
+
+
+@mcp.tool()
+def save_reader_profile(name: str, city: str, latitude: float, longitude: float, interests: list[str],
+                        puzzles: list[str], quote_style: str, timezone: str = "",
+                        fahrenheit: bool | None = None) -> dict:
+    """Save the reader's answers to the setup questions, so every paper uses them.
+    `city` is how the reader would write it (e.g. "Seattle, WA"); look up its latitude, longitude and
+    IANA time zone yourself. `puzzles`: up to two of chess, riddle, sudoku, wordsearch.
+    `quote_style`: funny, motivational or mix. Writes only to a file on this computer.
+    Call it again with new answers when the reader wants to change them."""
+    from zoneinfo import ZoneInfo
+    from .config import QUOTE_STYLES, save_profile
+    problems = []
+    name, city = (name or "").strip(), (city or "").strip()
+    if not name or len(name) > 40:
+        problems.append("name: give the reader's name, 40 characters at most")
+    if not city or len(city) > 60:
+        problems.append("city: give the reader's city, 60 characters at most")
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        problems.append("latitude/longitude: out of range; look up the city's coordinates")
+    interests = [i.strip() for i in interests or [] if i and i.strip()]
+    if not 1 <= len(interests) <= 8 or any(len(i) > 40 for i in interests):
+        problems.append("interests: 1 to 8 interests, 40 characters each at most")
+    style = (quote_style or "").strip().lower()
+    style = next((s for s in QUOTE_STYLES if style.startswith(s) or s in style), None)
+    if not style:
+        problems.append("quote_style: one of funny, motivational, mix")
+    if timezone:
+        try:
+            ZoneInfo(timezone)
+        except Exception:
+            problems.append("timezone: use an IANA name such as America/Los_Angeles")
+    if problems:
+        return {"ok": False, "errors": problems}
+    chosen, unavailable = [], []
+    for p in puzzles or []:
+        k = PUZZLE_NAMES.get(p.strip().lower())
+        if k and k not in chosen:
+            chosen.append(k)
+        elif not k:
+            unavailable.append(p)
+    answers = {"reader": name, "city": city, "latitude": round(latitude, 4), "longitude": round(longitude, 4),
+               "interests": interests, "quote_style": style}
+    if chosen:
+        answers["puzzles"] = chosen[:2]
+    if timezone:
+        answers["timezone"] = timezone
+    if fahrenheit is not None:
+        answers["fahrenheit"] = fahrenheit
+    try:
+        path = save_profile(answers)
+    except Exception as e:
+        return {"ok": False, "errors": [str(e)]}
+    out = {"ok": True, "saved_to": str(path), "profile": get_reader_profile(), "privacy": PRIVACY}
+    if unavailable:
+        out["not_available"] = unavailable
+        out["note"] = ("These puzzles aren't in Day on Paper yet: " + ", ".join(unavailable) +
+                       ". Tell the reader, and that it prints " + " and ".join(out["profile"]["puzzles"]) + " for now.")
+    if len(chosen) > 2:
+        out["note"] = (out.get("note", "") + " Only two puzzles fit, so it kept " + " and ".join(chosen[:2]) + ".").strip()
+    return out
 
 
 @mcp.tool()
@@ -112,12 +193,16 @@ def get_weather(latitude: float, longitude: float, fahrenheit: bool = True) -> d
 
 
 @mcp.tool()
-def get_daily_quote(mood: str = "good") -> dict:
+def get_daily_quote(mood: str = "good", style: str = "") -> dict:
     """A verified public-domain quote for how the reader felt yesterday
-    (great, good, meh, tired, stressed). Pass it into the edition's `quote` unchanged."""
+    (great, good, meh, tired, stressed), in the reader's quote style (funny, motivational or mix;
+    leave empty to use their saved style). Pass it into the edition's `quote` unchanged."""
     from datetime import date
     from .mood import quote_for
-    return quote_for(mood, date.today())
+    if not style:
+        c = _cfg()
+        style = c.fun.get("quote_style", "mix") if c else "mix"
+    return quote_for(mood, date.today(), style)
 
 
 @mcp.tool()

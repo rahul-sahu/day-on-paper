@@ -51,7 +51,14 @@ The server, for any MCP config:
 { "mcpServers": { "day-on-paper": { "command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"] } } }
 ```
 
-Then ask: **"Make today's Day on Paper and print it."**
+Then ask: **"Make today's Day on Paper and print it."** The first time, it asks five quick questions:
+your name, your city, your interests, the puzzles you like and the kind of quotes you prefer.
+
+**Every morning:** ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop
+apps then make and print it on their own, while the app is open and the computer is awake.
+
+**Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
+your own computer, and your calendar is read through the tools you already use.
 
 Using Claude or ChatGPT on the web or phone, or Grok? Those apps can only reach a hosted server,
 which comes once the project reaches 100 stars.

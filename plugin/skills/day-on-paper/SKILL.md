@@ -1,6 +1,6 @@
 ---
 name: day-on-paper
-description: Make the reader's Day on Paper, a printable two-page morning newspaper with their schedule, birthdays, fun news, weather, a haiku and puzzles. Use when they ask for their morning paper, Day on Paper, a printed daily brief, or "print my day".
+description: Make the reader's Day on Paper, a printable two-page morning newspaper with their schedule, birthdays, fun news, weather, a haiku and puzzles. Use when they ask for their morning paper, Day on Paper, a printed daily brief, or "print my day", and when they want to set up or change their Day on Paper answers (name, city, interests, puzzles, quotes).
 ---
 
 # Day on Paper
@@ -12,10 +12,12 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 ## Steps
 
 1. **Read the rules.** Call `get_newspaper_spec` and follow its limits exactly.
-2. **Read the reader.** Call `get_reader_profile`. If it says there is no config, ask the reader
-   in one short message for their city, two to four news interests, and anyone whose birthday they
-   want tracked. Use their answers for today's paper. For a saved setup they can run
-   `dayonpaper init` in a terminal (it needs `uv tool install git+https://github.com/rahul-sahu/day-on-paper`).
+2. **Read the reader.** Call `get_reader_profile`. If it returns `setup_needed`, this is their first
+   paper. Send one message that opens with its `privacy` line, then lists its five `questions`
+   exactly as written, numbered. When they answer, look up their city's latitude, longitude and
+   time zone, and call `save_reader_profile`. If it returns `not_available`, tell them in one line
+   which puzzles aren't in Day on Paper yet and which two it will print. Then carry on with today's
+   paper. When they want to change an answer later, call `save_reader_profile` again with all five.
 3. **Gather today.**
    - **Calendar:** use the calendar tools the reader already connected (for example Google
      Calendar). List today's events in their time zone. Mark at most three as important and add a
@@ -26,7 +28,8 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
      needs a real source name.
    - **Weather:** call `get_weather` with the city's latitude and longitude and pass the result in
      unchanged.
-   - **Quote:** call `get_daily_quote`, with how yesterday felt if the reader told you.
+   - **Quote:** call `get_daily_quote`, with how yesterday felt if the reader told you. It uses their
+     saved quote style.
    - **Stocks:** only if the profile says finance is enabled, call `get_quotes` and pass `quotes` and
      `flags` in unchanged. Never add buy or sell advice.
    - **Birthdays and anniversaries:** from the profile's people and, if connected, their contacts or
@@ -40,6 +43,11 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 
 ## Notes
 
+- Day on Paper has no server and collects nothing. If the reader asks about privacy, say that their
+  answers stay in `~/.dayonpaper/config.toml` on their computer, their calendar is read through their
+  own tools, and the paper only looks up public news, the weather for their city and, if they turned
+  stocks on, prices.
+- To make and print the paper every morning on its own, use the `schedule-day-on-paper` skill.
 - Puzzles and their upside-down answers are made by the server. Don't write your own.
 - Keep the tone warm and light. The top quote follows the reader's mood, not a news summary.
 - If `render_newspaper` says no PDF engine was found, suggest installing Google Chrome.

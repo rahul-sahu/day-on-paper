@@ -58,7 +58,7 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
                 pass
     fun = cfg.fun
     feel = mood.yesterday(day, yesterday_events, **({"path": mood_log} if mood_log else {}))
-    quote = {**mood.quote_for(feel["mood"], day), "because": feel["because"]} if fun.get("quote", True) else None
+    quote = {**mood.quote_for(feel["mood"], day, fun.get("quote_style", "mix")), "because": feel["because"]} if fun.get("quote", True) else None
     log(f"  mood: {feel['mood']} ({feel['because'] or 'default'})")
     schedule, all_day = calendar_mcp.build_schedule(events, tz, cal.get("skip_keywords", []))
     log(f"  calendar: {len(schedule)} events, {sum(e['important'] for e in schedule)} marked important")

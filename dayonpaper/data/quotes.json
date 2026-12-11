@@ -3,138 +3,224 @@
 "mood": "great",
 "text": "Against the assault of laughter nothing can stand.",
 "author": "Mark Twain",
-"work": "The Mysterious Stranger"
+"work": "The Mysterious Stranger",
+"style": "funny"
 },
 {
 "mood": "great",
 "text": "Forever is composed of nows.",
 "author": "Emily Dickinson",
-"work": "poem"
+"work": "poem",
+"style": "motivational"
 },
 {
 "mood": "great",
 "text": "Let your life lightly dance on the edges of Time like dew on the tip of a leaf.",
 "author": "Rabindranath Tagore",
-"work": "Stray Birds"
+"work": "Stray Birds",
+"style": "motivational"
 },
 {
 "mood": "great",
 "text": "How far that little candle throws his beams! So shines a good deed in a weary world.",
 "author": "William Shakespeare",
-"work": "The Merchant of Venice"
+"work": "The Merchant of Venice",
+"style": "motivational"
 },
 {
 "mood": "great",
 "text": "Optimism is the faith that leads to achievement.",
 "author": "Helen Keller",
-"work": "Optimism"
+"work": "Optimism",
+"style": "motivational"
 },
 {
 "mood": "good",
 "text": "Well done is better than well said.",
 "author": "Benjamin Franklin",
-"work": "Poor Richard's Almanack"
+"work": "Poor Richard's Almanack",
+"style": "motivational"
 },
 {
 "mood": "good",
 "text": "Begin at once to live, and count each separate day as a separate life.",
 "author": "Seneca",
-"work": "Letters to Lucilius"
+"work": "Letters to Lucilius",
+"style": "motivational"
 },
 {
 "mood": "good",
 "text": "All life is an experiment. The more experiments you make the better.",
 "author": "Ralph Waldo Emerson",
-"work": "Journals"
+"work": "Journals",
+"style": "motivational"
 },
 {
 "mood": "good",
 "text": "Do what you can, with what you have, where you are.",
 "author": "Theodore Roosevelt",
-"work": "An Autobiography"
+"work": "An Autobiography",
+"style": "motivational"
 },
 {
 "mood": "good",
 "text": "A journey of a thousand miles begins with a single step.",
 "author": "Lao Tzu",
-"work": "Tao Te Ching"
+"work": "Tao Te Ching",
+"style": "motivational"
 },
 {
 "mood": "meh",
 "text": "If you shed tears when you miss the sun, you also miss the stars.",
 "author": "Rabindranath Tagore",
-"work": "Stray Birds"
+"work": "Stray Birds",
+"style": "motivational"
 },
 {
 "mood": "meh",
 "text": "Hope is the thing with feathers that perches in the soul.",
 "author": "Emily Dickinson",
-"work": "poem"
+"work": "poem",
+"style": "motivational"
 },
 {
 "mood": "meh",
 "text": "Our doubts are traitors, and make us lose the good we oft might win by fearing to attempt.",
 "author": "William Shakespeare",
-"work": "Measure for Measure"
+"work": "Measure for Measure",
+"style": "motivational"
 },
 {
 "mood": "meh",
 "text": "Faith is the bird that feels the light and sings when the dawn is still dark.",
 "author": "Rabindranath Tagore",
-"work": "Fireflies"
+"work": "Fireflies",
+"style": "motivational"
 },
 {
 "mood": "meh",
 "text": "Simplify, simplify.",
 "author": "Henry David Thoreau",
-"work": "Walden"
+"work": "Walden",
+"style": "motivational"
 },
 {
 "mood": "tired",
 "text": "Rest is not idleness.",
 "author": "John Lubbock",
-"work": "The Use of Life"
+"work": "The Use of Life",
+"style": "motivational"
 },
 {
 "mood": "tired",
 "text": "Sleep that knits up the ravell'd sleeve of care.",
 "author": "William Shakespeare",
-"work": "Macbeth"
+"work": "Macbeth",
+"style": "motivational"
 },
 {
 "mood": "tired",
 "text": "Finish every day and be done with it. You have done what you could.",
 "author": "Ralph Waldo Emerson",
-"work": "letter to his daughter"
+"work": "letter to his daughter",
+"style": "motivational"
 },
 {
 "mood": "tired",
 "text": "Early to bed and early to rise, makes a man healthy, wealthy, and wise.",
 "author": "Benjamin Franklin",
-"work": "Poor Richard's Almanack"
+"work": "Poor Richard's Almanack",
+"style": "funny"
 },
 {
 "mood": "stressed",
 "text": "We are more often frightened than hurt; and we suffer more from imagination than from reality.",
 "author": "Seneca",
-"work": "Letters to Lucilius"
+"work": "Letters to Lucilius",
+"style": "motivational"
 },
 {
 "mood": "stressed",
 "text": "There is nothing either good or bad, but thinking makes it so.",
 "author": "William Shakespeare",
-"work": "Hamlet"
+"work": "Hamlet",
+"style": "motivational"
 },
 {
 "mood": "stressed",
 "text": "The best way out is always through.",
 "author": "Robert Frost",
-"work": "A Servant to Servants"
+"work": "A Servant to Servants",
+"style": "motivational"
 },
 {
 "mood": "stressed",
 "text": "Nothing is so fatiguing as the eternal hanging on of an uncompleted task.",
 "author": "William James",
-"work": "letter"
+"work": "letter",
+"style": "motivational"
+},
+{
+"mood": "great",
+"text": "To love oneself is the beginning of a lifelong romance.",
+"author": "Oscar Wilde",
+"work": "An Ideal Husband",
+"style": "funny"
+},
+{
+"mood": "good",
+"text": "Always do right. This will gratify some people and astonish the rest.",
+"author": "Mark Twain",
+"work": "note to a young people's society, 1901",
+"style": "funny"
+},
+{
+"mood": "good",
+"text": "Fish and visitors stink in three days.",
+"author": "Benjamin Franklin",
+"work": "Poor Richard's Almanack",
+"style": "funny"
+},
+{
+"mood": "meh",
+"text": "I can resist everything except temptation.",
+"author": "Oscar Wilde",
+"work": "Lady Windermere's Fan",
+"style": "funny"
+},
+{
+"mood": "meh",
+"text": "Man is the only animal that blushes. Or needs to.",
+"author": "Mark Twain",
+"work": "Following the Equator",
+"style": "funny"
+},
+{
+"mood": "meh",
+"text": "Experience is the name every one gives to their mistakes.",
+"author": "Oscar Wilde",
+"work": "Lady Windermere's Fan",
+"style": "funny"
+},
+{
+"mood": "tired",
+"text": "I do not want people to be very agreeable, as it saves me the trouble of liking them a great deal.",
+"author": "Jane Austen",
+"work": "letter to her sister",
+"style": "funny"
+},
+{
+"mood": "stressed",
+"text": "There is only one thing in the world worse than being talked about, and that is not being talked about.",
+"author": "Oscar Wilde",
+"work": "The Picture of Dorian Gray",
+"style": "funny"
+},
+{
+"mood": "stressed",
+"text": "Let us endeavor so to live that when we come to die even the undertaker will be sorry.",
+"author": "Mark Twain",
+"work": "Pudd'nhead Wilson",
+"style": "funny"
 }
 ]
