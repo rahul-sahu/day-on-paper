@@ -56,7 +56,8 @@ class Event(BaseModel):
     def _time(cls, v):
         if not HHMM.match(v):
             raise ValueError("use 24-hour 'HH:MM', e.g. '09:30' or '14:00'")
-        return v
+        h, m = v.split(":")
+        return f"{int(h):02d}:{m}"  # '9:00' -> '09:00', so times sort correctly as text
 
     @field_validator("with_")
     @classmethod

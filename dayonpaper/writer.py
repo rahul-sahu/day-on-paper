@@ -62,6 +62,16 @@ def _demo(cfg: dict) -> bool:
     return cfg.get("provider") == "demo"
 
 
+def _ask(model_cfg: dict, system: str, user: str, schema: dict, log, what: str) -> dict | None:
+    """Call the model; on any failure (model down, no key, timeout, bad JSON) log it and return None,
+    so the caller falls back to the no-model text and the paper still prints."""
+    try:
+        return complete_json(model_cfg, system, user, schema)
+    except Exception as e:
+        log(f"  ! model failed on {what} ({type(e).__name__}: {str(e)[:120]}); using the no-model fallback")
+        return None
+
+
 # ------------------------------------------------------------------- news
 
 FUN_TONE = """
@@ -71,14 +81,16 @@ and crime. Include at most 2 serious must-know stories. Headlines can be playful
 fact must stay exactly as given. Never joke about tragedies."""
 
 
-def write_news(model_cfg: dict, headlines: list[dict], interests: list[str], city: str | None, tone: str = "fun") -> dict:
+def write_news(model_cfg: dict, headlines: list[dict], interests: list[str], city: str | None, tone: str = "fun",
+               log=print) -> dict:
     if _demo(model_cfg) or not headlines:
         return _demo_news(headlines, interests)
     items = "\n".join(f"[{i}] ({h['section']} · {h['source']}) {h['title']}" + (f" — {h['description']}" if h["description"] else "")
                       for i, h in enumerate(headlines[:60], 1))
     user = (f"Reader's city: {city or 'unknown'}\nReader's interests: {', '.join(interests) or 'general news'}\n\n"
             f"Today's items:\n{items}")
-    return complete_json(model_cfg, NEWS_SYSTEM + (FUN_TONE if tone == "fun" else ""), user, NEWS_SCHEMA)
+    out = _ask(model_cfg, NEWS_SYSTEM + (FUN_TONE if tone == "fun" else ""), user, NEWS_SCHEMA, log, "the news")
+    return out if out is not None else _demo_news(headlines, interests)
 
 
 def _demo_news(headlines, interests):
@@ -104,13 +116,13 @@ def _demo_news(headlines, interests):
 
 # --------------------------------------------------------- meeting notes
 
-def write_notes(model_cfg: dict, schedule: list[dict]) -> list[dict]:
+def write_notes(model_cfg: dict, schedule: list[dict], log=print) -> list[dict]:
     important = [e for e in schedule if e["important"]]
     notes = {}
     if important and not _demo(model_cfg):
         brief = [{"id": e["id"], "time": e["start"], "title": e["title"], "with": e["with"],
                   "location": e["location"], "invite_notes": e["description"]} for e in important]
-        out = complete_json(model_cfg, NOTES_SYSTEM, json.dumps(brief, indent=1), NOTES_SCHEMA)
+        out = _ask(model_cfg, NOTES_SYSTEM, json.dumps(brief, indent=1), NOTES_SCHEMA, log, "meeting notes") or {}
         notes = {n.get("id"): n.get("note", "") for n in out.get("notes", [])}
     result = []
     for e in schedule:  # times, titles and attendees always come from the calendar, never the model
@@ -124,13 +136,13 @@ def write_notes(model_cfg: dict, schedule: list[dict]) -> list[dict]:
 
 # -------------------------------------------------------------- occasions
 
-def write_gifts(model_cfg: dict, occasions: list[dict]) -> list[dict]:
+def write_gifts(model_cfg: dict, occasions: list[dict], log=print) -> list[dict]:
     want = [o for o in occasions if o.get("likes")]
     ideas = {}
     if want and not _demo(model_cfg):
         brief = [{"name": o["name"], "occasion": o["kind"], "relation": o.get("relation", ""),
                   "detail": o.get("detail", ""), "likes": o["likes"]} for o in want]
-        out = complete_json(model_cfg, GIFT_SYSTEM, json.dumps(brief, indent=1), GIFT_SCHEMA)
+        out = _ask(model_cfg, GIFT_SYSTEM, json.dumps(brief, indent=1), GIFT_SCHEMA, log, "gift ideas") or {}
         ideas = {g.get("name"): g.get("gift_idea", "") for g in out.get("gifts", [])}
     result = []
     for o in occasions:
@@ -154,6 +166,8 @@ def _fit(d: dict) -> dict:
         o["gift_idea"] = _cap(o.get("gift_idea", ""), 14)
     if d.get("lead_note"):
         d["lead_note"] = _cap(d["lead_note"], 25)
+    if isinstance(d.get("poem"), dict):
+        d["poem"]["lines"] = [_cap(l, POEM_MAX_WORDS) for l in d["poem"].get("lines", [])]
     return d
 
 
@@ -182,6 +196,8 @@ def assemble(model_cfg: dict, draft: dict, log=print) -> Edition:
 
 
 # ------------------------------------------------------------------ poem
+
+POEM_MAX_WORDS = 10  # schema.Poem rejects longer lines
 
 POEM_SCHEMA = {"type": "object", "properties": {
     "title": {"type": "string"}, "lines": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 6}},
@@ -227,7 +243,8 @@ def write_poem(model_cfg: dict, day, kind: str, context: dict) -> dict | None:
             try:
                 out = complete_json(model_cfg, system, _json.dumps(context), POEM_SCHEMA)
                 lines = [l.strip() for l in out.get("lines", []) if l.strip()]
-                if (kind == "haiku" and is_haiku(lines)) or (kind == "poem" and 3 <= len(lines) <= 6):
+                short = all(len(l.split()) <= POEM_MAX_WORDS for l in lines)
+                if short and ((kind == "haiku" and is_haiku(lines)) or (kind == "poem" and 3 <= len(lines) <= 6)):
                     return {"kind": kind, "title": _cap(out.get("title", ""), 4), "lines": lines}
             except Exception:
                 break

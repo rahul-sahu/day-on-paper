@@ -119,8 +119,12 @@ def main(argv=None):
         print(list_printers())
         return 0
     if a.cmd == "unschedule":
-        from .schedule import uninstall
-        print(uninstall())
+        from .schedule import ScheduleError, uninstall
+        try:
+            print(uninstall())
+        except ScheduleError as e:
+            print(e)
+            return 1
         return 0
 
     if a.cmd == "run" and a.demo and not config_mod.CONFIG_PATH.exists():
@@ -134,8 +138,13 @@ def main(argv=None):
         env = dict(os.environ, GOOGLE_OAUTH_CREDENTIALS=str(Path(cfg.calendar.get("credentials", "")).expanduser()))
         return subprocess.call(["npx", "-y", "@cocal/google-calendar-mcp", "auth"], env=env)
     if a.cmd == "schedule":
-        from .schedule import install
-        for m in install(a.at, cfg.out / "logs"):
+        from .schedule import ScheduleError, install
+        try:
+            msgs = install(a.at, cfg.out / "logs")
+        except ScheduleError as e:
+            print(e)
+            return 1
+        for m in msgs:
             print(m)
         return 0
     if a.cmd == "run":
