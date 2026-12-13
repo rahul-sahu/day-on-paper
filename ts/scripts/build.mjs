@@ -1,4 +1,4 @@
-// Bundle the spike server into one file with its WebAssembly beside it, laid out as a .mcpb folder:
+// Bundle the server into one file with its WebAssembly beside it, laid out as a .mcpb folder:
 //   dist/bundle/manifest.json, dist/bundle/server/index.js, dist/bundle/server/pdfium.wasm
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "server"), { recursive: true });
 
 await build({
-  entryPoints: [join(root, "src", "spike", "main.ts")],
+  entryPoints: [join(root, "src", "server", "main.ts")],
   outfile: join(out, "server", "index.js"),
   bundle: true,
   platform: "node",
@@ -30,7 +30,7 @@ copyFileSync(join(root, "mcpb", "manifest.json"), join(out, "manifest.json"));
 
 // licence notices for everything inside the bundle
 const notices = ["Day on Paper is MIT licensed. It bundles these libraries:\n"];
-for (const pkg of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod", "@embedpdf/pdfium"]) {
+for (const pkg of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod", "@embedpdf/pdfium", "smol-toml"]) {
   const dir = join(root, "node_modules", ...pkg.split("/"));
   const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf-8"));
   notices.push(`- ${pkg} ${meta.version} (${meta.license})`);

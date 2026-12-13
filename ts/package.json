@@ -1,8 +1,8 @@
 {
   "name": "day-on-paper",
-  "version": "0.0.0-spike",
+  "version": "0.8.0",
   "private": true,
-  "description": "Day on Paper in TypeScript (spike: checks the Claude Desktop runtime, Chrome PDF and page pictures)",
+  "description": "Day on Paper in TypeScript: the MCP server that lays out, prints and keeps a two-page morning newspaper",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "pack:mcpb": "node scripts/build.mjs && mcpb validate dist/bundle/manifest.json && mcpb pack dist/bundle dist/day-on-paper-spike.mcpb && node scripts/plugin.mjs"
+    "pack:mcpb": "node scripts/build.mjs && mcpb validate dist/bundle/manifest.json && mcpb pack dist/bundle dist/day-on-paper.mcpb && node scripts/plugin.mjs"
   },
   "dependencies": {
     "@embedpdf/pdfium": "2.15.1",
