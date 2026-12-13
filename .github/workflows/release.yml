@@ -1,0 +1,188 @@
+name: Release
+
+# Publishes one version of the TypeScript server, from ts/package.json:
+#   1. the npm package day-on-paper (dist-tag next for 0.x and prereleases, latest from 1.0.0)
+#   2. a GitHub Release for the tag, with day-on-paper.mcpb (the Claude Desktop extension)
+#   3. the MCP Registry entry io.github.rahul-sahu/day-on-paper (server.json), only when the
+#      repository variable MCP_REGISTRY_PUBLISH is 'true'
+# Push a tag vX.Y.Z that equals ts/package.json's version to run it for real. Run it by hand
+# (Actions > Release > Run workflow) with dry_run ticked to do everything but publish.
+# One-time setup and the steps for a release: ts/RELEASING.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build, test and check everything, but publish nothing (npm publish --dry-run, no GitHub Release, no MCP Registry)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh release create / upload
+      id-token: write # npm trusted publishing and provenance; MCP Registry login (github-oidc)
+    defaults:
+      run:
+        working-directory: ts
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      DAYONPAPER_CHROME_NO_SANDBOX: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Node 24 with npm >= 11.5.1, which trusted publishing (OIDC) needs.
+          # No registry-url: an .npmrc is written below only when the NPM_TOKEN secret exists.
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+
+      - name: Make sure npm is 11.5.1 or newer
+        run: |
+          if ! node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)"; then
+            npm install -g npm@11
+          fi
+          npm --version
+
+      - name: Check the tag, the version and the dist-tag
+        id: version
+        run: |
+          VERSION="$(node -p 'require("./package.json").version')"
+          DIST_TAG="$(node scripts/stamp-version.mjs --print-tag)"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+              echo "::error::The tag $GITHUB_REF_NAME does not match ts/package.json's version $VERSION (expected v$VERSION)."
+              exit 1
+            fi
+          elif [ "$DRY_RUN" != "true" ]; then
+            echo "::error::A real release runs only from a tag v$VERSION. Push the tag, or run this by hand with dry_run ticked."
+            exit 1
+          else
+            echo "::notice::Dry run from $GITHUB_REF_NAME, not a tag: the tag check is skipped."
+          fi
+          # src/version.ts, the .mcpb manifest, plugin-ts and server.json must carry this version
+          node scripts/stamp-version.mjs --check
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing day-on-paper $VERSION under the npm dist-tag $DIST_TAG (dry run: $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Pack the npm package and try the tarball on its own
+        # leaves the tested tarball in dist/, and that very file is what gets published
+        run: node scripts/smoke-pack.mjs --out dist
+
+      - name: Build and validate the .mcpb
+        run: npm run pack:mcpb
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: |
+          TGZ="./dist/day-on-paper-$VERSION.tgz" # ./ or npm reads dist/... as a GitHub repo
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            # the literal ${NODE_AUTH_TOKEN} goes in the file; npm reads the variable when it publishes
+            npm config set "//registry.npmjs.org/:_authToken" '${NODE_AUTH_TOKEN}'
+            echo "Publishing with the NPM_TOKEN secret."
+          else
+            echo "No NPM_TOKEN secret: publishing with npm trusted publishing (OIDC)."
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish "$TGZ" --dry-run --access public --tag "$DIST_TAG"
+          elif [ "$(npm view "day-on-paper@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "::notice::day-on-paper@$VERSION is already on npm (a re-run?): not publishing it again."
+          else
+            npm publish "$TGZ" --provenance --access public --tag "$DIST_TAG"
+          fi
+
+      - name: GitHub Release with the .mcpb
+        id: release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: |
+          TAG="v$VERSION"
+          MCPB="dist/day-on-paper.mcpb"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: no GitHub Release; server.json gets the hash of this run's .mcpb."
+          elif gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx "day-on-paper.mcpb"; then
+            # a re-run: keep the .mcpb already released, so its hash and the registry entry agree
+            echo "::notice::$TAG already has day-on-paper.mcpb: keeping it."
+            mkdir -p dist/released
+            gh release download "$TAG" --pattern day-on-paper.mcpb --dir dist/released --clobber
+            MCPB="dist/released/day-on-paper.mcpb"
+          else
+            {
+              echo "Day on Paper $VERSION."
+              echo
+              echo "- **Any MCP client:** \`npx -y day-on-paper@$DIST_TAG mcp\` (npm: https://www.npmjs.com/package/day-on-paper)"
+              echo "- **Claude Desktop:** download \`day-on-paper.mcpb\` below and open it."
+              echo "- **Command line:** \`npx -y day-on-paper@$DIST_TAG start\`"
+            } > "$RUNNER_TEMP/notes.md"
+            FLAGS=()
+            if [ "$DIST_TAG" = "next" ]; then FLAGS+=(--prerelease --latest=false); fi
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$MCPB"
+            else
+              gh release create "$TAG" "$MCPB" --verify-tag --title "Day on Paper $VERSION" \
+                --notes "$(cat "$RUNNER_TEMP/notes.md")" --generate-notes "${FLAGS[@]}"
+            fi
+          fi
+          echo "mcpb=$MCPB" >> "$GITHUB_OUTPUT"
+
+      - name: Write server.json for the MCP Registry
+        env:
+          MCPB: ${{ steps.release.outputs.mcpb }}
+        run: |
+          node scripts/stamp-version.mjs --mcpb "$MCPB"
+          pipx run --spec "check-jsonschema==0.40.0" check-jsonschema \
+            --schemafile "$(node -p 'require("../server.json").$schema')" ../server.json
+          { echo '### server.json'; echo; echo '```json'; cat ../server.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attach server.json to the release
+        if: env.DRY_RUN != 'true'
+        run: gh release upload "v${{ steps.version.outputs.version }}" ../server.json --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: |
+            ts/dist/day-on-paper-*.tgz
+            ts/dist/day-on-paper.mcpb
+            server.json
+          retention-days: 30
+
+      - name: Publish to the MCP Registry
+        if: env.DRY_RUN != 'true' && vars.MCP_REGISTRY_PUBLISH == 'true'
+        working-directory: .
+        run: |
+          curl -sSfL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          # the registry checks the npm package's mcpName, which npm may take a moment to serve
+          for attempt in 1 2 3 4 5; do
+            if ./mcp-publisher publish; then exit 0; fi
+            echo "Publish attempt $attempt failed; waiting 30 s."
+            sleep 30
+          done
+          exit 1
+
+      - name: MCP Registry skipped
+        if: env.DRY_RUN == 'true' || vars.MCP_REGISTRY_PUBLISH != 'true'
+        run: echo "::notice::Not published to the MCP Registry (dry run, or the repository variable MCP_REGISTRY_PUBLISH is not 'true')."
