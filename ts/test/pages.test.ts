@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument, rgb } from "pdf-lib";
-import { pageImages } from "../src/node/pages.js";
+import { pageCount, pageImages } from "../src/core/pages.js";
 import { decodePng } from "./helpers.js";
 
 async function twoPagePdf(): Promise<Uint8Array> {
@@ -38,5 +38,13 @@ describe("page pictures (PDFium as WebAssembly)", () => {
 
   it("says so when the bytes aren't a PDF", async () => {
     await expect(pageImages(new TextEncoder().encode("not a pdf"))).rejects.toThrow(/could not open/);
+  });
+});
+
+describe("page count", () => {
+  it("counts the pages as pypdf would", async () => {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < 3; i++) doc.addPage([612, 792]);
+    expect(await pageCount(await doc.save())).toBe(3);
   });
 });

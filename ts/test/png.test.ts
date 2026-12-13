@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crc32, encodePngRgb } from "../src/node/png.js";
+import { crc32, encodePngRgb } from "../src/core/png.js";
 import { decodePng } from "./helpers.js";
 
 describe("PNG encoder", () => {

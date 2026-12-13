@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findChrome } from "../src/node/chrome.js";
+import { findChrome } from "../src/core/pdf.js";
 import { renderSample } from "../src/spike/server.js";
 
 // GitHub's runners have Chrome; a computer without one skips this.

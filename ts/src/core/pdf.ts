@@ -1,9 +1,14 @@
 // HTML -> PDF with a browser most people already have, the same way dayonpaper/pdf.py does it.
+//
+// Python also knows two engines that need a pip install (playwright, weasyprint); this version has
+// only the browser the reader already has, so DAYONPAPER_PDF_ENGINE changes nothing here.
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { pageCount } from "./pages.js";
+import { which } from "./which.js";
 
 const MAC_APPS = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -16,26 +21,18 @@ const PATH_NAMES = ["google-chrome", "google-chrome-stable", "chromium", "chromi
 
 export class PdfError extends Error {}
 
-function onPath(name: string): string | null {
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    if (!dir) continue;
-    const p = join(dir, name);
-    if (existsSync(p)) return p;
-  }
-  return null;
-}
-
 export function findChrome(): string | null {
   if (process.env.DAYONPAPER_CHROME) return process.env.DAYONPAPER_CHROME;
   for (const p of MAC_APPS) if (existsSync(p)) return p;
   for (const n of PATH_NAMES) {
-    const p = onPath(n);
+    const p = which(n);
     if (p) return p;
   }
   return null;
 }
 
-export async function htmlToPdf(htmlPath: string, pdfPath: string): Promise<{ engine: string; chrome: string }> {
+/** The browser's part of html_to_pdf: write the PDF or throw PdfError saying why. */
+export async function chromePdf(htmlPath: string, pdfPath: string): Promise<string> {
   const exe = findChrome();
   if (!exe) throw new PdfError("no Chrome, Edge, Brave or Chromium found");
   const profile = mkdtempSync(join(tmpdir(), "dayonpaper-chrome-")); // never touch the reader's real browser profile
@@ -76,5 +73,27 @@ export async function htmlToPdf(htmlPath: string, pdfPath: string): Promise<{ en
     const detail = [failure, output.trim().slice(-300)].filter(Boolean).join("; ");
     throw new PdfError(`the browser did not write a PDF (${detail || "no output"})`);
   }
-  return { engine: "chrome", chrome: exe };
+  return exe;
+}
+
+export interface PdfResult { engine: "chrome"; pages: number; chrome: string }
+
+/**
+ * html_to_pdf: the PDF and its page count. Throws PdfError("chrome: <why>"), the way Python lists
+ * each engine it tried, so render's note reads the same when there is no browser.
+ */
+export async function htmlToPdf(htmlPath: string, pdfPath: string): Promise<PdfResult> {
+  let exe: string;
+  try {
+    exe = await chromePdf(htmlPath, pdfPath);
+  } catch (e) {
+    if (e instanceof PdfError) throw new PdfError(`chrome: ${e.message}`);
+    throw e;
+  }
+  return { engine: "chrome", pages: await pageCount(readFileSync(pdfPath)), chrome: exe };
+}
+
+/** Engines that look usable on this computer (for `dayonpaper doctor`). */
+export function available(): string[] {
+  return findChrome() ? ["chrome"] : [];
 }

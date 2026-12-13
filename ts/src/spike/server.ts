@@ -7,8 +7,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { findChrome, htmlToPdf, PdfError } from "../node/chrome.js";
-import { pageImages } from "../node/pages.js";
+import { findChrome, htmlToPdf, PdfError } from "../core/pdf.js";
+import { pageImages } from "../core/pages.js";
 import { SAMPLE_HTML } from "./sample.js";
 
 const STARTED = Date.now();

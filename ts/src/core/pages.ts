@@ -28,20 +28,37 @@ function pdfium(): Promise<Pdfium> {
   return ready;
 }
 
-/** PNG pictures of every page; their count is the page count. */
-export async function pageImages(pdf: Uint8Array, widthPx = 1100): Promise<Buffer[]> {
+// HEAPU8 is there at run time; the package's types leave it to @types/emscripten
+const heapOf = (m: Pdfium) => (m.pdfium as unknown as { HEAPU8: Uint8Array }).HEAPU8;
+
+/** Open the PDF in PDFium, hand the document to `use`, and always free it. */
+async function withDocument<T>(pdf: Uint8Array, use: (m: Pdfium, doc: number) => T): Promise<T> {
   const m = await pdfium();
-  // HEAPU8 is there at run time; the package's types leave it to @types/emscripten
-  const heap = () => (m.pdfium as unknown as { HEAPU8: Uint8Array }).HEAPU8;
   const docBuf = m.pdfium.wasmExports.malloc(pdf.length);
-  heap().set(pdf, docBuf);
+  heapOf(m).set(pdf, docBuf);
   const doc = m.FPDF_LoadMemDocument(docBuf, pdf.length, "");
   if (!doc) {
     m.pdfium.wasmExports.free(docBuf);
     throw new Error("PDFium could not open the PDF");
   }
-  const out: Buffer[] = [];
   try {
+    return use(m, doc);
+  } finally {
+    m.FPDF_CloseDocument(doc);
+    m.pdfium.wasmExports.free(docBuf);
+  }
+}
+
+/** pdf.page_count: how many pages the PDF has (Python reads it with pypdf). */
+export function pageCount(pdf: Uint8Array): Promise<number> {
+  return withDocument(pdf, (m, doc) => m.FPDF_GetPageCount(doc));
+}
+
+/** deliver.page_images: PNG pictures of every page, `widthPx` wide, to read in a chat window. */
+export function pageImages(pdf: Uint8Array, widthPx = 1100): Promise<Buffer[]> {
+  return withDocument(pdf, (m, doc) => {
+    const heap = () => heapOf(m);
+    const out: Buffer[] = [];
     const n = m.FPDF_GetPageCount(doc);
     for (let i = 0; i < n; i++) {
       const page = m.FPDF_LoadPage(doc, i);
@@ -71,9 +88,6 @@ export async function pageImages(pdf: Uint8Array, widthPx = 1100): Promise<Buffe
       m.FPDFBitmap_Destroy(bmp);
       m.FPDF_ClosePage(page);
     }
-  } finally {
-    m.FPDF_CloseDocument(doc);
-    m.pdfium.wasmExports.free(docBuf);
-  }
-  return out;
+    return out;
+  });
 }
