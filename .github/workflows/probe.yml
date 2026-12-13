@@ -1,0 +1,19 @@
+name: probe-clone
+on: [push]
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/probe-clone'
+    runs-on: macos-latest
+    steps:
+      - name: Chrome start, with and without MacAppCodeSignClone
+        run: |
+          C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          "$C" --version
+          echo '<p>hi</p>' > /tmp/p.html
+          run() { P=$(mktemp -d); "$C" --headless=new --no-first-run --user-data-dir=$P "$@" --print-to-pdf=/tmp/p.pdf file:///tmp/p.html 2>/dev/null; }
+          snap() { find "$TMPDIR" /private/var/folders -maxdepth 4 -iname '*code_sign_clone*' 2>/dev/null | sort; }
+          echo "== before"; snap
+          run; sleep 3; echo "== after default run"; snap
+          rm -rf $(snap) 2>/dev/null; echo "== cleaned"; snap
+          run --disable-features=MacAppCodeSignClone; sleep 3; echo "== after run with flag"; snap
+          echo "== TCC log"; log show --last 3m --predicate 'subsystem == "com.apple.TCC"' 2>/dev/null | grep -i "AppBundles" | tail -5 || true
