@@ -51,7 +51,7 @@ describe("a browser that fails", () => {
     try {
       const { result, images } = await renderSample();
       expect(result.ok).toBe(false);
-      expect(String(result.note)).toMatch(/did not write a PDF \(.*fake browser crashed/);
+      expect(String(result.note)).toMatch(/did not write a PDF \(the browser stopped with exit code 3; fake browser crashed\)/);
       expect(images).toHaveLength(0);
       expect(existsSync(join(out, "spike.pdf"))).toBe(false);
     } finally {

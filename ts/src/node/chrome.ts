@@ -56,7 +56,10 @@ export async function htmlToPdf(htmlPath: string, pdfPath: string): Promise<{ en
     // execFile, not a shell: nothing in a path can run as a command
     await new Promise<void>((done) => {
       execFile(exe, args, { timeout: 90_000 }, (err, out, errText) => {
-        if (err) failure = err.killed ? "the browser timed out after 90 seconds" : err.message;
+        // err.message repeats every argument; the exit code or signal says enough, and stderr follows
+        if (err) failure = err.killed ? "the browser timed out after 90 seconds"
+          : typeof err.code === "string" ? `could not start the browser: ${err.code}`
+          : `the browser stopped with ${err.signal ?? `exit code ${err.code}`}`;
         output = `${errText || out}`;
         done();
       });
