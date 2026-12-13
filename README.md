@@ -46,7 +46,7 @@ Or install it yourself:
 | Claude Code | `/plugin install day-on-paper --marketplace rahul-sahu/day-on-paper` |
 | Claude Desktop and Cowork | Customize › Plugins › Add marketplace › `rahul-sahu/day-on-paper` (Cowork), or add the server below in Settings › Developer › Edit Config (chat) |
 | ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `uvx`, arguments `--from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
-| Codex, Cursor, Gemini CLI and other agents | `npx skills add rahul-sahu/day-on-paper`, plus the server below in the agent's MCP settings |
+| Codex, Cursor, Gemini CLI and other agents | `npx skills add rahul-sahu/day-on-paper`. The first time you ask for a paper, the skill adds the server below to the agent's MCP settings for you |
 | LM Studio | Add the server below to `mcp.json` (Program tab) |
 
 The server, for any MCP config:
@@ -71,7 +71,7 @@ which comes once the project reaches 100 stars.
 
 ## Setup
 
-You'll need a Mac (Linux and Windows work too), Python 3.11+, and Google Chrome (or Edge, Brave or
+You'll need a Mac or Linux (Windows isn't supported yet), Python 3.11+, and Google Chrome (or Edge, Brave or
 Chromium), which turns the paper into a PDF. Nothing else to install.
 
 ```bash

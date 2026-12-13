@@ -12,7 +12,9 @@ questions, so everything the run needs goes into the task's instructions.
 
 ## Steps
 
-1. **Check setup.** Call `get_reader_profile`. If it returns `setup_needed`, ask its questions and
+1. **Check setup.** If you can't see the `day-on-paper` tools, set up the server first, as step 0
+   of the `day-on-paper` skill says, and ask the reader to restart this app before you schedule
+   anything, so the morning run has the tools. Then call `get_reader_profile`. If it returns `setup_needed`, ask its questions and
    save the answers first, as the `day-on-paper` skill says. A scheduled run can't ask them.
 2. **Ask the time.** If they haven't said, ask in one short message what time the paper should
    print, and whether every day or weekdays only. Use their local time.
