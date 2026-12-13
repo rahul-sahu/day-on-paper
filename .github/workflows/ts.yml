@@ -2,10 +2,34 @@ name: TypeScript
 
 on:
   pull_request:
-    paths: ["ts/**", "dayonpaper/schema.py", ".github/workflows/ts.yml"]
+    paths:
+      - "ts/**"
+      - ".github/workflows/ts.yml"
+      # the Python the port copies, which the parity job checks it against
+      - "dayonpaper/schema.py"
+      - "dayonpaper/render.py"
+      - "dayonpaper/fontcss.py"
+      - "dayonpaper/forecast.py"
+      - "dayonpaper/coupons.py"
+      - "dayonpaper/puzzles.py"
+      - "dayonpaper/templates/**"
+      - "dayonpaper/fonts/**"
+      - "dayonpaper/data/coupons.json"
   push:
     branches: [main]
-    paths: ["ts/**", "dayonpaper/schema.py", ".github/workflows/ts.yml"]
+    paths:
+      - "ts/**"
+      - ".github/workflows/ts.yml"
+      # the Python the port copies, which the parity job checks it against
+      - "dayonpaper/schema.py"
+      - "dayonpaper/render.py"
+      - "dayonpaper/fontcss.py"
+      - "dayonpaper/forecast.py"
+      - "dayonpaper/coupons.py"
+      - "dayonpaper/puzzles.py"
+      - "dayonpaper/templates/**"
+      - "dayonpaper/fonts/**"
+      - "dayonpaper/data/coupons.json"
 
 permissions:
   contents: read
@@ -35,7 +59,8 @@ jobs:
       - run: npm test
 
   parity:
-    # The TypeScript port has to accept, fix up and refuse exactly what the Python version does.
+    # The TypeScript port has to accept, fix up and refuse exactly what the Python version does,
+    # and print the same page from the same edition.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,14 +72,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install "pydantic==2.13.5"
+      - run: python -m pip install "pydantic==2.13.5" "jinja2==3.1.6"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: ts/package-lock.json
       - run: npm ci
-      - run: npx vitest run test/schema.parity.test.ts
+      - run: npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts
 
   electron:
     # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
