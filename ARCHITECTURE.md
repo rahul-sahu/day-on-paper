@@ -2,7 +2,7 @@
 
 Day on Paper makes a two-page morning newspaper on the reader's own computer. There's no hosted
 server yet; everything below runs locally. This page is the map: the parts, how they connect, and
-the main workflows. It describes `main` once pull requests #10, #11 and #12 are merged.
+the main workflows. It describes `main`.
 
 One rule shapes the whole design: **the AI writes words, code owns facts.** Times, weather, prices,
 puzzles, answers and layout come from code. A model only writes news bites, meeting notes, gift
@@ -79,6 +79,7 @@ flowchart LR
 | Delivery | `printing.py`, `deliver.py` | Prints two-sided on US Letter through CUPS (`lp`), renders pages as PNGs for the chat, opens the PDF on screen, and turns printer errors into plain hints. |
 | Archive | `archive.py` | Keeps every paper in `~/DayOnPaper/archive`, one folder per day with the PDF and `edition.json`, plus an `index.json`. Used by `render_newspaper` and `dayonpaper run`; a failure here never stops the paper. `[archive] enabled = false` turns it off. |
 | Schedule | `schedule.py` | Standalone daily run through launchd on macOS. Elsewhere it prints a cron line to use instead. |
+| Tests and CI | `tests/`, `.github/workflows/tests.yml` | `pytest` runs every test on each pull request and each push to `main`, on Python 3.11 and 3.13. GitHub's runner has Chrome, so the PDF tests render real pages (`DAYONPAPER_CHROME_NO_SANDBOX` is set there only). `tests/fakes.py` stands in for the Google Calendar server and Ollama. |
 | Settings | `config.py` | Reads and saves `~/.dayonpaper/config.toml`: reader, city, interests, puzzles, quote style, people, finance rules, calendar, delivery, printer. |
 
 ### MCP server tools
