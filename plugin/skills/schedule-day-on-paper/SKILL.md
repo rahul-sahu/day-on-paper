@@ -39,15 +39,16 @@ questions, so everything the run needs goes into the task's instructions.
    Name the task "Day on Paper". Use these instructions, with the blanks filled in:
 
    ```
-   Make today's Day on Paper and print it, using the day-on-paper skill and the day-on-paper tools.
-   The reader's saved answers come from get_reader_profile.
+   Make today's Day on Paper, using the day-on-paper skill and the day-on-paper tools, and deliver
+   it the way get_reader_profile's `delivery` says (print, show it here in the chat, or both).
    Print to: <printer name, or "the default printer">.
+   If printing fails, call show_newspaper so the paper is waiting in this chat.
 
    This run is unattended. Don't ask questions or wait for answers. If something is missing, such
    as the calendar or the news, make the paper without it.
    If the local time is more than 3 hours after <HH:MM>, the computer was asleep at print time:
-   make the paper but don't print it.
-   Only make and print the paper. Don't send messages or emails, and don't change any settings.
+   make the paper and show it with show_newspaper, but don't print it.
+   Only make and deliver the paper. Don't send messages or emails, and don't change any settings.
    ```
 
 6. **Tell the reader** in a few lines: the time and days, the printer, and that the paper prints
