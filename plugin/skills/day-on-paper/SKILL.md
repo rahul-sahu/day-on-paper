@@ -87,8 +87,9 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 ## Notes
 
 - Day on Paper has no server and collects nothing. If the reader asks about privacy, say that their
-  answers stay in `~/.dayonpaper/config.toml` on their computer, their calendar is read through their
-  own tools, and the paper only looks up public news, the weather for their city and, if they turned
+  answers stay in `~/.dayonpaper/config.toml` on their computer, each paper is kept in
+  `~/DayOnPaper/archive` on that computer (render_newspaper returns the folder under `archive`), their
+  calendar is read through their own tools, and the paper only looks up public news, the weather for their city and, if they turned
   stocks on, prices.
 - To make and print the paper every morning on its own, use the `schedule-day-on-paper` skill.
 - Puzzles and their upside-down answers are made by the server. Don't write your own.
