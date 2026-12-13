@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from datetime import timedelta
 
-from . import calendar_mcp, finance, llm, mood, occasions, printing, quotes, sources, writer
+from . import calendar_mcp, deliver, finance, llm, mood, occasions, printing, quotes, sources, writer
 from .config import Config
 from .render import build
 
@@ -15,7 +15,7 @@ from .render import build
 def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] | None = None,
         yesterday_events: list[dict] | None = None, mood_log=None, weather: dict | None = None,
         birthday_events: list[dict] | None = None, headlines: list[dict] | None = None,
-        market: list[dict] | None = None, log=print) -> dict:
+        market: list[dict] | None = None, log=print, open_on_screen: bool = True) -> dict:
     t0 = _time.time()
     tz = cfg.timezone
     day = day or datetime.now(ZoneInfo(tz)).date()
@@ -115,11 +115,21 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
         result = _render()
     log(f"  rendered {result.get('pages')} pages → {result.get('pdf_path') or result['html_path']}")
 
-    # 4. Print ------------------------------------------------------------
-    do_print = cfg.printer.get("enabled", False) if do_print is None else do_print
+    # 4. Deliver: print, and/or open it on screen (the command line's version of "show in chat")
+    how = deliver.method(cfg)
+    do_print = (cfg.printer.get("enabled", False) and deliver.wants_print(how)) if do_print is None else do_print
+    show = deliver.wants_chat(how) and open_on_screen
     if do_print and result.get("pdf_path"):
         p = printing.print_pdf(result["pdf_path"], cfg.printer.get("name") or None, cfg.printer.get("duplex", True))
-        log(f"  printer: {p.get('job') or p.get('error')}")
+        if p.get("ok"):
+            log(f"  printer: {p.get('job')}")
+        else:
+            p["hint"] = deliver.explain_print_error(p.get("error", ""))
+            log(f"  ! printing failed: {p.get('error')}\n    {p['hint']}")
+            show = open_on_screen          # still get today's paper
         result["print"] = p
+    if show and result.get("pdf_path"):
+        opened = deliver.open_file(result["pdf_path"])
+        log(f"  {'opened' if opened else 'saved'}: {result['pdf_path']}")
     log(f"Done in {_time.time() - t0:.0f}s")
     return result
