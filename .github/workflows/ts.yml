@@ -12,9 +12,17 @@ on:
       - "dayonpaper/forecast.py"
       - "dayonpaper/coupons.py"
       - "dayonpaper/puzzles.py"
+      - "dayonpaper/occasions.py"
+      - "dayonpaper/finance.py"
+      - "dayonpaper/mood.py"
+      - "dayonpaper/quotes.py"
+      - "dayonpaper/writer.py"
       - "dayonpaper/templates/**"
       - "dayonpaper/fonts/**"
       - "dayonpaper/data/coupons.json"
+      - "dayonpaper/data/quotes.json"
+      - "dayonpaper/data/riddles.json"
+      - "dayonpaper/data/chess_puzzles.json"
   push:
     branches: [main]
     paths:
@@ -27,9 +35,17 @@ on:
       - "dayonpaper/forecast.py"
       - "dayonpaper/coupons.py"
       - "dayonpaper/puzzles.py"
+      - "dayonpaper/occasions.py"
+      - "dayonpaper/finance.py"
+      - "dayonpaper/mood.py"
+      - "dayonpaper/quotes.py"
+      - "dayonpaper/writer.py"
       - "dayonpaper/templates/**"
       - "dayonpaper/fonts/**"
       - "dayonpaper/data/coupons.json"
+      - "dayonpaper/data/quotes.json"
+      - "dayonpaper/data/riddles.json"
+      - "dayonpaper/data/chess_puzzles.json"
 
 permissions:
   contents: read
@@ -60,7 +76,8 @@ jobs:
 
   parity:
     # The TypeScript port has to accept, fix up and refuse exactly what the Python version does,
-    # and print the same page from the same edition.
+    # print the same page from the same edition, and work out the same dates, flags, moods and
+    # puzzle picks (python-chess and httpx are stood in for, so only pydantic and jinja2 are needed).
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -79,7 +96,7 @@ jobs:
           cache: npm
           cache-dependency-path: ts/package-lock.json
       - run: npm ci
-      - run: npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts
+      - run: npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
 
   electron:
     # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
