@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rahul-sahu/day-on-paper",
+  "title": "Day on Paper",
+  "description": "Your day, printed: lays out, prints and keeps a two-page morning newspaper on your own computer",
+  "version": "0.9.0",
+  "websiteUrl": "https://github.com/rahul-sahu/day-on-paper",
+  "repository": {
+    "url": "https://github.com/rahul-sahu/day-on-paper",
+    "source": "github",
+    "subfolder": "ts"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "day-on-paper",
+      "version": "0.9.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/rahul-sahu/day-on-paper/releases/download/v0.9.0/day-on-paper.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

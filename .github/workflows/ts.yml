@@ -5,6 +5,10 @@ on:
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
+      # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
+      - "plugin-ts/**"
+      - "server.json"
+      - "LICENSE"
       # the Python the port copies, which the parity job checks it against
       - "dayonpaper/schema.py"
       - "dayonpaper/render.py"
@@ -23,11 +27,31 @@ on:
       - "dayonpaper/data/quotes.json"
       - "dayonpaper/data/riddles.json"
       - "dayonpaper/data/chess_puzzles.json"
+      - "dayonpaper/__init__.py"
+      - "dayonpaper/server.py"
+      - "dayonpaper/cli.py"
+      - "dayonpaper/config.py"
+      - "dayonpaper/archive.py"
+      - "dayonpaper/sources.py"
+      - "dayonpaper/printing.py"
+      - "dayonpaper/deliver.py"
+      - "dayonpaper/schedule.py"
+      - "dayonpaper/pdf.py"
+      - "dayonpaper/calendar_mcp.py"
+      - "dayonpaper/llm.py"
+      - "dayonpaper/runner.py"
+      - "dayonpaper/data/haiku.json"
+      - "dayonpaper/data/sample_news.json"
+      - "examples/sample_edition.json"
   push:
     branches: [main]
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
+      # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
+      - "plugin-ts/**"
+      - "server.json"
+      - "LICENSE"
       # the Python the port copies, which the parity job checks it against
       - "dayonpaper/schema.py"
       - "dayonpaper/render.py"
@@ -46,6 +70,22 @@ on:
       - "dayonpaper/data/quotes.json"
       - "dayonpaper/data/riddles.json"
       - "dayonpaper/data/chess_puzzles.json"
+      - "dayonpaper/__init__.py"
+      - "dayonpaper/server.py"
+      - "dayonpaper/cli.py"
+      - "dayonpaper/config.py"
+      - "dayonpaper/archive.py"
+      - "dayonpaper/sources.py"
+      - "dayonpaper/printing.py"
+      - "dayonpaper/deliver.py"
+      - "dayonpaper/schedule.py"
+      - "dayonpaper/pdf.py"
+      - "dayonpaper/calendar_mcp.py"
+      - "dayonpaper/llm.py"
+      - "dayonpaper/runner.py"
+      - "dayonpaper/data/haiku.json"
+      - "dayonpaper/data/sample_news.json"
+      - "examples/sample_edition.json"
 
 permissions:
   contents: read
@@ -76,9 +116,17 @@ jobs:
 
   parity:
     # The TypeScript port has to accept, fix up and refuse exactly what the Python version does,
-    # print the same page from the same edition, and work out the same dates, flags, moods and
-    # puzzle picks (python-chess and httpx are stood in for, so only pydantic and jinja2 are needed).
+    # print the same page from the same edition, work out the same dates, flags, moods and puzzle
+    # picks, edit config.toml and keep the archive the same way, read feeds, weather and quotes the
+    # same way, answer every MCP tool with the same JSON, and run the whole command line, the
+    # calendar, the model client and the morning run the same way against a fake calendar server
+    # and fake models (python-chess, httpx, anthropic, pypdf and the MCP SDK are stood in for, so
+    # only pydantic and jinja2 are needed).
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
     defaults:
       run:
         working-directory: ts
@@ -88,7 +136,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: python -m pip install "pydantic==2.13.5" "jinja2==3.1.6"
       - uses: actions/setup-node@v4
         with:
@@ -96,14 +144,19 @@ jobs:
           cache: npm
           cache-dependency-path: ts/package-lock.json
       - run: npm ci
-      - run: npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
+      - run: >-
+          npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
+          test/core.parity.test.ts test/server.parity.test.ts test/standalone.parity.test.ts
 
   electron:
-    # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
+    # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail. The
+    # bundle test starts the real server there and has it lay out a paper.
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ts
+    env:
+      DAYONPAPER_CHROME_NO_SANDBOX: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -140,9 +193,47 @@ jobs:
       - run: npm run pack:mcpb
       - uses: actions/upload-artifact@v4
         with:
-          name: day-on-paper-spike-mcpb
+          name: day-on-paper-mcpb
           path: |
-            ts/dist/day-on-paper-spike.mcpb
-            ts/dist/spike-plugin/
+            ts/dist/day-on-paper.mcpb
+            ts/dist/test-plugin/
           include-hidden-files: true
           retention-days: 14
+
+  npm-pack:
+    # The npm package exactly as `npm publish` would upload it: packed, installed on its own into an
+    # empty folder (no other dependencies), then `npx day-on-paper --version`, `--help` and an MCP
+    # stdio handshake that must list the twelve tools with only JSON-RPC on stdout. The tarball's
+    # size and files go in the run's summary.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ["22", "24"]
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - name: Check the version is stamped everywhere from package.json
+        run: node scripts/stamp-version.mjs --check
+      - name: npm pack, install the tarball alone, run it
+        run: node scripts/smoke-pack.mjs
+
+  server-json:
+    # server.json (the MCP Registry entry) must match the registry's schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "check-jsonschema==0.40.0"
+      - run: check-jsonschema --schemafile "$(python -c 'import json; print(json.load(open("server.json"))["$schema"])')" server.json

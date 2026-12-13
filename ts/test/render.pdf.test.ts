@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { findChrome, htmlToPdf } from "../src/node/chrome.js";
+import { findChrome, htmlToPdf } from "../src/core/pdf.js";
 import { renderHtml, type Puzzle } from "../src/render/template.js";
 import { checkEdition } from "../src/schema.js";
 

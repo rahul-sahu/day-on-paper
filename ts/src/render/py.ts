@@ -6,7 +6,7 @@
 
 /** The Python exceptions the ported code raises, by name. */
 export type PyErrorType = "TypeError" | "ZeroDivisionError" | "StopIteration" | "ValueError" | "KeyError" | "IndexError"
-  | "AttributeError" | "OverflowError";
+  | "AttributeError" | "OverflowError" | "FileNotFoundError" | "PermissionError" | "RuntimeError";
 
 /** Raised where the Python code raises, so a bad edition fails the same way in both. */
 export class PyError extends Error {
@@ -14,6 +14,11 @@ export class PyError extends Error {
     super(`${pyType}: ${message}`);
     this.name = "PyError";
   }
+}
+
+/** A number that Python holds as a float, so it is written as 47.0, not 47 (in TOML and JSON). */
+export class PyFloat {
+  constructor(readonly value: number) {}
 }
 
 const F64 = new DataView(new ArrayBuffer(8));

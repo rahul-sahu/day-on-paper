@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.3",
-  "name": "day-on-paper-spike",
-  "display_name": "Day on Paper (TypeScript spike)",
-  "version": "0.0.0",
-  "description": "Test build: checks that Day on Paper's TypeScript server runs in Claude, makes a PDF with your browser and shows its pages. Each run writes spike.html and spike.pdf to ~/DayOnPaper/spike.",
+  "name": "day-on-paper",
+  "display_name": "Day on Paper",
+  "version": "0.9.0",
+  "description": "A printable two-page morning newspaper made from your day: news, calendar, weather, markets, birthdays and puzzles. Each paper is kept on your computer in ~/DayOnPaper, and your settings in ~/.dayonpaper.",
   "author": {
     "name": "Rahul Sahu"
   },
@@ -25,12 +25,52 @@
   },
   "tools": [
     {
-      "name": "spike_environment",
-      "description": "Which Node runs this server, which browser it found, and how long since it started."
+      "name": "get_newspaper_spec",
+      "description": "Rules and limits for today's edition. Call this before gathering content."
     },
     {
-      "name": "spike_render_sample",
-      "description": "Render a two-page sample sheet to PDF with the computer's Chrome, Edge, Brave or Chromium, and return the pages as pictures with timings."
+      "name": "get_reader_profile",
+      "description": "The reader's saved preferences: name, city, news interests, puzzle choices, quote style, holdings\n(if finance is enabled) and people whose birthdays/anniversaries to track. Call this before writing\nthe edition. If it returns first_paper, nothing is saved yet: make today's paper straight away with\nthese defaults and ask nothing first. Once it's delivered, offer the `questions` (with the `privacy`\nline) and save the answers with save_reader_profile."
+    },
+    {
+      "name": "save_reader_profile",
+      "description": "Save the reader's answers to the setup questions, so every paper uses them.\n`city` is how the reader would write it (e.g. \"Seattle, WA\"); look up its latitude, longitude and\nIANA time zone yourself. `puzzles`: up to two of chess, riddle, sudoku, wordsearch.\n`quote_style`: funny, motivational or mix. Writes only to a file on this computer.\nCall it again with new answers when the reader wants to change them."
+    },
+    {
+      "name": "get_quotes",
+      "description": "Real latest prices and daily % change, plus `flags` from the reader's own alert rules.\nPass `quotes` into the edition's `markets` and `flags` into `market_flags` unchanged.\nNever add buy/sell advice of your own."
+    },
+    {
+      "name": "render_newspaper",
+      "description": "Validate the edition JSON, generate today's puzzles, and write a 2-page HTML + PDF.\nReturns file paths, or a list of validation errors to fix and retry."
+    },
+    {
+      "name": "get_headlines",
+      "description": "Recent headlines from RSS feeds ({section: url}); defaults to a balanced set of major outlets.\nUse when you have no web search, or to ground news bites in real sources."
+    },
+    {
+      "name": "get_weather",
+      "description": "Today's forecast plus what to carry (umbrella / jacket / coat / sunglasses).\nPass the result into the edition's `weather` unchanged."
+    },
+    {
+      "name": "get_daily_quote",
+      "description": "A verified public-domain quote for how the reader felt yesterday\n(great, good, meh, tired, stressed), in the reader's quote style (funny, motivational or mix;\nleave empty to use their saved style). Pass it into the edition's `quote` unchanged."
+    },
+    {
+      "name": "print_newspaper",
+      "description": "Print a rendered edition (the pdf_path returned by render_newspaper). Two-sided by default,\nso the paper comes out as one sheet. Leave printer empty for the system default.\nIf it fails, call show_newspaper so the reader still gets today's paper, and tell them the `hint`."
+    },
+    {
+      "name": "show_newspaper",
+      "description": "Show today's paper in the chat: both pages as images, plus where the PDF is saved.\nUse it when the reader's delivery is \"chat\" or \"both\", or whenever printing fails."
+    },
+    {
+      "name": "save_delivery_preference",
+      "description": "Save how the reader wants their paper: \"print\", \"chat\" (shown here in the chat) or \"both\".\nOptionally save a printer name from list_printers."
+    },
+    {
+      "name": "list_printers",
+      "description": "Printers available on this computer and the system default."
     }
   ],
   "compatibility": {

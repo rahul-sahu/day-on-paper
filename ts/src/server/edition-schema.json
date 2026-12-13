@@ -1,0 +1,445 @@
+{
+  "$defs": {
+    "DailyQuote": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "work": {
+          "default": "",
+          "title": "Work",
+          "type": "string"
+        },
+        "because": {
+          "default": "",
+          "description": "Why this quote, e.g. 'For yesterday's 6 hours of meetings.'",
+          "title": "Because",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "author"
+      ],
+      "title": "DailyQuote",
+      "type": "object"
+    },
+    "Event": {
+      "properties": {
+        "start": {
+          "description": "24-hour local time 'HH:MM'.",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "description": "24-hour local time 'HH:MM'.",
+          "title": "End",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "important": {
+          "default": false,
+          "title": "Important",
+          "type": "boolean"
+        },
+        "with": {
+          "description": "Key attendees, max 4.",
+          "items": {
+            "type": "string"
+          },
+          "title": "With",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "description": "Only for important meetings: why it matters / what to prepare. Max 25 words.",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "title"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "NewsBite": {
+      "properties": {
+        "headline": {
+          "description": "Max 10 words.",
+          "title": "Headline",
+          "type": "string"
+        },
+        "summary": {
+          "description": "One or two sentences, max 35 words.",
+          "title": "Summary",
+          "type": "string"
+        },
+        "source": {
+          "description": "Publication name, e.g. 'Reuters'.",
+          "title": "Source",
+          "type": "string"
+        },
+        "topic": {
+          "default": "",
+          "description": "Short label, ideally one of the reader's interests, e.g. 'AI'.",
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "headline",
+        "summary",
+        "source"
+      ],
+      "title": "NewsBite",
+      "type": "object"
+    },
+    "Occasion": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "birthday",
+            "anniversary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "when": {
+          "description": "'Today' or a short date like 'Dec 18'.",
+          "title": "When",
+          "type": "string"
+        },
+        "days_away": {
+          "default": 0,
+          "title": "Days Away",
+          "type": "integer"
+        },
+        "detail": {
+          "default": "",
+          "description": "e.g. 'turns 34' or '10th anniversary'.",
+          "title": "Detail",
+          "type": "string"
+        },
+        "gift_idea": {
+          "default": "",
+          "description": "Max 14 words, based on what they like.",
+          "title": "Gift Idea",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "when"
+      ],
+      "title": "Occasion",
+      "type": "object"
+    },
+    "Poem": {
+      "properties": {
+        "kind": {
+          "default": "haiku",
+          "enum": [
+            "haiku",
+            "poem"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "title": "Poem",
+      "type": "object"
+    },
+    "Quote": {
+      "properties": {
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "price": {
+          "title": "Price",
+          "type": "number"
+        },
+        "change_pct": {
+          "title": "Change Pct",
+          "type": "number"
+        },
+        "shares": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shares"
+        }
+      },
+      "required": [
+        "symbol",
+        "price",
+        "change_pct"
+      ],
+      "title": "Quote",
+      "type": "object"
+    },
+    "Weather": {
+      "properties": {
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "unit": {
+          "default": "F",
+          "title": "Unit",
+          "type": "string"
+        },
+        "rain_pct": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rain Pct"
+        },
+        "uv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uv"
+        },
+        "gear": {
+          "items": {
+            "enum": [
+              "umbrella",
+              "jacket",
+              "coat",
+              "sunglasses"
+            ],
+            "type": "string"
+          },
+          "title": "Gear",
+          "type": "array"
+        }
+      },
+      "title": "Weather",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "reader": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reader"
+    },
+    "city": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "City"
+    },
+    "weather": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Weather"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "From get_weather, unchanged."
+    },
+    "quote": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DailyQuote"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "From get_daily_quote. Shown under the top headline."
+    },
+    "poem": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Poem"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "An ORIGINAL haiku (5-7-5) or short poem about the reader's day."
+    },
+    "lead_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "One line on the day's biggest story. Max 25 words.",
+      "title": "Lead Note"
+    },
+    "news_world": {
+      "description": "International, up to 8, interests first.",
+      "items": {
+        "$ref": "#/$defs/NewsBite"
+      },
+      "title": "News World",
+      "type": "array"
+    },
+    "news_local": {
+      "description": "Local to the reader's city, up to 4.",
+      "items": {
+        "$ref": "#/$defs/NewsBite"
+      },
+      "title": "News Local",
+      "type": "array"
+    },
+    "schedule": {
+      "description": "ALL of today's timed events, for the day view.",
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Schedule",
+      "type": "array"
+    },
+    "all_day": {
+      "description": "All-day events, e.g. 'Holiday party'.",
+      "items": {
+        "type": "string"
+      },
+      "title": "All Day",
+      "type": "array"
+    },
+    "markets": {
+      "description": "From get_quotes. Never invent prices.",
+      "items": {
+        "$ref": "#/$defs/Quote"
+      },
+      "title": "Markets",
+      "type": "array"
+    },
+    "market_flags": {
+      "description": "From get_quotes (the reader's own rules). Never add advice.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Market Flags",
+      "type": "array"
+    },
+    "occasions": {
+      "description": "Birthdays/anniversaries today and in the next 15 days.",
+      "items": {
+        "$ref": "#/$defs/Occasion"
+      },
+      "title": "Occasions",
+      "type": "array"
+    },
+    "puzzle_words": {
+      "description": "Only used if the reader likes word searches.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Puzzle Words",
+      "type": "array"
+    }
+  },
+  "required": [
+    "date"
+  ],
+  "title": "Edition",
+  "type": "object"
+}

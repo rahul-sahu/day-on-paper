@@ -4,6 +4,7 @@
 //
 // Each is checked against Python itself by test/logic.parity.test.ts, through the functions that use it.
 import { PyError, toordinal } from "../render/py.js";
+import { pyRepr } from "../schema.js";
 
 // ---- text --------------------------------------------------------------------------------------
 
@@ -265,7 +266,7 @@ export interface PyDateTime { us: bigint; offset: bigint | null }
 
 const US_DAY = 86_400_000_000n;
 const isAsciiDigits = (s: string) => /^[0-9]+$/.test(s);
-const bad = (s: string) => new PyError("ValueError", `Invalid isoformat string: ${JSON.stringify(s)}`);
+const bad = (s: string) => new PyError("ValueError", `Invalid isoformat string: ${pyRepr(s)}`);
 
 function component(s: string, n: number): number {
   if (s.length !== n || !isAsciiDigits(s)) throw new PyError("ValueError", "Invalid isoformat string");
