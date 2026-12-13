@@ -170,7 +170,8 @@ def _chess_payload(p: dict) -> dict:
                           colors={"square light": "#ffffff", "square dark": "#c8c8c8",
                                   "margin": "#ffffff", "coord": "#555555"})
     return {"svg": svg, "prompt": f"{side} to move and mate in {p['mate_in']}.",
-            "answer": _chess_answer(p), "source": p.get("source", "")}
+            "answer": _chess_answer(p), "source": p.get("source", ""),
+            "fen": board.fen(), "orientation": side.lower()}
 
 
 def lichess_daily() -> dict | None:
@@ -196,7 +197,7 @@ def lichess_daily() -> dict | None:
                               colors={"square light": "#ffffff", "square dark": "#c8c8c8", "margin": "#ffffff", "coord": "#555555"})
         side = "Black" if black else "White"
         return {"svg": svg, "prompt": f"{side} to move. Find the best line (Lichess daily, rated {j['puzzle'].get('rating', '?')}).",
-                "answer": " ".join(sans), "source": "lichess"}
+                "answer": " ".join(sans), "source": "lichess", "fen": board.fen(), "orientation": side.lower()}
     except Exception:
         return None
 
@@ -210,6 +211,16 @@ def riddle(d) -> dict:
 
 
 # ------------------------------------------------------------- Selection
+
+def stored(pz: list[dict]) -> list[dict]:
+    """The day's puzzles as plain JSON for the archive: everything but the drawn board.
+
+    A chess board is kept as its position (`fen`) and `orientation`, so it can be drawn again.
+    Keeping the puzzles means a year-end book shows the ones that were printed, whatever
+    version of Day on Paper makes the book.
+    """
+    return [{k: v for k, v in p.items() if k != "svg"} for p in pz]
+
 
 AVAILABLE = ("chess", "riddle", "sudoku", "wordsearch")
 
