@@ -5,6 +5,10 @@ on:
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
+      # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
+      - "plugin-ts/**"
+      - "server.json"
+      - "LICENSE"
       # the Python the port copies, which the parity job checks it against
       - "dayonpaper/schema.py"
       - "dayonpaper/render.py"
@@ -44,6 +48,10 @@ on:
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
+      # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
+      - "plugin-ts/**"
+      - "server.json"
+      - "LICENSE"
       # the Python the port copies, which the parity job checks it against
       - "dayonpaper/schema.py"
       - "dayonpaper/render.py"
@@ -191,3 +199,41 @@ jobs:
             ts/dist/test-plugin/
           include-hidden-files: true
           retention-days: 14
+
+  npm-pack:
+    # The npm package exactly as `npm publish` would upload it: packed, installed on its own into an
+    # empty folder (no other dependencies), then `npx day-on-paper --version`, `--help` and an MCP
+    # stdio handshake that must list the twelve tools with only JSON-RPC on stdout. The tarball's
+    # size and files go in the run's summary.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ["22", "24"]
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - name: Check the version is stamped everywhere from package.json
+        run: node scripts/stamp-version.mjs --check
+      - name: npm pack, install the tarball alone, run it
+        run: node scripts/smoke-pack.mjs
+
+  server-json:
+    # server.json (the MCP Registry entry) must match the registry's schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "check-jsonschema==0.40.0"
+      - run: check-jsonschema --schemafile "$(python -c 'import json; print(json.load(open("server.json"))["$schema"])')" server.json
