@@ -80,3 +80,15 @@ def test_skill_makes_the_paper_before_asking_anything():
     assert "Don't ask anything now" in skill[read:skill.index("3. **Gather today.**")]
     assert "questions" in skill[offer:] and "schedule-day-on-paper" in skill[offer:]
     assert "setup_needed" not in skill
+
+
+def test_news_feeds_are_fetched_at_the_same_time(monkeypatch):
+    import httpx
+
+    def slow(self, url, **k):
+        time.sleep(0.5)
+        raise httpx.ConnectTimeout("slow site")
+    monkeypatch.setattr(httpx.Client, "get", slow)
+    t0 = time.monotonic()
+    got = sources.get_headlines({f"Feed {i}": f"https://example.com/{i}" for i in range(7)})
+    assert time.monotonic() - t0 < 2 and len(got["errors"]) == 7  # not 7 x 0.5 s
