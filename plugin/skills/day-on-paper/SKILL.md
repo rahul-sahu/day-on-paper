@@ -37,9 +37,15 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 4. **Render.** Call `render_newspaper` with the edition. If it returns `errors`, fix each field it
    names and call it again. If it warns about more than two pages, shorten news summaries and try
    again.
-5. **Hand it over.** Tell the reader where the PDF is (or the HTML, if no PDF engine was found;
-   it prints well from any browser). If they asked to print, call `list_printers`, then
-   `print_newspaper` with the `pdf_path`. Print only when they asked.
+5. **Deliver it** the way the profile's `delivery` says (`both` if it's missing):
+   - **`chat`:** call `show_newspaper` with the `pdf_path`. Both pages appear right here.
+   - **`print`:** call `print_newspaper` with the `pdf_path`.
+   - **`both`:** print it, then call `show_newspaper` too.
+   - **If printing fails,** always call `show_newspaper` so the reader still gets today's paper,
+     and tell them the `hint` from the failed print in one line.
+   - If no PDF engine was found, give the HTML path instead; it prints well from any browser.
+   - If the reader says how they want it from now on ("just show it here", "print it too"), call
+     `save_delivery_preference`.
 
 ## Notes
 
@@ -51,3 +57,4 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 - Puzzles and their upside-down answers are made by the server. Don't write your own.
 - Keep the tone warm and light. The top quote follows the reader's mood, not a news summary.
 - If `render_newspaper` says no PDF engine was found, suggest installing Google Chrome.
+- If printing keeps failing, offer to switch their delivery to `chat` with `save_delivery_preference`.

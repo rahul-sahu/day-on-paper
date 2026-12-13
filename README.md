@@ -55,7 +55,8 @@ The server, for any MCP config:
 { "mcpServers": { "day-on-paper": { "command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"] } } }
 ```
 
-Then ask: **"Make today's Day on Paper and print it."** The first time, it asks five quick questions:
+Then ask: **"Make today's Day on Paper and print it."** No printer, or printing fails? It shows up
+right in the chat instead. Say "just show it here from now on" to skip printing. The first time, it asks five quick questions:
 your name, your city, your interests, the puzzles you like and the kind of quotes you prefer.
 
 **Every morning:** ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop

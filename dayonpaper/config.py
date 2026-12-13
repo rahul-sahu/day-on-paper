@@ -76,6 +76,10 @@ calendars = ["primary"]
 contact_birthdays = true       # also read Google Contacts birthdays
 skip_keywords = ["focus", "lunch", "ooo", "out of office", "block", "commute", "gym", "hold"]
 
+[delivery]
+method = "both"                # "both" = print and show in the chat, "chat" = chat only, "print" = print only
+                               # (if printing fails, the paper is shown in the chat, or opened on screen, instead)
+
 [printer]
 enabled = true
 name = ""                      # empty = system default; see `dayonpaper printers`
@@ -100,6 +104,7 @@ class Config:
     fun: dict = field(default_factory=lambda: {"quote": True, "quote_style": "mix", "poem": "haiku"})
     calendar: dict = field(default_factory=lambda: {"enabled": False})
     printer: dict = field(default_factory=lambda: {"enabled": False})
+    delivery: dict = field(default_factory=lambda: {"method": "both"})
 
     @property
     def out(self) -> Path:
@@ -185,6 +190,20 @@ def set_values(text: str, changes: dict) -> str:
         else:
             lines.insert(start, new)
     return "\n".join(lines) + "\n"
+
+
+def save_settings(changes: dict, path: Path | None = None) -> Path:
+    """Set a few dotted keys (e.g. {"delivery.method": "chat"}) in config.toml, keeping everything else."""
+    path = path or CONFIG_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text() if path.exists() else (
+        "# Day on Paper settings. This file stays on your computer. Day on Paper has no server.\n")
+    if path.exists():
+        path.with_name(path.name + ".bak").write_text(old)
+    new = set_values(old, changes)
+    tomllib.loads(new)  # never write a file that won't load
+    path.write_text(new)
+    return path
 
 
 def save_profile(answers: dict, path: Path | None = None) -> Path:

@@ -60,6 +60,11 @@ PUZZLE_NAMES = {"chess": "chess", "riddle": "riddle", "riddles": "riddle", "sudo
                 "wordsearch": "wordsearch", "wordsearches": "wordsearch"}
 
 
+def _delivery_method(c) -> str:
+    from .deliver import method
+    return method(c)
+
+
 @mcp.tool()
 def get_reader_profile() -> dict:
     """The reader's saved preferences: name, city, news interests, puzzle choices, quote style, holdings
@@ -75,6 +80,7 @@ def get_reader_profile() -> dict:
             "finance_enabled": bool(c.finance.get("enabled")),
             "tickers": [s["symbol"] for s in c.finance.get("stocks", [])] if c.finance.get("enabled") else [],
             "puzzles": c.puzzles.get("prefer", ["chess", "riddle"]),
+            "delivery": _delivery_method(c),
             "people": [{k: p.get(k) for k in ("name", "relation", "birthday", "anniversary", "likes")} for p in c.people]}
 
 
@@ -205,17 +211,63 @@ def get_daily_quote(mood: str = "good", style: str = "") -> dict:
     return quote_for(mood, date.today(), style)
 
 
+def _edition_path(pdf_path: str):
+    from pathlib import Path
+    from .render import output_dir
+    p = Path(pdf_path).expanduser().resolve()
+    if p.parent != output_dir().resolve() or p.suffix != ".pdf" or not p.exists():
+        return None
+    return p
+
+
 @mcp.tool()
 def print_newspaper(pdf_path: str, printer: str = "", duplex: bool = True) -> dict:
     """Print a rendered edition (the pdf_path returned by render_newspaper). Two-sided by default,
-    so the paper comes out as one sheet. Leave printer empty for the system default."""
-    from pathlib import Path
+    so the paper comes out as one sheet. Leave printer empty for the system default.
+    If it fails, call show_newspaper so the reader still gets today's paper, and tell them the `hint`."""
+    from .deliver import explain_print_error
     from .printing import print_pdf
-    from .render import output_dir
-    p = Path(pdf_path).resolve()
-    if p.parent != output_dir().resolve() or p.suffix != ".pdf":
+    p = _edition_path(pdf_path)
+    if not p:
         return {"ok": False, "error": "Only editions in the output folder can be printed."}
-    return print_pdf(str(p), printer or None, duplex)
+    c = _cfg()
+    printer = printer or ((c.printer.get("name") if c else "") or "")
+    r = print_pdf(str(p), printer or None, duplex)
+    if not r.get("ok"):
+        r["hint"] = explain_print_error(r.get("error", ""))
+        r["next"] = "Call show_newspaper with the same pdf_path so the reader gets the paper in the chat."
+    return r
+
+
+@mcp.tool()
+def show_newspaper(pdf_path: str):
+    """Show today's paper in the chat: both pages as images, plus where the PDF is saved.
+    Use it when the reader's delivery is "chat" or "both", or whenever printing fails."""
+    from mcp.server.mcpserver import Image
+    from .deliver import page_images
+    p = _edition_path(pdf_path)
+    if not p:
+        return "That isn't an edition in the Day on Paper folder. Render the paper first."
+    pages = page_images(p)
+    note = (f"Here's today's Day on Paper ({len(pages)} pages). The PDF is saved at {p}; "
+            "open it to print or share it.")
+    return [note] + [Image(data=png, format="png") for png in pages]
+
+
+@mcp.tool()
+def save_delivery_preference(method: str, printer: str = "") -> dict:
+    """Save how the reader wants their paper: "print", "chat" (shown here in the chat) or "both".
+    Optionally save a printer name from list_printers."""
+    from .config import CONFIG_PATH, save_settings
+    from .deliver import METHODS
+    m = method.lower().strip()
+    if m not in METHODS:
+        return {"ok": False, "error": f"method must be one of: {', '.join(METHODS)}"}
+    changes = {"delivery.method": m}
+    if printer:
+        changes["printer.name"] = printer
+    path = save_settings(changes)
+    return {"ok": True, "saved_to": str(path), "delivery": m, "printer": printer or None}
 
 
 @mcp.tool()
