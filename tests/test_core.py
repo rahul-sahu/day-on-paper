@@ -155,3 +155,25 @@ def test_page_one_order_gratitude_then_day_then_news(tmp_path, monkeypatch):
     assert "Tiny adventure" in html and "Compliment coupon" in html
     assert html.index("Compliment coupon") < html.index('class="answers"')            # coupons above the answers
     assert "Umbrella" in html and "one umbrella opens wide" in html
+
+
+def test_stored_puzzles_are_plain_json_and_chess_keeps_its_position():
+    from datetime import date as _date
+    pz = puzzles.todays_puzzles(_date(2026, 12, 15), ["chess", "sudoku"])
+    kept = puzzles.stored(pz)
+    assert json.loads(json.dumps(kept)) == kept                    # nothing that can't go in edition.json
+    c = kept[0]
+    assert c["kind"] == "chess" and "svg" not in c and "svg" in pz[0]
+    board = chess.Board(c["fen"])                                  # the board can be drawn again from this
+    assert c["orientation"] == ("white" if board.turn == chess.WHITE else "black")
+    assert kept[1]["kind"] == "sudoku" and kept[1]["grid"] == pz[1]["grid"]
+
+
+def test_render_keeps_puzzles_in_the_archive_but_not_in_the_tool_result(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAYONPAPER_OUT", str(tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))  # no user config
+    r = render_newspaper(SAMPLE, "test")
+    assert r["ok"] and "puzzles" not in r                          # answers don't go back to the chat
+    rec = json.loads((Path(r["archive"]["folder"]) / "edition.json").read_text())
+    assert rec["format"] == 2 and [p["kind"] for p in rec["puzzles"]] == ["chess", "riddle"]
+    assert all(p["answer"] for p in rec["puzzles"])

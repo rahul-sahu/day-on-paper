@@ -124,6 +124,7 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
             log(f"  kept in archive: {result['archive']['folder']}")
         except Exception as e:
             log(f"  ! couldn't keep a copy in the archive ({type(e).__name__}: {str(e)[:150]})")
+    result.pop("puzzles", None)
 
     # 4. Deliver: print, and/or open it on screen (the command line's version of "show in chat")
     how = deliver.method(cfg)
