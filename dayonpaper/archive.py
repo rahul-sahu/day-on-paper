@@ -5,7 +5,7 @@
       2026/
         2026-12-13/
           paper.pdf                     the paper as printed (paper.html if no PDF engine was found)
-          edition.json                  everything on the paper, plus each file's size and checksum
+          edition.json                  everything on the paper, the day's puzzles, and each file's size and checksum
 
 Plain files only: no database and no network. Re-making a day's paper replaces
 that day's folder, so there is always one paper per day. The index is rebuilt
@@ -25,7 +25,8 @@ from pathlib import Path
 
 from . import __version__
 
-FORMAT = 1
+FORMAT = 2            # edition.json: 2 adds "puzzles" (1 had none; readers accept both)
+INDEX_FORMAT = 1      # index.json is unchanged
 INDEX = "index.json"
 RECORD = "edition.json"
 OFF = {"0", "off", "false", "no"}
@@ -95,6 +96,7 @@ def save(edition: dict, result: dict, model_label: str = "", out_dir: str | Path
         "pages": result.get("pages"),
         "files": files,
         "edition": edition,
+        "puzzles": result.get("puzzles") or [],
     })
     index = rebuild_index(base)
     return {"folder": str(folder), "file": str(dest), "papers_kept": len(index["days"])}
@@ -122,7 +124,7 @@ def rebuild_index(base: str | Path) -> dict:
         except (OSError, ValueError, KeyError, TypeError):
             skipped.append(rec_path.parent.relative_to(base).as_posix())
     days.sort(key=lambda d: d["date"])
-    index = {"format": FORMAT, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    index = {"format": INDEX_FORMAT, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "days": days, "skipped": skipped}
     base.mkdir(parents=True, exist_ok=True)
     _write_json(base / INDEX, index)
@@ -141,6 +143,11 @@ def days(base: str | Path, year: int | None = None) -> list[dict]:
 
 
 def load(base: str | Path, day: date | str) -> dict:
-    """One day's full record (edition.json), e.g. to lay it out again in a book."""
+    """One day's full record (edition.json), e.g. to lay it out again in a book.
+
+    Format 1 records (saved before puzzles were kept) come back with "puzzles": [].
+    """
     d = date.fromisoformat(str(day))
-    return json.loads((Path(base) / f"{d.year:04d}" / d.isoformat() / RECORD).read_text(encoding="utf-8"))
+    rec = json.loads((Path(base) / f"{d.year:04d}" / d.isoformat() / RECORD).read_text(encoding="utf-8"))
+    rec.setdefault("puzzles", [])
+    return rec

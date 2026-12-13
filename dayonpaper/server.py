@@ -196,6 +196,7 @@ def render_newspaper(edition: dict, model_label: str = "") -> dict:
                                              model_label or "assistant")
         except Exception as err:
             result["archive_error"] = f"The paper is fine, but a copy couldn't be kept in the archive: {err}"
+    result.pop("puzzles", None)     # answers stay on paper and in the archive, not in the chat
     return {"ok": True, **result}
 
 
