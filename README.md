@@ -183,6 +183,7 @@ can read them as they are.
 
 ## For developers
 
+- [ARCHITECTURE.md](ARCHITECTURE.md) maps the parts and the main workflows, with diagrams.
 - `pytest -q` runs the test suite; the calendar and model are faked, so no accounts are needed.
 - Every chess puzzle is machine-verified to have exactly one solution (`python tools/gen_chess.py`).
 - PDFs are made with headless Chrome by default; set `DAYONPAPER_PDF_ENGINE=playwright` or `weasyprint` to use another engine.
