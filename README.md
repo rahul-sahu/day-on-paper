@@ -70,7 +70,7 @@ which comes once the project reaches 100 stars.
 
 ## Setup
 
-You'll need a Mac (Linux and Windows work too), Python 3.11+, and Google Chrome (or Edge, Brave or
+You'll need a Mac or Linux (Windows isn't supported yet), Python 3.11+, and Google Chrome (or Edge, Brave or
 Chromium), which turns the paper into a PDF. Nothing else to install.
 
 ```bash
