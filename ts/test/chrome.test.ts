@@ -1,6 +1,6 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findChrome } from "../src/node/chrome.js";
 import { renderSample } from "../src/spike/server.js";
@@ -60,4 +60,47 @@ describe("a browser that fails", () => {
       rmSync(out, { recursive: true, force: true });
     }
   });
+});
+
+describe("browser switches", () => {
+  it("turn off Chrome's app clone, which makes macOS ask for App Management", async () => {
+    const out = mkdtempSync(join(tmpdir(), "dop-args-"));
+    const log = join(out, "args.txt");
+    const fake = join(out, "fake-browser.sh"); // records its arguments, writes no PDF
+    writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$@" > '${log}'\nexit 1\n`, { mode: 0o755 });
+    process.env.DAYONPAPER_OUT = out;
+    process.env.DAYONPAPER_CHROME = fake;
+    try {
+      await renderSample();
+      const args = readFileSync(log, "utf-8").trim().split("\n");
+      const disabled = args.filter((a) => a.startsWith("--disable-features="));
+      expect(disabled).toHaveLength(1); // Chrome reads only one
+      expect(disabled[0]!.split("=")[1]!.split(",")).toContain("MacAppCodeSignClone");
+    } finally {
+      delete process.env.DAYONPAPER_OUT;
+      delete process.env.DAYONPAPER_CHROME;
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+});
+
+// On macOS, Google Chrome clones its app into <user temp>/X/com.google.Chrome.code_sign_clone
+// unless MacAppCodeSignClone is off. That clone is what made macOS ask for App Management.
+const CLONE = join(dirname(tmpdir()), "X", "com.google.Chrome.code_sign_clone");
+describe.skipIf(process.platform !== "darwin" || !findChrome()?.includes("Google Chrome.app"))("Chrome on macOS", () => {
+  it("makes the PDF without cloning Chrome's app, so macOS has nothing to ask about", async () => {
+    if (process.env.CI) rmSync(CLONE, { recursive: true, force: true });
+    if (existsSync(CLONE)) return; // left by the reader's own Chrome; only a clean start can tell
+    const out = mkdtempSync(join(tmpdir(), "dop-clone-"));
+    process.env.DAYONPAPER_OUT = out;
+    try {
+      const { result } = await renderSample();
+      expect(result.ok).toBe(true);
+      await new Promise((r) => setTimeout(r, 2000)); // the clone is made just after start
+      expect(existsSync(CLONE)).toBe(false);
+    } finally {
+      delete process.env.DAYONPAPER_OUT;
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

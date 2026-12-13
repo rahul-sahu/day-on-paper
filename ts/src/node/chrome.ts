@@ -43,6 +43,11 @@ export async function htmlToPdf(htmlPath: string, pdfPath: string): Promise<{ en
     "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     "--disable-background-networking", "--disable-component-update", "--disable-sync",
     "--disable-extensions", "--metrics-recording-only", "--no-service-autorun",
+    // At every start, Google Chrome on macOS clones its own app bundle into a temp folder
+    // (code_sign_clone_manager.mm). macOS counts that as changing another app and asks the
+    // reader to give App Management to whatever started Chrome: Claude, here. This switch
+    // turns the clone off. Chrome reads only one --disable-features, so add to this one.
+    "--disable-features=MacAppCodeSignClone",
     `--user-data-dir=${profile}`, "--no-pdf-header-footer", "--print-to-pdf-no-header",
     "--run-all-compositor-stages-before-draw", "--virtual-time-budget=5000",
     `--print-to-pdf=${resolve(pdfPath)}`, pathToFileURL(resolve(htmlPath)).href,
