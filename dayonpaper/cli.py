@@ -6,6 +6,7 @@
   dayonpaper run              make (and print) today's paper
   dayonpaper run --demo       no model, no calendar: see the paper in 30 seconds
   dayonpaper mood tired       log how today felt (great, good, meh, tired, stressed)
+  dayonpaper archive          list the papers kept in ~/DayOnPaper/archive
   dayonpaper printers         list printers
   dayonpaper schedule 06:00   print every morning (macOS)
   dayonpaper unschedule
@@ -90,6 +91,9 @@ def main(argv=None):
     r.add_argument("--demo", action="store_true", help="no model, no calendar")
     r.add_argument("--no-print", action="store_true")
     r.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    r.add_argument("--no-archive", action="store_true", help="don't keep a copy in the archive")
+    ar = sub.add_parser("archive", help="list the papers kept on this computer")
+    ar.add_argument("--year", type=int, help="only this year")
     s = sub.add_parser("schedule")
     s.add_argument("at", help="HH:MM, 24-hour")
     sub.add_parser("unschedule")
@@ -127,10 +131,21 @@ def main(argv=None):
             return 1
         return 0
 
-    if a.cmd == "run" and a.demo and not config_mod.CONFIG_PATH.exists():
+    if (a.cmd == "run" and a.demo or a.cmd == "archive") and not config_mod.CONFIG_PATH.exists():
         cfg = config_mod.Config(reader=None, city=None)
     else:
         cfg = config_mod.load()
+
+    if a.cmd == "archive":
+        from . import archive
+        base = archive.root(cfg.out)
+        kept = archive.days(base, a.year)
+        print(f"{len(kept)} paper{'' if len(kept) == 1 else 's'} kept in {base}")
+        for d in kept:
+            print(f"  {d['date']}  {d['folder']}/{d['file']}" + (f"  · {d['lead']}" if d.get("lead") else ""))
+        if not archive.enabled(cfg):
+            print("Keeping new papers is off ([archive] enabled = false, or DAYONPAPER_ARCHIVE=off).")
+        return 0
 
     if a.cmd == "doctor":
         return _doctor(cfg)
@@ -153,7 +168,8 @@ def main(argv=None):
             cfg.model = {"provider": "demo"}
             cfg.calendar = {**cfg.calendar, "enabled": False}
         result = run(cfg, day=date.fromisoformat(a.date) if a.date else None,
-                     do_print=False if a.no_print else None)
+                     do_print=False if a.no_print else None,
+                     keep=not (a.demo or a.no_archive))     # demo papers are samples, not your days
         return 0 if result.get("html_path") else 1
     return 1
 

@@ -63,7 +63,8 @@ your name, your city, your interests, the puzzles you like and the kind of quote
 apps then make and print it on their own, while the app is open and the computer is awake.
 
 **Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
-your own computer, and your calendar is read through the tools you already use.
+your own computer, each day's paper is kept in a folder on that same computer, and your calendar is
+read through the tools you already use.
 
 Using Claude or ChatGPT on the web or phone, or Grok? Those apps can only reach a hosted server,
 which comes once the project reaches 100 stars.
@@ -139,6 +140,21 @@ enabled = false                     # turn on to track your stocks
 ```
 
 Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will be picked for it.
+
+**Every paper is kept.** Each day's paper is saved in `~/DayOnPaper/archive`, one folder per day:
+
+```
+archive/
+  index.json            every saved day, oldest first
+  2026/2026-12-13/
+    paper.pdf           the paper as printed
+    edition.json        what was on it: news, schedule, weather, quote, poem and more
+```
+
+Plain files only, on your computer. Making the same day's paper again replaces that day's copy.
+Run `dayonpaper archive` to list them, or set `[archive] enabled = false` in the config to stop
+keeping them. The folders are laid out so a future cloud backup and a year-end book of your year
+can read them as they are.
 
 ## Roadmap
 

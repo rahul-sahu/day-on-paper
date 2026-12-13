@@ -11,7 +11,8 @@ own computer.
 - **Every morning:** ask "Print my Day on Paper every morning at 7." It runs while Claude Desktop is
   open and the computer is awake.
 - **Privacy:** Day on Paper has no server and collects nothing. Your answers stay in a file on your
-  computer, and your calendar is read through your own tools.
+  computer, each day's paper is kept in `~/DayOnPaper/archive` on that computer, and your calendar is
+  read through your own tools.
 - **Works in:** Claude Code and Cowork. Claude chat on the web ignores local servers.
 
 Source and full setup: https://github.com/rahul-sahu/day-on-paper

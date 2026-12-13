@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from datetime import timedelta
 
-from . import calendar_mcp, deliver, finance, llm, mood, occasions, printing, quotes, sources, writer
+from . import archive, calendar_mcp, deliver, finance, llm, mood, occasions, printing, quotes, sources, writer
 from .config import Config
 from .render import build
 
@@ -15,7 +15,8 @@ from .render import build
 def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] | None = None,
         yesterday_events: list[dict] | None = None, mood_log=None, weather: dict | None = None,
         birthday_events: list[dict] | None = None, headlines: list[dict] | None = None,
-        market: list[dict] | None = None, log=print, open_on_screen: bool = True) -> dict:
+        market: list[dict] | None = None, log=print, open_on_screen: bool = True,
+        keep: bool = True) -> dict:
     t0 = _time.time()
     tz = cfg.timezone
     day = day or datetime.now(ZoneInfo(tz)).date()
@@ -114,6 +115,15 @@ def run(cfg: Config, day=None, do_print: bool | None = None, events: list[dict] 
             edition.news_local = edition.news_local[:-1]
         result = _render()
     log(f"  rendered {result.get('pages')} pages → {result.get('pdf_path') or result['html_path']}")
+
+    # Keep a copy in the archive (a dated folder per day); a problem here never stops the paper
+    if keep and archive.enabled(cfg):
+        try:
+            result["archive"] = archive.save(edition.model_dump(mode="json", by_alias=True), result,
+                                             llm.label(cfg.model))
+            log(f"  kept in archive: {result['archive']['folder']}")
+        except Exception as e:
+            log(f"  ! couldn't keep a copy in the archive ({type(e).__name__}: {str(e)[:150]})")
 
     # 4. Deliver: print, and/or open it on screen (the command line's version of "show in chat")
     how = deliver.method(cfg)
