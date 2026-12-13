@@ -53,6 +53,11 @@ def _chrome(html_path: Path, pdf_path: Path) -> None:
         cmd = [exe, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                "--disable-background-networking", "--disable-component-update", "--disable-sync",
                "--disable-extensions", "--metrics-recording-only", "--no-service-autorun",
+               # Google Chrome on macOS clones its own app into a temp folder at every start, and
+               # macOS then asks the reader to give App Management to whatever started Chrome
+               # (Claude, a terminal). This switch turns the clone off. Chrome reads only one
+               # --disable-features, so add to this one.
+               "--disable-features=MacAppCodeSignClone",
                f"--user-data-dir={profile}", "--no-pdf-header-footer", "--print-to-pdf-no-header",
                "--run-all-compositor-stages-before-draw", "--virtual-time-budget=5000",
                f"--print-to-pdf={pdf_path}", html_path.resolve().as_uri()]
