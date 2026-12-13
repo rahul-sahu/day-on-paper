@@ -17,6 +17,8 @@ await build({
   platform: "node",
   format: "esm",
   target: "node22",
+  // the fonts go inside the bundle as base64, so it reads no font file at run time (src/render/fonts.ts)
+  loader: { ".woff2": "base64" },
   legalComments: "external",
   // some dependencies still call require(); give them one inside the ES module
   banner: { js: 'import { createRequire as __dopRequire } from "node:module"; const require = __dopRequire(import.meta.url);' },
