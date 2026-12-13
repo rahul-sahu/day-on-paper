@@ -80,6 +80,9 @@ skip_keywords = ["focus", "lunch", "ooo", "out of office", "block", "commute", "
 method = "both"                # "both" = print and show in the chat, "chat" = chat only, "print" = print only
                                # (if printing fails, the paper is shown in the chat, or opened on screen, instead)
 
+[archive]
+enabled = true                 # keep every paper in <output_dir>/archive/YEAR/YYYY-MM-DD/ (files on this computer only)
+
 [printer]
 enabled = true
 name = ""                      # empty = system default; see `dayonpaper printers`
@@ -105,6 +108,7 @@ class Config:
     calendar: dict = field(default_factory=lambda: {"enabled": False})
     printer: dict = field(default_factory=lambda: {"enabled": False})
     delivery: dict = field(default_factory=lambda: {"method": "both"})
+    archive: dict = field(default_factory=lambda: {"enabled": True})
 
     @property
     def out(self) -> Path:
