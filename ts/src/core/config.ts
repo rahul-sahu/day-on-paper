@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { parse as parseToml, TomlDate } from "smol-toml";
-import { PyError, pyFloat } from "../render/py.js";
+import { PyError, PyFloat, pyFloat } from "../render/py.js";
 import { pyStrip, pyTypeName } from "../logic/py.js";
 import { expanduser, pyDumps, pySplitlines, readText } from "./py.js";
 
@@ -177,10 +177,7 @@ export function init(path = configPath(), force = false): string {
 
 export const QUOTE_STYLES = ["funny", "motivational", "mix"] as const;
 
-/** A number that Python holds as a float, so it is saved as 47.0, not 47. */
-export class PyFloat {
-  constructor(readonly value: number) {}
-}
+export { PyFloat };
 
 export type TomlValue = string | number | boolean | PyFloat | TomlValue[];
 

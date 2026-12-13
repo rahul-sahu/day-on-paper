@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { pyFloat, PyError, toordinal } from "../render/py.js";
+import { pyFloat, PyError, PyFloat, toordinal } from "../render/py.js";
 import { fromordinal, isLeap, isoDate, pyDate } from "../logic/py.js";
 import { pyRepr } from "../schema.js";
 
@@ -37,8 +37,8 @@ function dumpString(s: string, ascii: boolean): string {
 
 /**
  * Python's json.dumps for values parsed from JSON or built in code. A number with no fraction is
- * written as an int, so a Python float like 72.0 comes out as 72 (JSON readers see the same value);
- * NaN and the infinities are written as Python writes them.
+ * written as an int, so a Python float like 72.0 comes out as 72 (JSON readers see the same value),
+ * unless it is wrapped in PyFloat; NaN and the infinities are written as Python writes them.
  */
 export function pyDumps(v: unknown, opts: DumpOptions = {}, depth = 0): string {
   const ascii = opts.ascii ?? true;
@@ -51,6 +51,7 @@ export function pyDumps(v: unknown, opts: DumpOptions = {}, depth = 0): string {
     return Number.isInteger(v) && !Object.is(v, -0) ? String(v) : pyFloat(v);
   }
   if (typeof v === "string") return dumpString(v, ascii);
+  if (v instanceof PyFloat) return Number.isFinite(v.value) ? pyFloat(v.value) : pyDumps(v.value);
   if (v instanceof Date) return dumpString(String(v.toISOString()), ascii); // default=str
   const entries: [string | null, unknown][] = Array.isArray(v) ? v.map((x) => [null, x]) : Object.entries(v as object);
   const [open, close] = Array.isArray(v) ? ["[", "]"] : ["{", "}"];

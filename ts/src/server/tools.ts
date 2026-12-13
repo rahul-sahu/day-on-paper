@@ -8,7 +8,7 @@ import { evaluate, type Stock } from "../logic/finance.js";
 import { quoteFor } from "../logic/mood.js";
 import { pyGet, pyItem, pyLen, pyOr, pyStrip, pyTruthy } from "../logic/py.js";
 import { pyRound } from "../render/py.js";
-import { checkEdition } from "../schema.js";
+import { checkEdition, editionJson } from "../schema.js";
 import * as archive from "../core/archive.js";
 import { build, outputDir } from "../core/build.js";
 import { today } from "../core/clock.js";
@@ -237,7 +237,7 @@ export async function renderNewspaper(a: { edition: unknown; model_label?: strin
   }
   if (archive.enabled(c)) { // one folder per day; re-rendering replaces that day's copy
     try {
-      result.archive = archive.save(e as unknown as Json, result, label);
+      result.archive = archive.save(editionJson(e), result, label);
     } catch (err) {
       result.archive_error = `The paper is fine, but a copy couldn't be kept in the archive: ${errorMessage(err)}`;
     }

@@ -16,6 +16,11 @@ export class PyError extends Error {
   }
 }
 
+/** A number that Python holds as a float, so it is written as 47.0, not 47 (in TOML and JSON). */
+export class PyFloat {
+  constructor(readonly value: number) {}
+}
+
 const F64 = new DataView(new ArrayBuffer(8));
 
 /** |x| as m * 2**e with m a non-negative integer (x finite). */

@@ -8,6 +8,7 @@
 // as strings, "yes" for true, midnight datetimes for dates), so the helpers below copy those
 // rules, because models do send such values and Python accepts them today.
 import { z } from "zod";
+import { PyFloat } from "./render/py.js";
 
 export const MAX_WORLD = 8;
 export const MAX_LOCAL = 4;
@@ -259,6 +260,20 @@ export const Edition = z.object({
 });
 
 export type Edition = z.output<typeof Edition>;
+
+/**
+ * Edition.model_dump(mode="json", by_alias=True) as Python's json writes it: the schema's float
+ * fields (a market's price, change and shares, the weather's high, low and UV index) are wrapped
+ * in PyFloat, so pyDumps writes 46.0 where Python does. The archive's edition.json uses this.
+ */
+export function editionJson(e: Edition): Record<string, unknown> {
+  const f = (v: number | null | undefined) => (typeof v === "number" ? new PyFloat(v) : v);
+  return {
+    ...e,
+    weather: e.weather && { ...e.weather, high: f(e.weather.high), low: f(e.weather.low), uv: f(e.weather.uv) },
+    markets: e.markets.map((m) => ({ ...m, price: f(m.price), change_pct: f(m.change_pct), shares: f(m.shares) })),
+  };
+}
 
 export interface FieldError {
   /** Dotted path, e.g. "schedule.0.start", the same as Python's error "loc". */
