@@ -52,12 +52,42 @@ export interface GetOptions {
  * included) throws HTTPStatusError with httpx's wording.
  */
 export async function get(url: string, opts: GetOptions): Promise<Got> {
+  return send(url, opts);
+}
+
+/**
+ * POST a JSON body, as httpx.post(url, json=body) does, and read the answer as text. Unlike get,
+ * the status is not checked here: the caller looks at it first (llm.py turns a 404 into its own
+ * message) and then calls raiseForStatus, as Python calls r.raise_for_status().
+ */
+export async function postJson(url: string, body: unknown, opts: GetOptions): Promise<Got> {
+  return send(url, opts, body, false);
+}
+
+/** GET without checking the status, as httpx.get(url).json() reads a 404's body too (doctor's Ollama check). */
+export async function getUnchecked(url: string, opts: GetOptions): Promise<Got> {
+  return send(url, opts, undefined, false);
+}
+
+/** r.raise_for_status(): httpx's error for any status from 300 up. */
+export function raiseForStatus(r: Got, url: string): void {
+  const status = r.status;
+  if (status >= 300) {
+    const reason = STATUS_CODES[status] ?? "";
+    const kind = status < 400 ? "Redirect response" : status < 500 ? "Client error" : "Server error";
+    throw new HttpError("HTTPStatusError",
+      `${kind} '${status} ${reason}' for url '${url}'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${status}`);
+  }
+}
+
+async function send(url: string, opts: GetOptions, body?: unknown, check = true): Promise<Got> {
   let res: Response;
   try {
     res = await net.fetch(url, {
-      headers: opts.headers,
+      headers: body === undefined ? opts.headers : { ...opts.headers, "Content-Type": "application/json" },
       redirect: opts.follow ? "follow" : "manual",
       signal: AbortSignal.timeout(Math.round(opts.timeout * 1000)),
+      ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
     });
   } catch (e) {
     const err = e as Error & { cause?: { code?: string; message?: string } };
@@ -75,12 +105,7 @@ export async function get(url: string, opts: GetOptions): Promise<Got> {
     if (err.name === "TimeoutError" || err.name === "AbortError") throw new HttpError("ReadTimeout", "timed out");
     throw new HttpError("ReadError", err.message);
   }
-  const status = res.status;
-  if (status >= 300) {
-    const reason = STATUS_CODES[status] ?? "";
-    const kind = status < 400 ? "Redirect response" : status < 500 ? "Client error" : "Server error";
-    throw new HttpError("HTTPStatusError",
-      `${kind} '${status} ${reason}' for url '${url}'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/${status}`);
-  }
-  return { status, url: res.url || url, text };
+  const got = { status: res.status, url: res.url || url, text };
+  if (check) raiseForStatus(got, url);
+  return got;
 }

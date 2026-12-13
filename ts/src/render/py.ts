@@ -6,7 +6,7 @@
 
 /** The Python exceptions the ported code raises, by name. */
 export type PyErrorType = "TypeError" | "ZeroDivisionError" | "StopIteration" | "ValueError" | "KeyError" | "IndexError"
-  | "AttributeError" | "OverflowError" | "FileNotFoundError";
+  | "AttributeError" | "OverflowError" | "FileNotFoundError" | "PermissionError" | "RuntimeError";
 
 /** Raised where the Python code raises, so a bad edition fails the same way in both. */
 export class PyError extends Error {
