@@ -10,6 +10,7 @@ Run as a remote server:                         dayonpaper-mcp --http --port 800
 from __future__ import annotations
 
 import argparse
+import json
 import os
 
 from pydantic import ValidationError
@@ -35,7 +36,7 @@ mcp = MCPServer(
 @mcp.tool()
 def get_newspaper_spec() -> str:
     """Rules and limits for today's edition. Call this before gathering content."""
-    return SPEC + "\n\nJSON schema:\n" + str(Edition.model_json_schema())
+    return SPEC + "\n\nJSON schema:\n" + json.dumps(Edition.model_json_schema(), ensure_ascii=False)
 
 
 def _cfg():
