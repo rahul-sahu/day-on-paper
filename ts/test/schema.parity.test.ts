@@ -3,7 +3,7 @@
 // which CI sets up; set DOP_PARITY=require to make a missing Python a failure, not a skip.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { checkEdition, type Checked } from "../src/schema.js";
 import { generated, HAND } from "../parity/cases.js";
 
@@ -45,7 +45,9 @@ describe.skipIf(!havePython)("schema matches Python", () => {
   const inputs = [...Object.values(HAND), ...generated(300)];
   // undefined values vanish in JSON, so both sides see the same thing
   const sent = JSON.parse(JSON.stringify(inputs));
-  const py = python(sent);
+  // A skipped describe still runs its body, so ask Python only once the tests really run.
+  let py: Checked[] = [];
+  beforeAll(() => { py = python(sent); });
 
   it.each(names.map((n, i) => [n, i] as const))("%s", (_n, i) => {
     expect(comparable(checkEdition(sent[i]))).toEqual(comparable(py[i]!));
