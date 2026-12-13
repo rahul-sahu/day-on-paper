@@ -8,6 +8,11 @@ One rule shapes the whole design: **the AI writes words, code owns facts.** Time
 puzzles, answers and layout come from code. A model only writes news bites, meeting notes, gift
 ideas, a lead line and a poem, and the `Edition` schema checks its work before anything is printed.
 
+A second rule keeps it easy to change: **each outside source sits behind its own small layer.**
+The engine should never depend on how one provider shapes its data, so a source can be swapped
+without touching the rest. The calendar is the first place this matters; see
+[Calendar layer](#calendar-layer).
+
 ## The big picture
 
 There are two ways to make a paper, and they share one engine.
@@ -183,6 +188,65 @@ flowchart LR
     skillsadd --> uvx
     router --> uvx
 ```
+
+## Calendar layer
+
+The plan is an open-source, local-first calendar API that collects every calendar a person has
+and keeps a copy on their own computer. It isn't being built yet. Until then, Day on Paper's
+calendar code should be shaped like that API, so switching to it later is a settings change.
+
+**Assistant mode already works this way.** The AI app reads the calendar with its own connectors
+and passes plain `schedule` and `all_day` entries in the `Edition`. Nothing there depends on
+Google, so assistant mode needs no change.
+
+**Standalone mode doesn't yet.** `runner.py` calls `calendar_mcp.list_events` three times (today,
+yesterday, and 16 days of contact birthdays), which runs `npx @cocal/google-calendar-mcp` and
+returns Google's own event format. Three places read that format directly:
+`calendar_mcp.build_schedule`, `occasions.from_calendar` and `mood.meeting_hours`.
+
+```mermaid
+flowchart LR
+  subgraph today ["Today (standalone)"]
+    r1["runner.py"] -->|"list_events x3"| g1["calendar_mcp.py"]
+    g1 --> n1["npx google-calendar-mcp"] --> gc1[("Google Calendar")]
+    g1 -->|"Google event format"| u1["build_schedule, occasions, mood"]
+  end
+  subgraph planned ["Planned"]
+    r2["runner.py"] -->|"day, events, birthdays"| cl["Calendar layer (one interface)"]
+    cl --> s1["Google source (today's npx code)"]
+    cl --> s2["ICS source"]
+    cl -.->|"later"| s3["Local calendar API"]
+    cl -->|"one event shape"| u2["build_schedule, occasions, mood"]
+  end
+```
+
+### The interface
+
+The layer has the same calls and the same event shape as the planned API, so a source that talks
+to that API can drop in later.
+
+| Call | Returns |
+|---|---|
+| `day(date, tz)` | Timed and all-day events for one day, across the chosen calendars |
+| `events(start, end, kinds)` | Events in a range (yesterday's meetings, upcoming birthdays) |
+| `status()` | Whether the source is set up and signed in (used by `dayonpaper doctor`) |
+
+Each event is one plain record: `id`, `title`, `start`, `end`, `all_day`, `status`,
+`my_response`, `attendees` (name, email, is_me, is_room), `description`, `location`, `recurring`,
+`kind` (event or birthday) and `source`. The Google source turns Google's format into this record;
+nothing else in Day on Paper reads Google's format. A config key such as
+`[calendar] source = "google"` picks the source.
+
+### What the change would take
+
+This is planned, not done. It touches standalone mode only:
+
+- Split `calendar_mcp.py` into the layer and a Google source.
+- Change `build_schedule`, `occasions.from_calendar` and `mood.meeting_hours` to read the plain
+  record.
+- Point `runner.py`'s three calendar calls and `doctor` and `calendar-auth` in `cli.py` at the layer.
+- Add a fake source for tests and update `tests/test_local.py`, `tests/test_fixes.py` and
+  `tests/fakes.py`.
 
 ## Where things are saved
 
