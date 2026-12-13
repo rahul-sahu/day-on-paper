@@ -29,11 +29,15 @@ If Day on Paper makes your mornings better, a ⭐ helps other people find it.
 AI only writes the words. Schedules, prices, weather, puzzles and layout are handled by code, so
 the paper can't invent a meeting or a stock price.
 
-## Install in one minute
+## Your first paper in one minute
+
+Setup comes in three small steps, and you get a paper after the first one.
 
 Day on Paper runs on your own computer and uses the calendar you've already connected to your AI
 app. You need [uv](https://docs.astral.sh/uv/) (it fetches Python for you) and Google Chrome for
 the PDF.
+
+### Step 1: install and get today's paper (under a minute)
 
 **Easiest:** paste this into Claude Code, Codex, Cursor or any agent that can run commands:
 
@@ -55,12 +59,27 @@ The server, for any MCP config:
 { "mcpServers": { "day-on-paper": { "command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"] } } }
 ```
 
-Then ask: **"Make today's Day on Paper and print it."** No printer, or printing fails? It shows up
-right in the chat instead. Say "just show it here from now on" to skip printing. The first time, it asks five quick questions:
-your name, your city, your interests, the puzzles you like and the kind of quotes you prefer.
+Then ask: **"Make today's Day on Paper and print it."** You get a paper right away, with no
+questions first. No printer, or printing fails? It shows up right in the chat instead. Say "just
+show it here from now on" to skip printing.
 
-**Every morning:** ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop
-apps then make and print it on their own, while the app is open and the computer is awake.
+No AI app? One command makes today's paper and opens it:
+
+```bash
+uv tool install git+https://github.com/rahul-sahu/day-on-paper && dayonpaper start
+```
+
+### Step 2: make it yours (about 2 minutes)
+
+After the first paper, Day on Paper offers five quick questions: your name, your city, your
+interests, the puzzles you like and the kind of quotes you prefer. In the terminal it's
+`dayonpaper setup`. Your meetings come from the calendar you've already connected to your AI app.
+
+### Step 3: every morning (about a minute)
+
+Ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop apps then make
+and print it on their own, while the app is open and the computer is awake. In the terminal it's
+`dayonpaper schedule 07:00`.
 
 **Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
 your own computer, each day's paper is kept in a folder on that same computer, and your calendar is
@@ -78,8 +97,8 @@ Chromium), which turns the paper into a PDF. Nothing else to install.
 git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-dayonpaper init                     # creates ~/.dayonpaper/config.toml: add your name, city, interests, people
-dayonpaper run --demo --no-print    # see a paper in 30 seconds, no AI or accounts needed
+dayonpaper start                    # step 1: today's paper in under a minute, no AI or accounts needed
+dayonpaper setup                    # step 2: five quick questions, saved to ~/.dayonpaper/config.toml
 ```
 
 Then pick how the paper gets written.

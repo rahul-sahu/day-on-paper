@@ -22,9 +22,11 @@ ANSWERS = dict(name="Rahul", city="Seattle, WA", latitude=47.6062, longitude=-12
                quote_style="Give me a mix", timezone="America/Los_Angeles")
 
 
-def test_first_run_asks_the_five_questions_with_the_privacy_line(home):
+def test_first_run_makes_a_paper_first_and_keeps_the_questions_for_after(home):
     p = server.get_reader_profile()
-    assert p["setup_needed"] is True and len(p["questions"]) == 5
+    assert p["first_paper"] is True and len(p["questions"]) == 5
+    assert p["reader"] is None and p["puzzles"] and p["quote_style"] == "mix"  # defaults to render with now
+    assert "without asking" in p["next"]
     assert p["questions"][0] == "What's your name?"
     assert "no server" in p["privacy"] and "collects nothing" in p["privacy"]
 
@@ -33,7 +35,7 @@ def test_answers_are_saved_and_read_back(home):
     r = server.save_reader_profile(**ANSWERS)
     assert r["ok"] and Path(r["saved_to"]) == home and "not_available" not in r
     p = server.get_reader_profile()
-    assert "setup_needed" not in p
+    assert "first_paper" not in p
     assert (p["reader"], p["city"], p["interests"]) == ("Rahul", "Seattle, WA", ["Football", "Music", "Science"])
     assert p["puzzles"] == ["riddle", "chess"] and p["quote_style"] == "mix"
     assert p["people"] == []  # a new file never gets the template's sample birthdays

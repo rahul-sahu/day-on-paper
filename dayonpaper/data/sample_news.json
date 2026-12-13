@@ -1,0 +1,60 @@
+{
+ "news_world": [
+  {
+   "headline": "Otters crack the pebble economy",
+   "summary": "Aquarium otters figured out that handing keepers a pebble earns a fish. Staff report inflation.",
+   "source": "The Example Gazette",
+   "topic": "Animals"
+  },
+  {
+   "headline": "Comet officially named after an office dog",
+   "summary": "Astronomers let their newest discovery carry the name of Biscuit, a beagle who 'supervised' every night shift.",
+   "source": "Example Science Wire",
+   "topic": "Space"
+  },
+  {
+   "headline": "Sourdough starter turns 150; bakery throws a party",
+   "summary": "The 1876 starter got candles, a cake made from itself, and a slightly confusing speech.",
+   "source": "Example Times",
+   "topic": "Food"
+  },
+  {
+   "headline": "Robot vacuum finishes a marathon, declines medal",
+   "summary": "An engineering club let it loop a track for 26.2 miles. It docked itself at the finish line.",
+   "source": "The Example Gazette",
+   "topic": "Science"
+  },
+  {
+   "headline": "Town swaps parking tickets for poems for a week",
+   "summary": "Officers left haiku on windshields instead of fines. Several drivers say they parked badly on purpose.",
+   "source": "Example Post",
+   "topic": "Good news"
+  },
+  {
+   "headline": "Climate talks end with a deal before sunrise",
+   "summary": "Negotiators agreed to fund adaptation projects after talks ran overnight. Details due next week.",
+   "source": "Example Wire",
+   "topic": "World"
+  }
+ ],
+ "news_local": [
+  {
+   "headline": "Fog delay turns ferry into a 200-person choir",
+   "summary": "Stuck mid-sound for an hour, passengers sang through three sea shanties and one very long ballad.",
+   "source": "Example Local",
+   "topic": "Ferries"
+  },
+  {
+   "headline": "Library's 'borrow a telescope' waitlist hits 900",
+   "summary": "The program lends portable telescopes for two weeks. Clear skies not included.",
+   "source": "Example Local",
+   "topic": "Libraries"
+  },
+  {
+   "headline": "Rainy-day coffee discount is back; baristas brace",
+   "summary": "Cafés knock a dollar off when it rains before 9am. Which, here, is most days.",
+   "source": "Example Local",
+   "topic": "Coffee"
+  }
+ ]
+}

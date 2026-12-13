@@ -88,16 +88,24 @@ def _source_name(url: str, channel_title: str | None) -> str:
 
 def get_headlines(feeds: dict[str, str] | None = None, per_feed: int = 6, timeout: float = 10.0) -> dict:
     """Fetch recent headlines from RSS/Atom feeds. Returns {'items': [...], 'errors': {...}}."""
+    from concurrent.futures import ThreadPoolExecutor
     feeds = feeds or DEFAULT_FEEDS
     items, errors = [], {}
-    with httpx.Client(headers=UA, timeout=timeout, follow_redirects=True) as c:
-        for section, url in feeds.items():
+
+    def one(c, section, url):
+        r = c.get(url)
+        r.raise_for_status()
+        root = ET.fromstring(r.text)
+        ch = root.findtext("./channel/title") or root.findtext("{http://www.w3.org/2005/Atom}title")
+        return parse_feed(r.text, section, _source_name(url, ch), per_feed)
+
+    # All feeds at once, so a slow site costs one timeout instead of one per feed.
+    with httpx.Client(headers=UA, timeout=timeout, follow_redirects=True) as c, \
+            ThreadPoolExecutor(max_workers=8) as pool:
+        jobs = [(section, pool.submit(one, c, section, url)) for section, url in feeds.items()]
+        for section, job in jobs:
             try:
-                r = c.get(url)
-                r.raise_for_status()
-                root = ET.fromstring(r.text)
-                ch = root.findtext("./channel/title") or root.findtext("{http://www.w3.org/2005/Atom}title")
-                items += parse_feed(r.text, section, _source_name(url, ch), per_feed)
+                items += job.result()
             except Exception as e:
                 errors[section] = f"{type(e).__name__}: {e}"[:200]
     return {"items": items, "errors": errors}
@@ -157,3 +165,18 @@ def get_weather(lat: float, lon: float, fahrenheit: bool = True, timeout: float 
         return forecast(r.json(), fahrenheit)
     except Exception:
         return None
+
+
+def geocode(city: str, timeout: float = 8.0) -> dict | None:
+    """Latitude, longitude, time zone and units for a city name, from Open-Meteo's free geocoder."""
+    try:
+        r = httpx.get("https://geocoding-api.open-meteo.com/v1/search", timeout=timeout, headers=UA,
+                      params={"name": city.split(",")[0].strip(), "count": 1, "language": "en", "format": "json"})
+        r.raise_for_status()
+        hit = (r.json().get("results") or [None])[0]
+    except Exception:
+        return None
+    if not hit:
+        return None
+    return {"latitude": round(hit["latitude"], 4), "longitude": round(hit["longitude"], 4),
+            "timezone": hit.get("timezone") or "", "fahrenheit": hit.get("country_code") in ("US", "LR", "MM")}

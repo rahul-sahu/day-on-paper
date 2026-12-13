@@ -38,12 +38,10 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
      and pass `@that-file.json` instead.
 
 1. **Read the rules.** Call `get_newspaper_spec` and follow its limits exactly.
-2. **Read the reader.** Call `get_reader_profile`. If it returns `setup_needed`, this is their first
-   paper. Send one message that opens with its `privacy` line, then lists its five `questions`
-   exactly as written, numbered. When they answer, look up their city's latitude, longitude and
-   time zone, and call `save_reader_profile`. If it returns `not_available`, tell them in one line
-   which puzzles aren't in Day on Paper yet and which two it will print. Then carry on with today's
-   paper. When they want to change an answer later, call `save_reader_profile` again with all five.
+2. **Read the reader.** Call `get_reader_profile`. If it returns `first_paper`, nothing is saved
+   yet. Don't ask anything now: the reader should hold their first paper within a minute. Use the
+   defaults it returns, plus their name and city if they already said them in this chat, and carry
+   on. If the profile has no city, leave the weather and local news out.
 3. **Gather today.**
    - **Calendar:** use the calendar tools the reader already connected (for example Google
      Calendar). List today's events in their time zone. Mark at most three as important and add a
@@ -72,6 +70,19 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
    - If no PDF engine was found, give the HTML path instead; it prints well from any browser.
    - If the reader says how they want it from now on ("just show it here", "print it too"), call
      `save_delivery_preference`.
+6. **Offer the next step, one at a time.** Setup comes in small steps after the reader already has a
+   paper, never before. End your message with at most one offer, only the first that applies:
+   - **The profile said `first_paper`:** "Want the next one to be yours? Five quick questions, about
+     two minutes." On yes, send one message that opens with the profile's `privacy` line, then lists
+     its five `questions` exactly as written, numbered. When they answer, look up their city's
+     latitude, longitude and time zone and call `save_reader_profile`. If it returns `not_available`,
+     tell them in one line which puzzles aren't in Day on Paper yet and which two it will print.
+     If no calendar is connected in this app, add one line saying that connecting their calendar
+     here puts their meetings in the paper.
+   - **You just saved their answers:** "Want it every morning? Tell me a time, about a minute." On
+     yes, follow the `schedule-day-on-paper` skill.
+   - If they say no or ignore an offer, don't repeat it in this chat. When they want to change an
+     answer later, call `save_reader_profile` again with all five.
 
 ## Notes
 
