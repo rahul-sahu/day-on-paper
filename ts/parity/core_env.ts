@@ -180,5 +180,11 @@ export function sortedFiles(files: Record<string, string>): Record<string, strin
 /** Compare outcomes as JSON; `normalize` evens out the differences a test accepts. */
 export function diff(label: string, py: unknown, ts: unknown): string | null {
   const a = JSON.stringify(py), b = JSON.stringify(ts);
-  return a === b ? null : `${label}\n  py=${a.slice(0, 1500)}\n  ts=${b.slice(0, 1500)}`;
+  if (a === b) return null;
+  // where they part, and the whole of both when DOP_PARITY_DIFFS asks for a file of differences
+  let at = 0;
+  while (a[at] === b[at]) at++;
+  const n = process.env.DOP_PARITY_DIFFS ? Infinity : 1500;
+  return `${label}\n  first difference at ${at}: py=…${a.slice(Math.max(0, at - 80), at + 200)}\n  ts=…${b.slice(Math.max(0, at - 80), at + 200)}` +
+    `\n  py=${a.slice(0, n)}\n  ts=${b.slice(0, n)}`;
 }
