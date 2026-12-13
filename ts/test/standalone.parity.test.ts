@@ -109,6 +109,8 @@ const sortKeys = (v: unknown): unknown => Array.isArray(v) ? v.map(sortKeys)
 function evenText(s: string): string {
   return s
     .replace(/Done in \d+s/g, "Done in Ns")
+    // Some Python releases quote argparse's choices and some don't
+    .replace(/(invalid choice: '[^']*' \(choose from )([^)]*)\)/g, (_m, head: string, list: string) => `${head}${list.replace(/'/g, "")})`)
     .replace(/ready in \d+ seconds/g, "ready in N seconds")
     .replace(/(\* \* \* ).*? run$/gm, "$1(program) run")
     .replace(/<key>ProgramArguments<\/key>\n\t<array>(\n\t\t<string>[^<]*<\/string>)*\n\t<\/array>/g, "<key>ProgramArguments</key>(program)")

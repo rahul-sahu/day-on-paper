@@ -1,6 +1,6 @@
 // The server's own pieces that Python can't be asked about: the command line's other words, how a
 // tool's result becomes MCP content, and show_newspaper's page pictures.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
@@ -79,7 +79,7 @@ describe("show_newspaper", () => {
     writeFileSync(pdf, await doc.save());
     const shown = await showNewspaper({ pdf_path: pdf });
     if (typeof shown === "string") throw new Error(shown);
-    expect(shown.note).toBe(`Here's today's Day on Paper (2 pages). The PDF is saved at ${pdf}; open it to print or share it.`);
+    expect(shown.note).toBe(`Here's today's Day on Paper (2 pages). The PDF is saved at ${realpathSync(pdf)}; open it to print or share it.`);
     expect(shown.images.map((png) => decodePng(png).width)).toEqual([1100, 1100]);
     const content = toContent(shown);
     expect(content.map((c) => c.type)).toEqual(["text", "image", "image"]);
