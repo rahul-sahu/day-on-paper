@@ -1,0 +1,77 @@
+name: TypeScript
+
+on:
+  pull_request:
+    paths: ["ts/**", ".github/workflows/ts.yml"]
+  push:
+    branches: [main]
+    paths: ["ts/**", ".github/workflows/ts.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: ["22", "24"]
+    defaults:
+      run:
+        working-directory: ts
+    env:
+      DAYONPAPER_CHROME_NO_SANDBOX: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  electron:
+    # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - run: npm install --no-save electron@45.7.0
+      - name: Run the bundle under Electron's Node
+        run: DOP_RUNTIME="$(node -p "require('electron')")" npx vitest run test/bundle.test.ts
+
+  mcpb:
+    # A test .mcpb to try in Claude Desktop, downloadable from the run's page (not a release).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - run: npm run pack:mcpb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: day-on-paper-spike-mcpb
+          path: |
+            ts/dist/day-on-paper-spike.mcpb
+            ts/dist/spike-plugin/
+          include-hidden-files: true
+          retention-days: 14

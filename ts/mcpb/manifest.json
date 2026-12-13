@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "day-on-paper-spike",
+  "display_name": "Day on Paper (TypeScript spike)",
+  "version": "0.0.0",
+  "description": "Test build: checks that Day on Paper's TypeScript server runs in Claude, makes a PDF with your browser and shows its pages.",
+  "author": { "name": "Rahul Sahu" },
+  "repository": { "type": "git", "url": "https://github.com/rahul-sahu/day-on-paper.git" },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js", "mcp"]
+    }
+  },
+  "tools": [
+    { "name": "spike_environment", "description": "Which Node runs the server and which browser it found." },
+    { "name": "spike_render_sample", "description": "Make a two-page sample PDF and show its pages." }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "linux"],
+    "runtimes": { "node": ">=22.0.0" }
+  }
+}
