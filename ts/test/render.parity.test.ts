@@ -1,3 +1,6 @@
+// Runs only when DOP_PARITY is set (the CI parity job pins the Python version), because
+// other Python versions parse some malformed dates differently. DOP_PARITY=require also
+// makes a missing Python a failure.
 // Python is the reference: the same editions and puzzles go through dayonpaper's Jinja template
 // (ts/parity/render_py.py, with build()'s own context) and through src/render/template.ts, and the
 // pages must match. Runs wherever python3 can import pydantic and jinja2, which CI sets up; set
@@ -115,7 +118,7 @@ const EXTRA: Record<string, unknown> = {
   empty_reader: { date: D, reader: "", city: "" },
 };
 
-describe.skipIf(!havePython)("page matches Python", () => {
+describe.skipIf(!havePython || !process.env.DOP_PARITY)("page matches Python", () => {
   const all = cases();
   // A skipped describe still runs its body, so ask Python only once the tests really run.
   let py: PyResult[] = [];

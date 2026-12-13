@@ -4,9 +4,13 @@
 //
 // Each one is checked against Python by test/render.parity.test.ts and test/py.test.ts.
 
+/** The Python exceptions the ported code raises, by name. */
+export type PyErrorType = "TypeError" | "ZeroDivisionError" | "StopIteration" | "ValueError" | "KeyError" | "IndexError"
+  | "AttributeError" | "OverflowError";
+
 /** Raised where the Python code raises, so a bad edition fails the same way in both. */
 export class PyError extends Error {
-  constructor(readonly pyType: "TypeError" | "ZeroDivisionError" | "StopIteration", message: string) {
+  constructor(readonly pyType: PyErrorType, message: string) {
     super(`${pyType}: ${message}`);
     this.name = "PyError";
   }
@@ -144,12 +148,12 @@ export function toordinal(d: string): number {
 export const weekday = (d: string) => (toordinal(d) + 6) % 7;
 
 /**
- * date.strftime for the codes the template uses, in the C locale Python runs in:
- * %A weekday, %B month, %-d day without padding, %Y year. Years below 1000 print unpadded, as
+ * date.strftime for the codes the ported code uses, in the C locale Python runs in:
+ * %A weekday, %B month, %b its first three letters, %-d day without padding, %Y year. Years below 1000 print unpadded, as
  * Python on glibc did here; Python builds that normalize %Y print "0005" instead.
  */
 export function strftime(d: string, fmt: string): string {
   const [y, mo, da] = parts(d);
-  return fmt.replace(/%(-d|[ABY%])/g, (_, c: string) =>
-    c === "A" ? DAYS[weekday(d)]! : c === "B" ? MONTHS[mo - 1]! : c === "-d" ? String(da) : c === "Y" ? String(y) : "%");
+  return fmt.replace(/%(-d|[ABbY%])/g, (_, c: string) =>
+    c === "A" ? DAYS[weekday(d)]! : c === "B" ? MONTHS[mo - 1]! : c === "b" ? MONTHS[mo - 1]!.slice(0, 3) : c === "-d" ? String(da) : c === "Y" ? String(y) : "%");
 }
