@@ -12,7 +12,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pyInt, pyMod } from "../logic/py.js";
-import { divmod } from "../render/py.js";
+import { divmod, PyError } from "../render/py.js";
 import { pyRepr } from "../schema.js";
 import { dopHome } from "./config.js";
 import { which } from "./which.js";
@@ -100,7 +100,7 @@ export function plistDict(hour: number, minute: number, logDir: string, opts: Pl
 
 function escape(s: string): string {
   // plistlib refuses control characters other than tab, newline and carriage return
-  if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s)) throw new ScheduleError("strings can't contain control characters; use bytes instead");
+  if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s)) throw new PyError("ValueError", "strings can't contain control characters; use bytes instead");
   return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 

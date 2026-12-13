@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { parse as parseToml, TomlDate } from "smol-toml";
-import { pyFloat } from "../render/py.js";
-import { pyStrip } from "../logic/py.js";
+import { PyError, pyFloat } from "../render/py.js";
+import { pyStrip, pyTypeName } from "../logic/py.js";
 import { expanduser, pyDumps, pySplitlines, readText } from "./py.js";
 
 /** ~/.dayonpaper, read from HOME when asked, like Path.home() / ".dayonpaper". */
@@ -185,13 +185,13 @@ export class PyFloat {
 export type TomlValue = string | number | boolean | PyFloat | TomlValue[];
 
 /** _toml_value: a TOML literal for the simple values setup saves (JSON strings are TOML strings). */
-export function tomlValue(v: TomlValue): string {
+export function tomlValue(v: TomlValue | unknown): string {
   if (typeof v === "boolean") return v ? "true" : "false";
   if (v instanceof PyFloat) return pyFloat(v.value);
   if (typeof v === "number") return Number.isInteger(v) ? String(v) : pyFloat(v);
   if (typeof v === "string") return pyDumps(v);
   if (Array.isArray(v)) return "[" + v.map(tomlValue).join(", ") + "]";
-  throw new TypeError(`can't save ${typeof v} to config`);
+  throw new PyError("TypeError", `can't save ${pyTypeName(v)} to config`);
 }
 
 const SECTION = /^\s*\[\[?\s*([A-Za-z0-9_.\-]+)\s*\]\]?\s*(#.*)?$/;
@@ -305,7 +305,7 @@ export function saveProfile(answers: Answers, path = configPath()): string {
     for (const part of dotted.split(".")) {
       node = node && typeof node === "object" && !Array.isArray(node) ? ((node as Record<string, unknown>)[part] ?? {}) : {};
     }
-    if (!same(value, node)) throw new Error(`couldn't save ${dotted}; edit ${path} by hand`);
+    if (!same(value, node)) throw new PyError("ValueError", `couldn't save ${dotted}; edit ${path} by hand`);
   }
   writeFileSync(path, fresh);
   return path;

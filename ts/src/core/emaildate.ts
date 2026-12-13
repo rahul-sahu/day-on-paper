@@ -90,6 +90,13 @@ export function parsedateTz(input: string): [number, number, number, number, num
 
 const two = (n: number) => String(n).padStart(2, "0");
 
+/** repr(timedelta(seconds=s)): days and seconds, the seconds always 0 to 86399. */
+function timedeltaRepr(s: number): string {
+  const days = Math.floor(s / 86400), secs = s - days * 86400;
+  const parts = [days ? `days=${days}` : "", secs ? `seconds=${secs}` : ""].filter(Boolean);
+  return `datetime.timedelta(${parts.join(", ") || "0"})`;
+}
+
 /** parsedate_to_datetime(s).isoformat(); throws (as Python raises) for anything it can't read. */
 export function rfc2822ToIso(s: string): string {
   const t = parsedateTz(s);
@@ -101,7 +108,10 @@ export function rfc2822ToIso(s: string): string {
   if (sec < 0 || sec > 59) throw new PyError("ValueError", "second must be in 0..59");
   let out = `${date}T${two(h)}:${two(mi)}:${two(sec)}`;
   if (tz !== null) {
-    if (Math.abs(tz) >= 86400) throw new PyError("ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)");
+    if (Math.abs(tz) >= 86400) {
+      throw new PyError("ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and " +
+        `timedelta(hours=24), not ${timedeltaRepr(tz)}.`);
+    }
     const a = Math.abs(tz);
     out += `${tz < 0 ? "-" : "+"}${two(Math.floor(a / 3600))}:${two(Math.floor((a % 3600) / 60))}`;
     if (a % 60) out += `:${two(a % 60)}`;

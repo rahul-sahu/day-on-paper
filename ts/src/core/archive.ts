@@ -68,7 +68,7 @@ export function save(edition: Record<string, unknown>, result: Rendered, modelLa
   const day = dateFromIsoformat(String(edition.date));
   const pdf = result.pdf_path, html = result.html_path;
   const keep = pdf && existsSync(pdf) ? pdf : html && existsSync(html) ? html : null;
-  if (keep === null) throw new Error("nothing was rendered, so there is no paper to keep");
+  if (keep === null) throw new PyError("FileNotFoundError", "nothing was rendered, so there is no paper to keep");
   const base = root(outDir ? outDir : dirname(keep));
   const folder = join(base, day.slice(0, 4), day);
   mkdirSync(folder, { recursive: true });

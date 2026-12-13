@@ -100,6 +100,13 @@ export function errorText(e: unknown): string {
   return `Error: ${String(e)}`;
 }
 
+/** str(e): the message alone, without the exception's name. */
+export function errorMessage(e: unknown): string {
+  const t = errorText(e);
+  const name = e instanceof PyError ? e.pyType : e instanceof Error ? e.name : "Error";
+  return t.slice(name.length + 2);
+}
+
 // ---- date.fromisoformat --------------------------------------------------------------------------
 
 /**
@@ -117,12 +124,13 @@ export function dateFromIsoformat(s: unknown): string {
     if ((m[3] !== undefined) && (dashed !== (s.length === 10))) throw bad();
     if (m[3] === undefined && s.length !== (dashed ? 8 : 7)) throw bad();
     const year = +m[1]!, week = +m[2]!, day = m[3] === undefined ? 1 : +m[3];
-    if (year < 1 || year > 9999) throw new PyError("ValueError", `Year is out of range: ${year}`);
+    // Python's C reader reports a bad year, week or day of an ISO week as a bad string
+    if (year < 1 || year > 9999) throw bad();
     if (!(week > 0 && week < 53)) {
       const first = toordinal(isoDate(year, 1, 1)) % 7;
-      if (!(week === 53 && (first === 4 || (first === 3 && isLeap(year))))) throw new PyError("ValueError", `Invalid week: ${week}`);
+      if (!(week === 53 && (first === 4 || (first === 3 && isLeap(year))))) throw bad();
     }
-    if (!(day > 0 && day < 8)) throw new PyError("ValueError", `Invalid weekday: ${day} (range is [1, 7])`);
+    if (!(day > 0 && day < 8)) throw bad();
     const firstday = toordinal(isoDate(year, 1, 1));
     const firstweekday = (firstday + 6) % 7;
     let monday = firstday - firstweekday;

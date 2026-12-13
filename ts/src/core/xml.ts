@@ -51,7 +51,9 @@ export function fromstring(input: string): Element {
   };
 
   /** Text with its references replaced; in an attribute, tabs and newlines become spaces. */
-  const decode = (raw: string, inAttr: boolean): string => (inAttr ? raw.replace(/[\t\n]/g, " ") : raw).replace(/&([^;&<]*);|&/g, (whole, ref: string | undefined) => {
+  // `base` is where `raw` starts in the document, so an error points at the reference, as expat's do
+  const decode = (raw: string, inAttr: boolean, base = -1): string => (inAttr ? raw.replace(/[\t\n]/g, " ") : raw).replace(/&([^;&<]*);|&/g, (whole, ref: string | undefined, offset: number) => {
+    if (base >= 0) pos = base + offset;
     if (ref === undefined) return fail("not well-formed (invalid token)");
     if (ref.startsWith("#")) {
       const n = /^#x[0-9a-fA-F]+$/.test(ref) ? parseInt(ref.slice(2), 16) : /^#[0-9]+$/.test(ref) ? parseInt(ref.slice(1), 10) : NaN;
@@ -63,7 +65,7 @@ export function fromstring(input: string): Element {
     if (ref in PREDEFINED) return PREDEFINED[ref]!;
     if (Object.prototype.hasOwnProperty.call(entities, ref)) return entities[ref]!;
     void whole;
-    return fail(`undefined entity &${ref};`);
+    return fail("undefined entity");
   });
 
   const skipComment = () => {
@@ -169,13 +171,17 @@ export function fromstring(input: string): Element {
     if (at("<?")) { skipPi(); continue; }
     if (at("<!")) fail("syntax error");
     if (at("</")) {
+      const start = pos;
       pos += 2;
       const qn = name();
       skipSpace();
       if (s[pos] !== ">") fail("not well-formed (invalid token)");
       pos++;
       const o = stack.pop()!;
-      if (o.qname !== qn) fail("mismatched tag");
+      if (o.qname !== qn) {
+        pos = start + 2; // expat points at the name
+        fail("mismatched tag");
+      }
       flush(o);
       continue;
     }
@@ -188,6 +194,7 @@ export function fromstring(input: string): Element {
         skipSpace();
         if (at("/>") || at(">")) break;
         if (pos === before) fail("not well-formed (invalid token)");
+        const nameAt = pos;
         const an = name();
         skipSpace();
         if (s[pos] !== "=") fail("not well-formed (invalid token)");
@@ -199,8 +206,11 @@ export function fromstring(input: string): Element {
         if (end < 0) fail("unclosed token");
         const raw = s.slice(pos + 1, end);
         if (raw.includes("<")) fail("not well-formed (invalid token)");
-        if (attrs.some(([n]) => n === an)) fail("duplicate attribute");
-        attrs.push([an, decode(raw, true)]);
+        if (attrs.some(([n]) => n === an)) {
+          pos = nameAt;
+          fail("duplicate attribute");
+        }
+        attrs.push([an, decode(raw, true, pos + 1)]);
         pos = end + 1;
       }
       const ns = { ...(top ? top.ns : {}) };
@@ -230,7 +240,7 @@ export function fromstring(input: string): Element {
     if (end < 0) end = s.length;
     const raw = s.slice(pos, end);
     if (raw.includes("]]>")) fail("not well-formed (invalid token)");
-    const text = decode(raw, false);
+    const text = decode(raw, false, pos);
     // text after a child is that child's tail, which nothing here reads
     if (!top!.hasChild) top!.data.push(text);
     pos = end;
@@ -256,7 +266,8 @@ export function findAllBelow(el: Element, tag: string): Element[] {
 
 /** find("a/b/c") with plain child steps (a leading "./" is allowed). */
 export function find(el: Element, path: string): Element | null {
-  const steps = path.replace(/^\.\//, "").split("/");
+  // split at the slashes between steps, not those inside a {namespace}
+  const steps = path.replace(/^\.\//, "").match(/(?:\{[^}]*\}|[^/])+/g) ?? [];
   let level: Element[] = [el];
   for (const step of steps) level = level.flatMap((e) => e.children.filter((c) => c.tag === step));
   return level[0] ?? null;

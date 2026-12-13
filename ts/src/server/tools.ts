@@ -16,7 +16,7 @@ import { load, QUOTE_STYLES, saveProfile, saveSettings, type Answers, type Confi
 import { explainPrintError, method as deliveryMethod, METHODS } from "../core/deliver.js";
 import { pageImages } from "../core/pages.js";
 import { listPrinters as lpList, printPdf } from "../core/printing.js";
-import { expanduser, pyDumps } from "../core/py.js";
+import { errorMessage, expanduser, pyDumps } from "../core/py.js";
 import { getQuotes as fetchQuotes } from "../core/quotes.js";
 import { getHeadlines as fetchHeadlines, getWeather as fetchWeather } from "../core/sources.js";
 import SCHEMA from "./edition-schema.json" with { type: "json" };
@@ -239,7 +239,7 @@ export async function renderNewspaper(a: { edition: unknown; model_label?: strin
     try {
       result.archive = archive.save(e as unknown as Json, result, label);
     } catch (err) {
-      result.archive_error = `The paper is fine, but a copy couldn't be kept in the archive: ${(err as Error).message}`;
+      result.archive_error = `The paper is fine, but a copy couldn't be kept in the archive: ${errorMessage(err)}`;
     }
   }
   delete result.puzzles; // answers stay on paper and in the archive, not in the chat
