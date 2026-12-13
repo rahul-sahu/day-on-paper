@@ -23,6 +23,17 @@ on:
       - "dayonpaper/data/quotes.json"
       - "dayonpaper/data/riddles.json"
       - "dayonpaper/data/chess_puzzles.json"
+      - "dayonpaper/__init__.py"
+      - "dayonpaper/server.py"
+      - "dayonpaper/cli.py"
+      - "dayonpaper/config.py"
+      - "dayonpaper/archive.py"
+      - "dayonpaper/sources.py"
+      - "dayonpaper/printing.py"
+      - "dayonpaper/deliver.py"
+      - "dayonpaper/schedule.py"
+      - "dayonpaper/pdf.py"
+      - "examples/sample_edition.json"
   push:
     branches: [main]
     paths:
@@ -46,6 +57,17 @@ on:
       - "dayonpaper/data/quotes.json"
       - "dayonpaper/data/riddles.json"
       - "dayonpaper/data/chess_puzzles.json"
+      - "dayonpaper/__init__.py"
+      - "dayonpaper/server.py"
+      - "dayonpaper/cli.py"
+      - "dayonpaper/config.py"
+      - "dayonpaper/archive.py"
+      - "dayonpaper/sources.py"
+      - "dayonpaper/printing.py"
+      - "dayonpaper/deliver.py"
+      - "dayonpaper/schedule.py"
+      - "dayonpaper/pdf.py"
+      - "examples/sample_edition.json"
 
 permissions:
   contents: read
@@ -76,9 +98,15 @@ jobs:
 
   parity:
     # The TypeScript port has to accept, fix up and refuse exactly what the Python version does,
-    # print the same page from the same edition, and work out the same dates, flags, moods and
-    # puzzle picks (python-chess and httpx are stood in for, so only pydantic and jinja2 are needed).
+    # print the same page from the same edition, work out the same dates, flags, moods and puzzle
+    # picks, edit config.toml and keep the archive the same way, read feeds, weather and quotes the
+    # same way, and answer every MCP tool with the same JSON (python-chess, httpx and the MCP SDK
+    # are stood in for, so only pydantic and jinja2 are needed).
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
     defaults:
       run:
         working-directory: ts
@@ -88,7 +116,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: python -m pip install "pydantic==2.13.5" "jinja2==3.1.6"
       - uses: actions/setup-node@v4
         with:
@@ -96,14 +124,19 @@ jobs:
           cache: npm
           cache-dependency-path: ts/package-lock.json
       - run: npm ci
-      - run: npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
+      - run: >-
+          npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
+          test/core.parity.test.ts test/server.parity.test.ts
 
   electron:
-    # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
+    # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail. The
+    # bundle test starts the real server there and has it lay out a paper.
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ts
+    env:
+      DAYONPAPER_CHROME_NO_SANDBOX: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -140,9 +173,9 @@ jobs:
       - run: npm run pack:mcpb
       - uses: actions/upload-artifact@v4
         with:
-          name: day-on-paper-spike-mcpb
+          name: day-on-paper-mcpb
           path: |
-            ts/dist/day-on-paper-spike.mcpb
-            ts/dist/spike-plugin/
+            ts/dist/day-on-paper.mcpb
+            ts/dist/test-plugin/
           include-hidden-files: true
           retention-days: 14
