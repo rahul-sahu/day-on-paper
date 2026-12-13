@@ -67,7 +67,9 @@ function laxBool(v: unknown): boolean | undefined {
 }
 
 function validDate(y: number, m: number, d: number): boolean {
-  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (y < 1) return false; // Python's dates start at year 1
+  const dt = new Date(0);
+  dt.setUTCFullYear(y, m - 1, d); // not Date.UTC, which reads years 0 to 99 as 1900 to 1999
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 const iso = (y: number, m: number, d: number) =>
