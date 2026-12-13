@@ -157,3 +157,18 @@ def get_weather(lat: float, lon: float, fahrenheit: bool = True, timeout: float 
         return forecast(r.json(), fahrenheit)
     except Exception:
         return None
+
+
+def geocode(city: str, timeout: float = 8.0) -> dict | None:
+    """Latitude, longitude, time zone and units for a city name, from Open-Meteo's free geocoder."""
+    try:
+        r = httpx.get("https://geocoding-api.open-meteo.com/v1/search", timeout=timeout, headers=UA,
+                      params={"name": city.split(",")[0].strip(), "count": 1, "language": "en", "format": "json"})
+        r.raise_for_status()
+        hit = (r.json().get("results") or [None])[0]
+    except Exception:
+        return None
+    if not hit:
+        return None
+    return {"latitude": round(hit["latitude"], 4), "longitude": round(hit["longitude"], 4),
+            "timezone": hit.get("timezone") or "", "fahrenheit": hit.get("country_code") in ("US", "LR", "MM")}

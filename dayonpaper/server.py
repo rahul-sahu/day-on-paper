@@ -24,8 +24,8 @@ mcp = MCPServer(
     name="dayonpaper",
     instructions=(
         "Day on Paper builds a printable two-page morning newspaper. Call get_newspaper_spec and get_reader_profile first. "
-        "If the profile says setup_needed, ask the reader its questions in one message and save the answers with "
-        "save_reader_profile. Then "
+        "If the profile says first_paper, make today's paper right away without asking anything; offer its "
+        "questions only after the paper is delivered, and save the answers with save_reader_profile. "
         "gather news, today's calendar and birthdays with your own tools, call get_quotes for prices and rule flags, "
         "then call render_newspaper, then print_newspaper if the reader wants it printed. Fix any validation errors it returns and retry."
     ),
@@ -55,6 +55,10 @@ SETUP_QUESTIONS = [
 ]
 PRIVACY = ("Day on Paper has no server and collects nothing. Your answers are saved in a file on your own "
            "computer (~/.dayonpaper/config.toml), and your calendar is read through your own tools.")
+FIRST_PAPER_NEXT = ("Make today's paper now, without asking the reader anything first: the first paper should "
+                    "arrive within a minute. Use their name and city only if they already said them in this chat. "
+                    "After it's delivered, offer once to make it theirs with five quick questions (about two "
+                    "minutes), and later a daily print time (about a minute).")
 PUZZLE_NAMES = {"chess": "chess", "riddle": "riddle", "riddles": "riddle", "sudoku": "sudoku",
                 "sudokus": "sudoku", "word search": "wordsearch", "word searches": "wordsearch",
                 "wordsearch": "wordsearch", "wordsearches": "wordsearch"}
@@ -69,11 +73,15 @@ def _delivery_method(c) -> str:
 def get_reader_profile() -> dict:
     """The reader's saved preferences: name, city, news interests, puzzle choices, quote style, holdings
     (if finance is enabled) and people whose birthdays/anniversaries to track. Call this before writing
-    the edition. If it returns setup_needed, ask the reader the `questions` in one message, starting
-    with the `privacy` line, and save their answers with save_reader_profile."""
+    the edition. If it returns first_paper, nothing is saved yet: make today's paper straight away with
+    these defaults and ask nothing first. Once it's delivered, offer the `questions` (with the `privacy`
+    line) and save the answers with save_reader_profile."""
     c = _cfg()
     if not c:
-        return {"setup_needed": True, "questions": SETUP_QUESTIONS, "privacy": PRIVACY}
+        return {"first_paper": True, "reader": None, "city": None, "interests": [], "news_tone": "fun",
+                "quote_style": "mix", "finance_enabled": False, "tickers": [], "puzzles": ["chess", "riddle"],
+                "delivery": "both", "people": [],
+                "next": FIRST_PAPER_NEXT, "questions": SETUP_QUESTIONS, "privacy": PRIVACY}
     return {"reader": c.reader, "city": c.city, "interests": c.news.get("interests", []),
             "news_tone": c.news.get("tone", "fun"),
             "quote_style": c.fun.get("quote_style", "mix"),

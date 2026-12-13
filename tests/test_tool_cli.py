@@ -27,9 +27,9 @@ def test_lists_tools_and_rejects_unknown_ones(capsys):
     assert cli.main(["tool", "nope"]) == 2 and "No tool named 'nope'" in capsys.readouterr().err
 
 
-def test_first_run_asks_the_setup_questions(home, capsys):
+def test_first_run_reports_a_first_paper(home, capsys):
     assert cli.main(["tool", "get_reader_profile"]) == 0
-    assert json.loads(capsys.readouterr().out)["setup_needed"] is True
+    assert json.loads(capsys.readouterr().out)["first_paper"] is True
 
 
 def test_answers_from_a_file_are_saved(home, capsys):

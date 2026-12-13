@@ -1,5 +1,8 @@
 """`dayonpaper` command line.
 
+  dayonpaper start            step 1: your first paper in under a minute, nothing to set up
+  dayonpaper setup            step 2: five quick questions to make it yours (about 2 minutes)
+  dayonpaper schedule 07:00   step 3: print it every morning (about a minute)
   dayonpaper init             write ~/.dayonpaper/config.toml
   dayonpaper calendar-auth    one-time Google sign-in for the calendar server
   dayonpaper doctor           check model, calendar, printer, PDF engine
@@ -106,9 +109,107 @@ def _tool(name: str | None, raw: str) -> int:
     return 1 if isinstance(result, dict) and result.get("ok") is False else 0
 
 
+STEP_2 = "Step 2, about 2 minutes: make it yours with five quick questions:  dayonpaper setup"
+STEP_3 = "Step 3, about a minute: print it every morning, for example at 7:  dayonpaper schedule 07:00"
+
+
+def _sample_headlines() -> list[dict]:
+    """Stories from the bundled sample edition, for a first paper when the news feeds can't be reached."""
+    import json
+    sample = Path(__file__).parent / "data" / "sample_news.json"
+    try:
+        ed = json.loads(sample.read_text())
+    except Exception:
+        return []
+    return [{"title": n["headline"], "description": n["summary"], "source": n["source"],
+             "section": f"Fun/{n.get('topic') or 'Sample'}"} for n in ed.get("news_world", []) + ed.get("news_local", [])]
+
+
+def _start(no_open: bool) -> int:
+    """Step 1: a first paper with no account, model, calendar or questions, then the next two steps."""
+    import time
+    from . import sources
+    from .runner import run
+    t0 = time.monotonic()
+    cfg = config_mod.load() if config_mod.CONFIG_PATH.exists() else config_mod.Config(reader=None, city=None)
+    cfg.model = {"provider": "demo"}
+    cfg.calendar = {**cfg.calendar, "enabled": False}
+    headlines = sources.get_headlines(sources.build_feeds(cfg.news, cfg.city))["items"]
+    sample = not headlines
+    if sample:
+        headlines = _sample_headlines()
+    result = run(cfg, headlines=headlines, do_print=False)
+    path = result.get("pdf_path") or result.get("html_path")
+    if not path:
+        return 1
+    print()
+    print(f"Your first Day on Paper is ready in {time.monotonic() - t0:.0f} seconds: {path}")
+    if sample:
+        print("The news feeds couldn't be reached, so today's stories are samples.")
+    if not no_open:
+        import webbrowser
+        try:
+            webbrowser.open(Path(path).resolve().as_uri())
+        except Exception:
+            pass
+    print()
+    print(STEP_2 if not config_mod.CONFIG_PATH.exists() else STEP_3)
+    return 0
+
+
+def _ask(prompt: str, default: str = "") -> str:
+    try:
+        got = input(f"{prompt} ").strip()
+    except EOFError:
+        got = ""
+    return got or default
+
+
+def _setup() -> int:
+    """Step 2: the five setup questions in the terminal, saved to ~/.dayonpaper/config.toml."""
+    from . import sources
+    from .config import QUOTE_STYLES, save_profile
+    from .server import PRIVACY, PUZZLE_NAMES, SETUP_QUESTIONS
+    print(PRIVACY)
+    print()
+    name = ""
+    while not name:
+        name = _ask("1. " + SETUP_QUESTIONS[0])[:40]
+    city = _ask("2. " + SETUP_QUESTIONS[1])[:60]
+    interests = [i.strip() for i in _ask("3. " + SETUP_QUESTIONS[2]).replace(" and ", ",").split(",") if i.strip()][:8]
+    puzzles = []
+    for p in _ask("4. " + SETUP_QUESTIONS[3], "chess, riddles").replace(" and ", ",").split(","):
+        k = PUZZLE_NAMES.get(p.strip().lower())
+        if k and k not in puzzles:
+            puzzles.append(k)
+    said = _ask("5. " + SETUP_QUESTIONS[4], "mix").lower()
+    style = next((q for q in QUOTE_STYLES if said.startswith(q) or q in said), "mix")
+    answers = {"reader": name, "quote_style": style}
+    if interests:
+        answers["interests"] = interests
+    if puzzles:
+        answers["puzzles"] = puzzles[:2]
+    if city:
+        answers["city"] = city
+        place = sources.geocode(city)
+        if place:
+            answers.update({k: v for k, v in place.items() if v != ""})
+        else:
+            print(f"I couldn't look up {city}, so the paper will skip the weather until you add its latitude and "
+                  f"longitude to {config_mod.CONFIG_PATH}.")
+    path = save_profile(answers)
+    print()
+    print(f"Saved to {path}. Your next paper is yours:  dayonpaper start")
+    print(STEP_3)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="dayonpaper", description="Your day on paper.")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    st = sub.add_parser("start", help="step 1: your first paper in under a minute, nothing to set up")
+    st.add_argument("--no-open", action="store_true", help="don't open the paper when it's ready")
+    sub.add_parser("setup", help="step 2: five quick questions to make the paper yours")
     sub.add_parser("init")
     sub.add_parser("doctor")
     sub.add_parser("calendar-auth")
@@ -129,6 +230,10 @@ def main(argv=None):
                    help="the tool's arguments as a JSON object, @file.json to read them from a file, or - for stdin")
     a = ap.parse_args(argv)
 
+    if a.cmd == "start":
+        return _start(a.no_open)
+    if a.cmd == "setup":
+        return _setup()
     if a.cmd == "init":
         p = config_mod.init()
         print(f"Config at {p}. Edit it, then run `dayonpaper doctor`.")
