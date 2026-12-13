@@ -1,3 +1,6 @@
+// Runs only when DOP_PARITY is set (the CI parity job pins the Python version), because
+// other Python versions parse some malformed dates differently. DOP_PARITY=require also
+// makes a missing Python a failure.
 // Python is the reference: the same inputs go through dayonpaper/schema.py (pydantic) and
 // src/schema.ts (zod), and the results must match. Runs wherever python3 can import pydantic,
 // which CI sets up; set DOP_PARITY=require to make a missing Python a failure, not a skip.
@@ -40,7 +43,7 @@ function comparable(c: Checked) {
   };
 }
 
-describe.skipIf(!havePython)("schema matches Python", () => {
+describe.skipIf(!havePython || !process.env.DOP_PARITY)("schema matches Python", () => {
   const names = Object.keys(HAND);
   const inputs = [...Object.values(HAND), ...generated(300)];
   // undefined values vanish in JSON, so both sides see the same thing

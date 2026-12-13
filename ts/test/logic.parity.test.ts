@@ -1,3 +1,6 @@
+// Runs only when DOP_PARITY is set (the CI parity job pins the Python version), because
+// other Python versions parse some malformed dates differently. DOP_PARITY=require also
+// makes a missing Python a failure.
 // Python is the reference: the same calls go through dayonpaper's occasions, finance, mood,
 // quotes, writer and puzzles modules (ts/parity/logic_py.py) and through src/logic/, and the
 // results must match, errors included. Runs wherever python3 can import pydantic, which CI sets
@@ -129,7 +132,7 @@ function ours(c: Case): Result {
   }
 }
 
-describe.skipIf(!havePython)("logic matches Python", () => {
+describe.skipIf(!havePython || !process.env.DOP_PARITY)("logic matches Python", () => {
   const cases: Case[] = [
     ...logicCases(300),
     ...CHESS.map((p) => ({ fn: "puzzles._chess_answer", args: [p] })),
