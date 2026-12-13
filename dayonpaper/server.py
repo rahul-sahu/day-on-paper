@@ -277,6 +277,13 @@ def list_printers() -> dict:
     return _lp()
 
 
+# The same tools, callable from a terminal with `dayonpaper tool NAME '{"arg": ...}'`, for an
+# assistant that has the skill but hasn't loaded this server yet.
+TOOLS = {f.__name__: f for f in (get_newspaper_spec, get_reader_profile, save_reader_profile, get_quotes,
+                                   render_newspaper, get_headlines, get_weather, get_daily_quote,
+                                   print_newspaper, show_newspaper, save_delivery_preference, list_printers)}
+
+
 def main():
     ap = argparse.ArgumentParser(prog="dayonpaper-mcp")
     ap.add_argument("--http", action="store_true", help="serve over streamable HTTP instead of stdio")

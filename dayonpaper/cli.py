@@ -77,6 +77,35 @@ def _doctor(cfg) -> int:
     return 0 if ok else 1
 
 
+def _tool(name: str | None, raw: str) -> int:
+    """Call an MCP tool without an MCP client, so the skill works before the server is set up."""
+    import json
+    import sys
+    from .server import TOOLS
+    if not name or name not in TOOLS:
+        if name:
+            print(f"No tool named {name!r}.", file=sys.stderr)
+        print("Tools: " + ", ".join(TOOLS), file=sys.stderr if name else sys.stdout)
+        return 2 if name else 0
+    try:
+        text = sys.stdin.read() if raw == "-" else Path(raw[1:]).read_text() if raw.startswith("@") else raw
+        args = json.loads(text or "{}")
+        if not isinstance(args, dict):
+            raise ValueError("arguments must be a JSON object")
+    except (OSError, ValueError) as e:
+        print(f"Couldn't read the arguments: {e}", file=sys.stderr)
+        return 2
+    try:
+        result = TOOLS[name](**args)
+    except TypeError as e:
+        print(f"Wrong arguments for {name}: {e}", file=sys.stderr)
+        return 2
+    if isinstance(result, list):  # show_newspaper: a note plus page images a terminal can't show
+        result = "\n".join(x for x in result if isinstance(x, str))
+    print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=1))
+    return 1 if isinstance(result, dict) and result.get("ok") is False else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="dayonpaper", description="Your day on paper.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -94,6 +123,10 @@ def main(argv=None):
     s.add_argument("at", help="HH:MM, 24-hour")
     sub.add_parser("unschedule")
     sub.add_parser("mcp")
+    t = sub.add_parser("tool", help="run one of the MCP server's tools from a terminal and print JSON")
+    t.add_argument("name", nargs="?", help="tool name; leave out to list the tools")
+    t.add_argument("args", nargs="?", default="{}",
+                   help="the tool's arguments as a JSON object, @file.json to read them from a file, or - for stdin")
     a = ap.parse_args(argv)
 
     if a.cmd == "init":
@@ -104,6 +137,8 @@ def main(argv=None):
         from .server import mcp
         mcp.run("stdio")
         return 0
+    if a.cmd == "tool":
+        return _tool(a.name, a.args)
     if a.cmd == "mood":
         from .mood import log_mood, quote_for
         from datetime import timedelta
