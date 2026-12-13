@@ -338,8 +338,10 @@ async function dispatch(a: Parsed, io: Io): Promise<number> {
     try {
       m = logMood(a.feeling as string, undefined, join(dopHome(), "mood.json"));
     } catch (e) {
-      if (!(e instanceof PyError && e.pyType === "ValueError")) throw e;
-      say(io, e.message.slice("ValueError: ".length));
+      // a ValueError, or mood.json that isn't JSON (Python's JSONDecodeError is a ValueError)
+      if (e instanceof PyError && e.pyType === "ValueError") say(io, e.message.slice("ValueError: ".length));
+      else if (e instanceof SyntaxError) say(io, e.message);
+      else throw e;
       return 1;
     }
     say(io, `Noted: today felt ${m}. Tomorrow's paper opens with something for that.`);
@@ -408,6 +410,8 @@ async function dispatch(a: Parsed, io: Io): Promise<number> {
 /** The last line of the traceback Python prints for an error nobody caught. */
 export function tracebackLine(e: unknown): string {
   if (e instanceof ConfigMissing) return `FileNotFoundError: ${e.message}`;
+  if (e instanceof Error && e.constructor.name === "TomlError") return `TOMLDecodeError: ${e.message}`;
+  if (e instanceof SyntaxError) return `JSONDecodeError: ${e.message}`;
   return errorText(e);
 }
 

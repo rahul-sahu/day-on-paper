@@ -4,7 +4,7 @@
 //           the JSON schema while it is written, a big help for small models)
 //   claude  the Claude API's /v1/messages, with the schema in the system prompt (needs
 //           ANTHROPIC_API_KEY). Python uses the anthropic package; this sends the same request.
-import { pyGet, pyRstripChars, pyStrip } from "../logic/py.js";
+import { pyGet, pyRstripChars, pyStrip, pyTypeName } from "../logic/py.js";
 import { pyStr } from "../render/py.js";
 import { net, postJson, raiseForStatus } from "../core/http.js";
 import { jsonLoads, pyDumps } from "../core/py.js";
@@ -43,7 +43,8 @@ export function extractJson(text: string): unknown {
 function item(obj: unknown, key: string): unknown {
   if (obj === null || typeof obj !== "object" || Array.isArray(obj)) {
     const kind = obj === null ? "NoneType" : Array.isArray(obj) ? "list" : typeof obj === "string" ? "str" : typeof obj === "number" ? (Number.isInteger(obj) ? "int" : "float") : "bool";
-    if (Array.isArray(obj) || typeof obj === "string") throw new NamedError("TypeError", `${kind} indices must be integers or slices, not str`);
+    if (Array.isArray(obj)) throw new NamedError("TypeError", "list indices must be integers or slices, not str");
+    if (typeof obj === "string") throw new NamedError("TypeError", "string indices must be integers, not 'str'");
     throw new NamedError("TypeError", `'${kind}' object is not subscriptable`);
   }
   if (!Object.prototype.hasOwnProperty.call(obj, key)) throw new NamedError("KeyError", `'${key}'`);
@@ -122,7 +123,7 @@ export async function completeJson(cfg: ModelConfig, system: string, user: strin
     if (r.status === 404) throw new ModelError(`Model not found in Ollama. Run: ollama pull ${pyStr(pyGet(cfg, "name"))}`);
     raiseForStatus(r, url);
     const content = item(item(jsonLoads(r.text), "message"), "content");
-    if (typeof content !== "string") throw new NamedError("AttributeError", `'${content === null ? "NoneType" : typeof content}' object has no attribute 'strip'`);
+    if (typeof content !== "string") throw new NamedError("AttributeError", `'${pyTypeName(content)}' object has no attribute 'strip'`);
     return extractJson(content);
   }
   if (provider === "claude") return claude(cfg, system, user, schema);

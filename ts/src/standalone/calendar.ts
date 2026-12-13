@@ -121,7 +121,7 @@ function zoneFormat(tz: string): Intl.DateTimeFormat {
       hour: "numeric", minute: "numeric", second: "numeric", era: "short" });
   } catch {
     const e = new Error(`'No time zone found with key ${tz}'`);
-    e.name = "zoneinfo._common.ZoneInfoNotFoundError";
+    e.name = "ZoneInfoNotFoundError";
     throw e;
   }
 }

@@ -9,7 +9,7 @@ import { cap, isHaiku } from "../logic/writer.js";
 import { pyGet, pyIsAlpha, pyLen, pySplit, pyStrip, pyStripChars, pyTruthy } from "../logic/py.js";
 import { PyError, pyStr, strftime, toordinal } from "../render/py.js";
 import { checkEdition, MAX_LOCAL, MAX_WORLD, type Edition } from "../schema.js";
-import { errorMessage, pyDumps } from "../core/py.js";
+import { errorMessage, osError, pyDumps } from "../core/py.js";
 import type { Headline } from "../core/sources.js";
 import type { Planned } from "./calendar.js";
 import { completeJson, type ModelConfig } from "./llm.js";
@@ -90,6 +90,8 @@ const isDemo = (cfg: ModelConfig) => pyGet(cfg, "provider") === "demo";
 
 /** The Python name of an error, as type(e).__name__. */
 export function errorName(e: unknown): string {
+  const os = osError(e);
+  if (os) return os.name;
   if (e && typeof e === "object" && "pyType" in e) return (e as { pyType: string }).pyType;
   if (e instanceof Error) return e.name.split(".").at(-1)!;
   return "Exception";
@@ -253,15 +255,26 @@ export function fit(d: Json): Json {
 export class ValidationError extends Error {
   constructor(readonly problems: string[], lines: string[]) {
     super(`${problems.length} validation error${problems.length === 1 ? "" : "s"} for Edition\n${lines.join("\n")}`);
-    this.name = "pydantic_core._pydantic_core.ValidationError";
+    this.name = "ValidationError";
   }
+}
+
+/**
+ * pydantic's words for the commonest type errors, which the model reads in the "fix it" prompt:
+ * a missing field, and a value that isn't a string, list or true/false. The rest keep zod's words.
+ */
+function pydanticWords(problem: string): string {
+  const m = /^Invalid input: expected (\w+), received (\w+)$/.exec(problem);
+  if (!m) return problem;
+  if (m[2] === "undefined") return "Field required";
+  return { string: "Input should be a valid string", array: "Input should be a valid list", boolean: "Input should be a valid boolean" }[m[1]!] ?? problem;
 }
 
 /** Edition.model_validate: the edition, or ValidationError with pydantic's "field: message" lines. */
 export function validate(draft: unknown): Edition {
   const checked = checkEdition(draft);
   if (checked.ok) return checked.edition;
-  const msg = (e: { problem: string; custom: boolean }) => (e.custom ? `Value error, ${e.problem}` : e.problem);
+  const msg = (e: { problem: string; custom: boolean }) => (e.custom ? `Value error, ${e.problem}` : pydanticWords(e.problem));
   throw new ValidationError(checked.errors.map((e) => `${e.field}: ${msg(e)}`),
     checked.errors.flatMap((e) => [e.field, `  ${msg(e)}`]));
 }

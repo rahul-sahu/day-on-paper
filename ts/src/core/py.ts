@@ -92,6 +92,8 @@ export function pySplitlines(s: string): string[] {
  * the JavaScript error's own name.
  */
 export function errorText(e: unknown): string {
+  const os = osError(e);
+  if (os) return `${os.name}: ${os.message}`;
   if (e instanceof PyError) {
     const msg = e.message.slice(e.pyType.length + 2);
     if (e.pyType === "KeyError" && msg.startsWith('"')) return `KeyError: ${pyRepr(JSON.parse(msg) as string)}`;
@@ -101,10 +103,28 @@ export function errorText(e: unknown): string {
   return `Error: ${String(e)}`;
 }
 
+const OS_ERRORS: Record<string, [string, number, string]> = {
+  ENOENT: ["FileNotFoundError", 2, "No such file or directory"], EEXIST: ["FileExistsError", 17, "File exists"],
+  ENOTDIR: ["NotADirectoryError", 20, "Not a directory"], EISDIR: ["IsADirectoryError", 21, "Is a directory"],
+  EACCES: ["PermissionError", 13, "Permission denied"], EPERM: ["PermissionError", 1, "Operation not permitted"],
+  ENOSPC: ["OSError", 28, "No space left on device"], EROFS: ["OSError", 30, "Read-only file system"],
+};
+
+/** Node's error from the file system as Python's OSError names it: NotADirectoryError, "[Errno 20] Not a directory: 'path'". */
+export function osError(e: unknown): { name: string; message: string } | null {
+  const err = e as NodeJS.ErrnoException & { dest?: string };
+  if (!(e instanceof Error) || typeof err.code !== "string" || typeof err.syscall !== "string") return null;
+  const known = OS_ERRORS[err.code];
+  if (!known) return null;
+  const [name, errno, text] = known;
+  const where = (err.path !== undefined ? `: ${pyRepr(err.path)}` : "") + (err.dest !== undefined ? ` -> ${pyRepr(err.dest)}` : "");
+  return { name, message: `[Errno ${errno}] ${text}${where}` };
+}
+
 /** str(e): the message alone, without the exception's name. */
 export function errorMessage(e: unknown): string {
   const t = errorText(e);
-  const name = e instanceof PyError ? e.pyType : e instanceof Error ? e.name : "Error";
+  const name = osError(e)?.name ?? (e instanceof PyError ? e.pyType : e instanceof Error ? e.name : "Error");
   return t.slice(name.length + 2);
 }
 

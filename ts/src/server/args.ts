@@ -134,13 +134,24 @@ function parseOne(args: string[], spec: Spec, prog: string, values: Parsed, extr
   for (const o of spec.opts) values[o.dest] = o.value ? null : false;
   for (const p of spec.pos) if (p.optional) values[p.dest] = p.dflt ?? null;
   let slot = 0;
+  let took = false; // the word before was taken by a positional argument
   for (let i = 0; i < args.length; i++) {
     const k = kinds[i];
     const arg = args[i]!;
-    if (k === null || k === undefined) continue; // the first "--"
+    if (k === null || k === undefined) {
+      // the first "--" goes with the positional argument next to it (Python 3.13's argparse);
+      // with none, it's an argument nobody wanted
+      const next = slot < spec.pos.length && (spec.pos[slot]!.optional || kinds[i + 1]?.kind === "A");
+      if (!next && !took) extras.push(arg);
+      took = false;
+      continue;
+    }
+    took = false;
     if (k.kind === "A") {
-      if (slot < spec.pos.length) values[spec.pos[slot++]!.dest] = arg;
-      else extras.push(arg);
+      if (slot < spec.pos.length) {
+        values[spec.pos[slot++]!.dest] = arg;
+        took = true;
+      } else extras.push(arg);
       continue;
     }
     if (k.flag === null) {
