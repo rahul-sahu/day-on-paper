@@ -23,17 +23,18 @@ describe("the command line", () => {
     expect(a.got.out).toBe(`${VERSION}\n`);
     const b = io();
     expect(await main(["--help"], b.io)).toBe(0);
-    expect(b.got.out).toMatch(/dayonpaper mcp/);
+    expect(b.got.out).toMatch(/^usage: dayonpaper \[-h\]/);
+    expect(b.got.out).toMatch(/Your day on paper\./);
   });
 
-  it("says what it can't do yet, on stderr, with exit code 2", async () => {
+  it("reads the words as Python's argparse does, with its errors on stderr and exit code 2", async () => {
     const a = io();
-    expect(await main(["run"], a.io)).toBe(2);
-    expect(a.got.err).toMatch(/^This version of dayonpaper can't run `run` yet\./);
+    expect(await main(["mcp", "--http"], a.io)).toBe(2);
+    expect(a.got.err).toMatch(/dayonpaper: error: unrecognized arguments: --http\n$/);
     expect(a.got.out).toBe("");
     const b = io();
-    expect(await main(["mcp", "--http"], b.io)).toBe(2);
-    expect(b.got.err).toMatch(/HTTP isn't in this version yet/);
+    expect(await main(["paper"], b.io)).toBe(2);
+    expect(b.got.err).toMatch(/argument cmd: invalid choice: 'paper'/);
   });
 
   it("lists the tools for `tool` with no name, on stdout", async () => {

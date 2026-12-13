@@ -1,4 +1,4 @@
-// The bundle's entry: `node index.js mcp` (how Claude starts it), `node index.js tool ...`.
+// The bundle's entry and the `dayonpaper` command: `node index.js mcp` (how Claude starts it), `node index.js run`, and the rest of cli.ts.
 import { main } from "./cli.js";
 
 main(process.argv.slice(2)).then((code) => {
