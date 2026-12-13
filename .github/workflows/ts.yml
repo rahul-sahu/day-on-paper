@@ -2,10 +2,10 @@ name: TypeScript
 
 on:
   pull_request:
-    paths: ["ts/**", ".github/workflows/ts.yml"]
+    paths: ["ts/**", "dayonpaper/schema.py", ".github/workflows/ts.yml"]
   push:
     branches: [main]
-    paths: ["ts/**", ".github/workflows/ts.yml"]
+    paths: ["ts/**", "dayonpaper/schema.py", ".github/workflows/ts.yml"]
 
 permissions:
   contents: read
@@ -33,6 +33,28 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  parity:
+    # The TypeScript port has to accept, fix up and refuse exactly what the Python version does.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    env:
+      DOP_PARITY: require
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "pydantic==2.13.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - run: npx vitest run test/schema.parity.test.ts
 
   electron:
     # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail.
