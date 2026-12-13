@@ -45,11 +45,13 @@ describe("a browser that fails", () => {
     const out = mkdtempSync(join(tmpdir(), "dop-stale-"));
     process.env.DAYONPAPER_OUT = out;
     writeFileSync(join(out, "spike.pdf"), "%PDF-1.4 left over from an earlier run");
-    process.env.DAYONPAPER_CHROME = "/bin/false"; // starts, writes nothing, exits 1
+    const fake = join(out, "fake-browser.sh"); // starts, writes no PDF, says why and exits 3
+    writeFileSync(fake, "#!/bin/sh\necho 'fake browser crashed' >&2\nexit 3\n", { mode: 0o755 });
+    process.env.DAYONPAPER_CHROME = fake;
     try {
       const { result, images } = await renderSample();
       expect(result.ok).toBe(false);
-      expect(String(result.note)).toMatch(/did not write a PDF \(.*(code 1|failed)/i);
+      expect(String(result.note)).toMatch(/did not write a PDF \(.*fake browser crashed/);
       expect(images).toHaveLength(0);
       expect(existsSync(join(out, "spike.pdf"))).toBe(false);
     } finally {
