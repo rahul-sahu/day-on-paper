@@ -6,6 +6,8 @@ export const SAMPLE_HTML = `<!doctype html>
   body { font-family: Georgia, "Times New Roman", serif; color: #111; }
   h1 { font-size: 40pt; margin: 0 0 6pt; border-bottom: 3pt double #111; }
   .cols { columns: 3; column-gap: 18pt; font-size: 10.5pt; line-height: 1.35; }
+  /* space only below paragraphs, so the first column starts level with the others */
+  .cols p { margin: 0 0 8pt; }
   .page { page-break-after: always; }
   .box { border: 1.5pt solid #111; padding: 8pt; margin: 10pt 0; }
 </style></head><body>
