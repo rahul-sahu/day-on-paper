@@ -167,7 +167,7 @@ archive/
   index.json            every saved day, oldest first
   2026/2026-12-13/
     paper.pdf           the paper as printed
-    edition.json        what was on it: news, schedule, weather, quote, poem and more
+    edition.json        what was on it: news, schedule, weather, quote, poem, puzzles and more
 ```
 
 Plain files only, on your computer. Making the same day's paper again replaces that day's copy.
