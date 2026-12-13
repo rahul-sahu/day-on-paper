@@ -100,6 +100,8 @@ def _tool(name: str | None, raw: str) -> int:
     except TypeError as e:
         print(f"Wrong arguments for {name}: {e}", file=sys.stderr)
         return 2
+    if isinstance(result, list):  # show_newspaper: a note plus page images a terminal can't show
+        result = "\n".join(x for x in result if isinstance(x, str))
     print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=1))
     return 1 if isinstance(result, dict) and result.get("ok") is False else 0
 

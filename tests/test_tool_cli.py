@@ -55,3 +55,11 @@ def test_bad_input_is_explained(home, capsys):
     assert "Wrong arguments for get_daily_quote" in capsys.readouterr().err
     assert cli.main(["tool", "render_newspaper", '{"edition": {}}']) == 1  # validation errors, as over MCP
     assert json.loads(capsys.readouterr().out)["ok"] is False
+
+
+def test_show_newspaper_prints_where_the_pdf_is(home, capsys, monkeypatch):
+    monkeypatch.setattr(server, "_edition_path", lambda p: Path(p))
+    monkeypatch.setattr("dayonpaper.deliver.page_images", lambda p: [b"png1", b"png2"])
+    assert cli.main(["tool", "show_newspaper", json.dumps({"pdf_path": str(home / "today.pdf")})]) == 0
+    out = capsys.readouterr().out
+    assert "2 pages" in out and "today.pdf" in out

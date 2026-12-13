@@ -281,7 +281,7 @@ def list_printers() -> dict:
 # assistant that has the skill but hasn't loaded this server yet.
 TOOLS = {f.__name__: f for f in (get_newspaper_spec, get_reader_profile, save_reader_profile, get_quotes,
                                    render_newspaper, get_headlines, get_weather, get_daily_quote,
-                                   print_newspaper, list_printers)}
+                                   print_newspaper, show_newspaper, save_delivery_preference, list_printers)}
 
 
 def main():
