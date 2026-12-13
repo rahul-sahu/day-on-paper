@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "day-on-paper": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "day-on-paper@next",
+        "mcp"
+      ]
+    }
+  }
+}
