@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "day-on-paper",
   "display_name": "Day on Paper",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A printable two-page morning newspaper made from your day: news, calendar, weather, markets, birthdays and puzzles. Each paper is kept on your computer in ~/DayOnPaper, and your settings in ~/.dayonpaper.",
   "author": {
     "name": "Rahul Sahu"

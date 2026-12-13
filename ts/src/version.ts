@@ -1,3 +1,3 @@
-// The app's version, the same as dayonpaper/__init__.py's __version__ while both are released
-// together; the archive records it with every paper.
-export const VERSION = "0.8.0";
+// The app's version, stamped from package.json by scripts/stamp-version.mjs (do not edit by hand);
+// the archive records it with every paper.
+export const VERSION = "0.9.0";

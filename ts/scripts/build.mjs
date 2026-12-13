@@ -1,12 +1,17 @@
 // Bundle the server into one file with its WebAssembly beside it, laid out as a .mcpb folder:
 //   dist/bundle/manifest.json, dist/bundle/server/index.js, dist/bundle/server/pdfium.wasm
+// The npm package ships the same server folder (package.json "files" and "bin"), so `npx day-on-paper`
+// and the Claude Desktop extension run the very same index.js, which needs no node_modules.
 import { build } from "esbuild";
+import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist", "bundle");
+// the version is kept in package.json alone; write it into src/version.ts and the manifests first
+execFileSync(process.execPath, [join(root, "scripts", "stamp-version.mjs")], { stdio: "inherit" });
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "server"), { recursive: true });
 
@@ -21,12 +26,14 @@ await build({
   loader: { ".woff2": "base64" },
   legalComments: "external",
   // some dependencies still call require(); give them one inside the ES module
-  banner: { js: 'import { createRequire as __dopRequire } from "node:module"; const require = __dopRequire(import.meta.url);' },
+  // the shebang makes index.js the npm package's `day-on-paper` command
+  banner: { js: '#!/usr/bin/env node\nimport { createRequire as __dopRequire } from "node:module"; const require = __dopRequire(import.meta.url);' },
   logLevel: "warning",
 });
 
 copyFileSync(join(root, "node_modules", "@embedpdf", "pdfium", "dist", "pdfium.wasm"), join(out, "server", "pdfium.wasm"));
 copyFileSync(join(root, "mcpb", "manifest.json"), join(out, "manifest.json"));
+copyFileSync(join(root, "..", "LICENSE"), join(out, "LICENSE"));
 
 // licence notices for everything inside the bundle
 const notices = ["Day on Paper is MIT licensed. It bundles these libraries:\n"];

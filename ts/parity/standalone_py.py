@@ -196,6 +196,11 @@ class PdfReader:
 pypdf.PdfReader = PdfReader
 sys.modules["pypdf"] = pypdf
 
+# The TypeScript port is released on its own version (ts/package.json) while the Python package
+# keeps its own; the cases compare behaviour, so the Python side reports the same version number.
+import dayonpaper  # noqa: E402
+
+dayonpaper.__version__ = json.loads((Path(__file__).resolve().parent.parent / "package.json").read_text("utf-8"))["version"]
 from dayonpaper import calendar_mcp, cli, config, llm, mood, runner, schedule, writer  # noqa: E402
 
 # ---- the fixed time ------------------------------------------------------------------------------

@@ -17,8 +17,7 @@ describe("mcpb manifest", () => {
       "save_delivery_preference", "list_printers"]);
   });
 
-  it("carries the app's version", () => {
+  it("carries the app's version (stamped from package.json; see package.test.ts)", () => {
     expect(manifest.version).toBe(VERSION);
-    expect(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8")).version).toBe(VERSION);
   });
 });

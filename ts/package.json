@@ -1,31 +1,65 @@
 {
   "name": "day-on-paper",
-  "version": "0.8.0",
-  "private": true,
-  "description": "Day on Paper in TypeScript: the MCP server that lays out, prints and keeps a two-page morning newspaper",
+  "version": "0.9.0",
+  "description": "Your day, printed: an MCP server that lays out, prints and keeps a two-page morning newspaper written by your AI assistant",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude",
+    "newspaper",
+    "morning",
+    "calendar",
+    "print",
+    "puzzles"
+  ],
+  "homepage": "https://github.com/rahul-sahu/day-on-paper#readme",
+  "bugs": {
+    "url": "https://github.com/rahul-sahu/day-on-paper/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rahul-sahu/day-on-paper.git",
+    "directory": "ts"
+  },
   "license": "MIT",
+  "author": "Rahul Sahu",
+  "mcpName": "io.github.rahul-sahu/day-on-paper",
   "type": "module",
+  "bin": {
+    "day-on-paper": "dist/bundle/server/index.js"
+  },
+  "files": [
+    "dist/bundle/server/index.js",
+    "dist/bundle/server/index.js.LEGAL.txt",
+    "dist/bundle/server/pdfium.wasm",
+    "dist/bundle/LICENSE",
+    "dist/bundle/THIRD_PARTY_NOTICES.txt"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "stamp": "node scripts/stamp-version.mjs",
+    "version": "node scripts/stamp-version.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "pack:mcpb": "node scripts/build.mjs && mcpb validate dist/bundle/manifest.json && mcpb pack dist/bundle dist/day-on-paper.mcpb && node scripts/plugin.mjs"
-  },
-  "dependencies": {
-    "@embedpdf/pdfium": "2.15.1",
-    "@modelcontextprotocol/server": "2.5.0",
-    "smol-toml": "1.9.1",
-    "zod": "4.6.7"
+    "pack:mcpb": "node scripts/build.mjs && mcpb validate dist/bundle/manifest.json && mcpb pack dist/bundle dist/day-on-paper.mcpb && node scripts/plugin.mjs",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
+    "prepack": "node scripts/build.mjs",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
+    "@embedpdf/pdfium": "2.15.1",
+    "@modelcontextprotocol/server": "2.5.0",
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
+    "smol-toml": "1.9.1",
     "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }
