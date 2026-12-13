@@ -60,3 +60,19 @@ def test_fonts_are_embedded_in_the_html(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     html = Path(render_newspaper(SAMPLE, "test")["html_path"]).read_text()
     assert html.count("@font-face") >= 9 and "font/woff2;base64" in html and "'DOP Serif'" in html
+
+
+def test_chrome_never_clones_its_app_on_macos(tmp_path, monkeypatch):
+    """The clone makes macOS ask for App Management; one --disable-features must name it."""
+    seen = {}
+
+    def fake_run(cmd, **_):
+        seen["cmd"] = cmd
+        Path(next(a for a in cmd if a.startswith("--print-to-pdf=")).split("=", 1)[1]).write_bytes(b"%PDF-1.4")
+        return type("P", (), {"stderr": "", "stdout": ""})()
+
+    monkeypatch.setattr(pdf, "find_chrome", lambda: "/fake/chrome")
+    monkeypatch.setattr(pdf.subprocess, "run", fake_run)
+    pdf._chrome(tmp_path / "p.html", tmp_path / "p.pdf")
+    disabled = [a for a in seen["cmd"] if a.startswith("--disable-features=")]
+    assert len(disabled) == 1 and "MacAppCodeSignClone" in disabled[0].split("=", 1)[1].split(",")
