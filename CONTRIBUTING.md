@@ -51,6 +51,16 @@ Puzzles live in `dayonpaper/puzzles.py`. Add a generator, add its name to `AVAIL
 in `todays_puzzles()`. A puzzle must have exactly one answer, checked in code. See the chess
 puzzles (`tools/gen_chess.py`) and sudoku (`_count_solutions`) for how that's done today.
 
+## Tests are required
+
+Every pull request runs the full test suite automatically on GitHub (see
+`.github/workflows/tests.yml`), and a PR is merged only when it passes.
+
+- **Each new feature ships with unit tests** in `tests/`, in the same pull request.
+- **Changes to the pipeline keep the end-to-end test passing.** The fakes in `tests/fakes.py` stand
+  in for Google Calendar and the AI model, so the whole paper builds from start to finish without
+  accounts. If you change how the pipeline works, update the fakes rather than skipping the test.
+
 ## Pull requests
 
 - Keep each PR to one change, and add or update a test when you change behavior.

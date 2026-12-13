@@ -11,6 +11,32 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 
 ## Steps
 
+0. **Have the tools.** If you can see the `day-on-paper` tools (`get_newspaper_spec`,
+   `render_newspaper`), go to step 1. If not, Day on Paper was added as a skill only (for example
+   with `npx skills add`) and its local server isn't connected yet. Set it up:
+   - Tell the reader in one line that Day on Paper needs its small local server, and that you're
+     adding it to this assistant's settings. It runs with `uvx`; if `uvx --version` fails, ask them
+     to install uv from docs.astral.sh/uv.
+   - Add the server, using the first line that fits:
+
+     | You are running in | Do this |
+     |---|---|
+     | Claude Code | `claude mcp add --scope user day-on-paper -- uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
+     | Codex CLI | `codex mcp add day-on-paper -- uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
+     | Another agent | Add the server below under `mcpServers` in its MCP settings file (Gemini CLI: `~/.gemini/settings.json`; Cursor: `~/.cursor/mcp.json`) |
+     | You can't run commands or edit files | Ask the reader to add the server below to this app's MCP settings |
+
+     ```json
+     "day-on-paper": {"command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"]}
+     ```
+
+   - The tools appear after the assistant restarts. Don't make the reader wait for today's paper:
+     until then, run each tool in the steps below from the terminal, with the same name and
+     arguments, and read its JSON output:
+     `uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper tool <name> '<arguments as JSON>'`.
+     For long arguments, such as `render_newspaper`'s `{"edition": {...}}`, write them to a file
+     and pass `@that-file.json` instead.
+
 1. **Read the rules.** Call `get_newspaper_spec` and follow its limits exactly.
 2. **Read the reader.** Call `get_reader_profile`. If it returns `setup_needed`, this is their first
    paper. Send one message that opens with its `privacy` line, then lists its five `questions`
@@ -50,8 +76,9 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 ## Notes
 
 - Day on Paper has no server and collects nothing. If the reader asks about privacy, say that their
-  answers stay in `~/.dayonpaper/config.toml` on their computer, their calendar is read through their
-  own tools, and the paper only looks up public news, the weather for their city and, if they turned
+  answers stay in `~/.dayonpaper/config.toml` on their computer, each paper is kept in
+  `~/DayOnPaper/archive` on that computer (render_newspaper returns the folder under `archive`), their
+  calendar is read through their own tools, and the paper only looks up public news, the weather for their city and, if they turned
   stocks on, prices.
 - To make and print the paper every morning on its own, use the `schedule-day-on-paper` skill.
 - Puzzles and their upside-down answers are made by the server. Don't write your own.

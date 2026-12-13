@@ -6,6 +6,7 @@
   dayonpaper run              make (and print) today's paper
   dayonpaper run --demo       no model, no calendar: see the paper in 30 seconds
   dayonpaper mood tired       log how today felt (great, good, meh, tired, stressed)
+  dayonpaper archive          list the papers kept in ~/DayOnPaper/archive
   dayonpaper printers         list printers
   dayonpaper schedule 06:00   print every morning (macOS)
   dayonpaper unschedule
@@ -77,6 +78,35 @@ def _doctor(cfg) -> int:
     return 0 if ok else 1
 
 
+def _tool(name: str | None, raw: str) -> int:
+    """Call an MCP tool without an MCP client, so the skill works before the server is set up."""
+    import json
+    import sys
+    from .server import TOOLS
+    if not name or name not in TOOLS:
+        if name:
+            print(f"No tool named {name!r}.", file=sys.stderr)
+        print("Tools: " + ", ".join(TOOLS), file=sys.stderr if name else sys.stdout)
+        return 2 if name else 0
+    try:
+        text = sys.stdin.read() if raw == "-" else Path(raw[1:]).read_text() if raw.startswith("@") else raw
+        args = json.loads(text or "{}")
+        if not isinstance(args, dict):
+            raise ValueError("arguments must be a JSON object")
+    except (OSError, ValueError) as e:
+        print(f"Couldn't read the arguments: {e}", file=sys.stderr)
+        return 2
+    try:
+        result = TOOLS[name](**args)
+    except TypeError as e:
+        print(f"Wrong arguments for {name}: {e}", file=sys.stderr)
+        return 2
+    if isinstance(result, list):  # show_newspaper: a note plus page images a terminal can't show
+        result = "\n".join(x for x in result if isinstance(x, str))
+    print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=1))
+    return 1 if isinstance(result, dict) and result.get("ok") is False else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="dayonpaper", description="Your day on paper.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -90,10 +120,17 @@ def main(argv=None):
     r.add_argument("--demo", action="store_true", help="no model, no calendar")
     r.add_argument("--no-print", action="store_true")
     r.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    r.add_argument("--no-archive", action="store_true", help="don't keep a copy in the archive")
+    ar = sub.add_parser("archive", help="list the papers kept on this computer")
+    ar.add_argument("--year", type=int, help="only this year")
     s = sub.add_parser("schedule")
     s.add_argument("at", help="HH:MM, 24-hour")
     sub.add_parser("unschedule")
     sub.add_parser("mcp")
+    t = sub.add_parser("tool", help="run one of the MCP server's tools from a terminal and print JSON")
+    t.add_argument("name", nargs="?", help="tool name; leave out to list the tools")
+    t.add_argument("args", nargs="?", default="{}",
+                   help="the tool's arguments as a JSON object, @file.json to read them from a file, or - for stdin")
     a = ap.parse_args(argv)
 
     if a.cmd == "init":
@@ -104,6 +141,8 @@ def main(argv=None):
         from .server import mcp
         mcp.run("stdio")
         return 0
+    if a.cmd == "tool":
+        return _tool(a.name, a.args)
     if a.cmd == "mood":
         from .mood import log_mood, quote_for
         from datetime import timedelta
@@ -127,10 +166,21 @@ def main(argv=None):
             return 1
         return 0
 
-    if a.cmd == "run" and a.demo and not config_mod.CONFIG_PATH.exists():
+    if (a.cmd == "run" and a.demo or a.cmd == "archive") and not config_mod.CONFIG_PATH.exists():
         cfg = config_mod.Config(reader=None, city=None)
     else:
         cfg = config_mod.load()
+
+    if a.cmd == "archive":
+        from . import archive
+        base = archive.root(cfg.out)
+        kept = archive.days(base, a.year)
+        print(f"{len(kept)} paper{'' if len(kept) == 1 else 's'} kept in {base}")
+        for d in kept:
+            print(f"  {d['date']}  {d['folder']}/{d['file']}" + (f"  · {d['lead']}" if d.get("lead") else ""))
+        if not archive.enabled(cfg):
+            print("Keeping new papers is off ([archive] enabled = false, or DAYONPAPER_ARCHIVE=off).")
+        return 0
 
     if a.cmd == "doctor":
         return _doctor(cfg)
@@ -153,7 +203,8 @@ def main(argv=None):
             cfg.model = {"provider": "demo"}
             cfg.calendar = {**cfg.calendar, "enabled": False}
         result = run(cfg, day=date.fromisoformat(a.date) if a.date else None,
-                     do_print=False if a.no_print else None)
+                     do_print=False if a.no_print else None,
+                     keep=not (a.demo or a.no_archive))     # demo papers are samples, not your days
         return 0 if result.get("html_path") else 1
     return 1
 

@@ -54,7 +54,8 @@ SETUP_QUESTIONS = [
     "What kind of quotes do you prefer: funny, motivational, or a mix?",
 ]
 PRIVACY = ("Day on Paper has no server and collects nothing. Your answers are saved in a file on your own "
-           "computer (~/.dayonpaper/config.toml), and your calendar is read through your own tools.")
+           "computer (~/.dayonpaper/config.toml), each day's paper is kept in ~/DayOnPaper/archive on the "
+           "same computer, and your calendar is read through your own tools.")
 PUZZLE_NAMES = {"chess": "chess", "riddle": "riddle", "riddles": "riddle", "sudoku": "sudoku",
                 "sudokus": "sudoku", "word search": "wordsearch", "word searches": "wordsearch",
                 "wordsearch": "wordsearch", "wordsearches": "wordsearch"}
@@ -179,6 +180,13 @@ def render_newspaper(edition: dict, model_label: str = "") -> dict:
                    chess_source=c.puzzles.get("chess_source", "builtin") if c else "builtin")
     if result.get("pages") and result["pages"] > 2:
         result["warning"] = f"Rendered {result['pages']} pages; shorten news summaries or drop a meeting and re-render."
+    from . import archive
+    if archive.enabled(c):          # one folder per day; re-rendering replaces that day's copy
+        try:
+            result["archive"] = archive.save(e.model_dump(mode="json", by_alias=True), result,
+                                             model_label or "assistant")
+        except Exception as err:
+            result["archive_error"] = f"The paper is fine, but a copy couldn't be kept in the archive: {err}"
     return {"ok": True, **result}
 
 
@@ -275,6 +283,13 @@ def list_printers() -> dict:
     """Printers available on this computer and the system default."""
     from .printing import list_printers as _lp
     return _lp()
+
+
+# The same tools, callable from a terminal with `dayonpaper tool NAME '{"arg": ...}'`, for an
+# assistant that has the skill but hasn't loaded this server yet.
+TOOLS = {f.__name__: f for f in (get_newspaper_spec, get_reader_profile, save_reader_profile, get_quotes,
+                                   render_newspaper, get_headlines, get_weather, get_daily_quote,
+                                   print_newspaper, show_newspaper, save_delivery_preference, list_printers)}
 
 
 def main():
