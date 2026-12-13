@@ -89,7 +89,10 @@ def _full_url(url, params):
 class Response:
     def __init__(self, url, status, text):
         self.url, self.status_code, self.text = url, status, text
-        self.reason_phrase = HTTPStatus(status).phrase
+        try:
+            self.reason_phrase = HTTPStatus(status).phrase
+        except ValueError:  # a status Python doesn't name, such as 529
+            self.reason_phrase = ""
 
     def json(self):
         return json.loads(self.text)
@@ -102,10 +105,30 @@ class Response:
                               f"For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{self.status_code}")
 
 
+def _canned(full):
+    """The canned answer for a URL: one for every call, or a list used one call at a time."""
+    canned = CANNED.get(full.split("?")[0])
+    if isinstance(canned, list):
+        return canned.pop(0) if canned else None
+    return canned
+
+
 def _get(url, params=None, headers=None, timeout=5.0, follow_redirects=False):
     full = _full_url(url, params)
     REQUESTS.append({"url": full, "ua": (headers or {}).get("User-Agent"), "timeout": timeout, "follow": follow_redirects})
-    canned = CANNED.get(full.split("?")[0])
+    return _answer(full)
+
+
+def _post(url, json=None, headers=None, timeout=5.0, follow_redirects=False):
+    """httpx.post(url, json=...): recorded with its body (as JSON) and answered like a GET."""
+    full = _full_url(url, None)
+    REQUESTS.append({"url": full, "ua": (headers or {}).get("User-Agent"), "timeout": timeout, "follow": follow_redirects,
+                     "method": "POST", "body": json})
+    return _answer(full)
+
+
+def _answer(full):
+    canned = _canned(full)
     if canned is None:
         raise ConnectError("[Errno -2] Name or service not known")
     if "raise" in canned:
@@ -130,6 +153,7 @@ class Client:
 httpx.URL, httpx.Client, httpx.Response = URL, Client, Response
 httpx.HTTPError, httpx.HTTPStatusError, httpx.ConnectError, httpx.ReadTimeout = HTTPError, HTTPStatusError, ConnectError, ReadTimeout
 httpx.get = lambda url, params=None, headers=None, timeout=5.0, follow_redirects=False: _get(url, params, headers, timeout, follow_redirects)
+httpx.post = _post
 sys.modules["httpx"] = httpx
 
 # ---- python-chess (as in logic_py.py) and the MCP SDK --------------------------------------------
@@ -293,7 +317,9 @@ CALLS = {
 # ---- running a case ------------------------------------------------------------------------------
 
 CLEARED = ("DAYONPAPER_CHROME", "DAYONPAPER_ARCHIVE", "DAYONPAPER_TICKERS", "DAYONPAPER_CHROME_NO_SANDBOX",
-           "ANTHROPIC_API_KEY", "DAYONPAPER_OUT")
+           "ANTHROPIC_API_KEY", "DAYONPAPER_OUT", "XDG_CONFIG_HOME", "GOOGLE_CALENDAR_MCP_TOKEN_PATH",
+           "GOOGLE_OAUTH_CREDENTIALS", "ENABLED_TOOLS", "BROWSER", "DISPLAY", "WAYLAND_DISPLAY")
+HOOKS: list = []  # (case, t) -> undo, for the comparisons that build on this one (standalone_py.py)
 
 
 def plain(v):
@@ -376,12 +402,17 @@ def run(case):
             p.write_text(unplain(text, t))
             p.chmod(0o755)
         CANNED.clear()
-        CANNED.update(case.get("http") or {})
+        CANNED.update(json.loads(json.dumps(case.get("http") or {})))  # lists are used up, so copy them
         REQUESTS.clear()
+        undo = [hook(case, t) for hook in HOOKS]
         try:
             out = {"ok": plain(CALLS[case["fn"]](*unplain(case.get("args", []), t)))}
         except Exception as err:
             out = {"error": type(err).__name__, "msg": str(err)}
+        finally:
+            for u in reversed(undo):
+                if u:
+                    u()
         out["files"] = snapshot(t)
         out["requests"] = sorted(REQUESTS, key=lambda r: r["url"])
         return json.loads(json.dumps(out, ensure_ascii=False, allow_nan=False).replace(t, "<T>"))
@@ -391,4 +422,5 @@ def run(case):
         shutil.rmtree(t, ignore_errors=True)
 
 
-print(json.dumps([run(c) for c in json.load(sys.stdin)], ensure_ascii=False, allow_nan=False))
+if __name__ == "__main__":
+    print(json.dumps([run(c) for c in json.load(sys.stdin)], ensure_ascii=False, allow_nan=False))

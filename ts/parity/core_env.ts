@@ -24,10 +24,14 @@ export interface CoreCase {
   files?: Record<string, string>;
   env?: Record<string, string | null>;
   bin?: Record<string, string>;
-  http?: Record<string, Canned>;
+  /** one answer for every call to the URL, or a list used one call at a time */
+  http?: Record<string, Canned | Canned[]>;
+  /** process.platform for the case (sys.platform on the Python side), e.g. "darwin" for launchd */
+  platform?: string;
 }
 
-export interface Request { url: string; ua: string | null; timeout: number; follow: boolean }
+/** A request made; a POST has its method and its JSON body too. */
+export interface Request { url: string; ua: string | null; timeout: number; follow: boolean; method?: "POST"; body?: unknown }
 export type Outcome = ({ ok: unknown } | { error: string; msg: string }) & { files: Record<string, string>; requests: Request[] };
 
 // ---- Python ----------------------------------------------------------------------------------------
@@ -38,8 +42,8 @@ const PY = process.env.DOP_PYTHON ?? "python3";
 export const havePython = spawnSync(PY, ["-c", "import pydantic, jinja2"], { cwd: REPO }).status === 0;
 if (!havePython && process.env.DOP_PARITY === "require") throw new Error(`${PY} with pydantic and jinja2 is required for parity tests`);
 
-export function python(cases: CoreCase[]): Outcome[] {
-  const r = spawnSync(PY, [join(REPO, "ts/parity/core_py.py")], {
+export function python(cases: CoreCase[], script = "core_py.py"): Outcome[] {
+  const r = spawnSync(PY, [join(REPO, "ts/parity", script)], {
     cwd: PY_REPO, input: JSON.stringify(cases), encoding: "utf-8", env: { ...process.env, PYTHONPATH: PY_REPO },
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -86,6 +90,8 @@ export function plain(v: unknown): unknown {
 
 /** The Python exception a TypeScript error stands for, with its str(). */
 export function pyError(e: unknown): { error: string; msg: string } {
+  // a caller that already worked out the Python error (test/standalone.parity.test.ts)
+  if (e && typeof e === "object" && "asPy" in e) return (e as { asPy: { error: string; msg: string } }).asPy;
   if (e instanceof PyError) return { error: e.pyType, msg: errorMessage(e) };
   const err = e as Error & { code?: string };
   // Node's wording for a missing file, in Python's
@@ -101,7 +107,8 @@ export function pyError(e: unknown): { error: string; msg: string } {
 // ---- the sandbox -----------------------------------------------------------------------------------
 
 const CLEARED = ["DAYONPAPER_CHROME", "DAYONPAPER_ARCHIVE", "DAYONPAPER_TICKERS", "DAYONPAPER_CHROME_NO_SANDBOX",
-  "ANTHROPIC_API_KEY", "DAYONPAPER_OUT"];
+  "ANTHROPIC_API_KEY", "DAYONPAPER_OUT", "XDG_CONFIG_HOME", "GOOGLE_CALENDAR_MCP_TOKEN_PATH", "GOOGLE_OAUTH_CREDENTIALS",
+  "ENABLED_TOOLS", "BROWSER", "DISPLAY", "WAYLAND_DISPLAY"];
 
 function snapshot(t: string): Record<string, string> {
   const files: Record<string, string> = {};
@@ -124,7 +131,10 @@ export async function runCase(c: CoreCase, call: (args: unknown[], t: string) =>
   const savedEnv = { ...process.env };
   const savedFetch = net.fetch, savedNow = clock.now, savedTimeout = AbortSignal.timeout;
   const requests: Request[] = [];
+  const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+  const http: Record<string, Canned | Canned[]> = JSON.parse(JSON.stringify(c.http ?? {})); // lists are used up
   try {
+    if (c.platform) Object.defineProperty(process, "platform", { ...platform, value: c.platform });
     mkdirSync(join(t, "home"));
     mkdirSync(join(t, "bin"));
     for (const k of CLEARED) delete process.env[k];
@@ -147,8 +157,11 @@ export async function runCase(c: CoreCase, call: (args: unknown[], t: string) =>
     AbortSignal.timeout = (ms: number) => { lastTimeout = ms; return savedTimeout.call(AbortSignal, ms); };
     net.fetch = async (input, init) => {
       const headers = (init.headers ?? {}) as Record<string, string>;
-      requests.push({ url: input, ua: headers["User-Agent"] ?? null, timeout: lastTimeout / 1000, follow: init.redirect === "follow" });
-      const canned = c.http?.[input.split("?")[0]!];
+      const req: Request = { url: input, ua: headers["User-Agent"] ?? null, timeout: lastTimeout / 1000, follow: init.redirect === "follow" };
+      if (init.method === "POST") Object.assign(req, { method: "POST", body: JSON.parse(init.body as string) });
+      requests.push(req);
+      const entry = http[input.split("?")[0]!];
+      const canned = Array.isArray(entry) ? entry.shift() : entry;
       if (!canned) throw Object.assign(new TypeError("fetch failed"), { cause: { message: "[Errno -2] Name or service not known" } });
       if (canned.raise === "ReadTimeout") throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
       if (canned.raise) throw Object.assign(new TypeError("fetch failed"), { cause: { message: canned.msg ?? "" } });
@@ -165,6 +178,7 @@ export async function runCase(c: CoreCase, call: (args: unknown[], t: string) =>
   } finally {
     for (const k of Object.keys(process.env)) if (!(k in savedEnv)) delete process.env[k];
     Object.assign(process.env, savedEnv);
+    Object.defineProperty(process, "platform", platform);
     net.fetch = savedFetch;
     clock.now = savedNow;
     AbortSignal.timeout = savedTimeout;
