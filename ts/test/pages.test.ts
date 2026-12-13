@@ -24,6 +24,18 @@ describe("page pictures (PDFium as WebAssembly)", () => {
     expect(px(300, 390)).toEqual([255, 255, 255]);         // blank paper
   });
 
+  it("keeps colours the right way round (red stays red, blue stays blue)", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([612, 792]);
+    page.drawRectangle({ x: 0, y: 692, width: 100, height: 100, color: rgb(1, 0, 0) });   // red, top left
+    page.drawRectangle({ x: 512, y: 692, width: 100, height: 100, color: rgb(0, 0, 1) }); // blue, top right
+    const [png] = await pageImages(await doc.save(), 306);
+    const p = decodePng(png!);
+    const px = (x: number, y: number) => [...p.rgb.subarray((y * p.width + x) * 3, (y * p.width + x) * 3 + 3)];
+    expect(px(10, 10)).toEqual([255, 0, 0]);
+    expect(px(296, 10)).toEqual([0, 0, 255]);
+  });
+
   it("says so when the bytes aren't a PDF", async () => {
     await expect(pageImages(new TextEncoder().encode("not a pdf"))).rejects.toThrow(/could not open/);
   });

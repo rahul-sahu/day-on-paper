@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -32,6 +32,26 @@ describe("without a browser", () => {
       expect(result.ok).toBe(false);
       expect(String(result.note)).toMatch(/No PDF/);
       expect(images).toHaveLength(0);
+    } finally {
+      delete process.env.DAYONPAPER_OUT;
+      delete process.env.DAYONPAPER_CHROME;
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a browser that fails", () => {
+  it("never passes off the last run's PDF as this run's", async () => {
+    const out = mkdtempSync(join(tmpdir(), "dop-stale-"));
+    process.env.DAYONPAPER_OUT = out;
+    writeFileSync(join(out, "spike.pdf"), "%PDF-1.4 left over from an earlier run");
+    process.env.DAYONPAPER_CHROME = "/bin/false"; // starts, writes nothing, exits 1
+    try {
+      const { result, images } = await renderSample();
+      expect(result.ok).toBe(false);
+      expect(String(result.note)).toMatch(/did not write a PDF \(.*(code 1|failed)/i);
+      expect(images).toHaveLength(0);
+      expect(existsSync(join(out, "spike.pdf"))).toBe(false);
     } finally {
       delete process.env.DAYONPAPER_OUT;
       delete process.env.DAYONPAPER_CHROME;

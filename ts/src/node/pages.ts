@@ -28,6 +28,7 @@ function pdfium(): Promise<Pdfium> {
   return ready;
 }
 
+/** PNG pictures of every page; their count is the page count. */
 export async function pageImages(pdf: Uint8Array, widthPx = 1100): Promise<Buffer[]> {
   const m = await pdfium();
   // HEAPU8 is there at run time; the package's types leave it to @types/emscripten
@@ -44,12 +45,15 @@ export async function pageImages(pdf: Uint8Array, widthPx = 1100): Promise<Buffe
     const n = m.FPDF_GetPageCount(doc);
     for (let i = 0; i < n; i++) {
       const page = m.FPDF_LoadPage(doc, i);
+      if (!page) throw new Error(`PDFium could not open page ${i + 1}`);
       const scale = widthPx / m.FPDF_GetPageWidthF(page);
       const w = Math.round(m.FPDF_GetPageWidthF(page) * scale);
       const h = Math.round(m.FPDF_GetPageHeightF(page) * scale);
       const bmp = m.FPDFBitmap_Create(w, h, 0);
       m.FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xffffffff); // white paper
-      m.FPDF_RenderPageBitmap(bmp, page, 0, 0, w, h, 0, 0x10); // 0x10 = print quality
+      // 0x01 = FPDF_ANNOT: draw annotations too. Not 0x10 (FPDF_REVERSE_BYTE_ORDER), which would
+      // hand back RGBA and make the BGRA swap below turn red into blue.
+      m.FPDF_RenderPageBitmap(bmp, page, 0, 0, w, h, 0, 0x01);
       const stride = m.FPDFBitmap_GetStride(bmp);
       const ptr = m.FPDFBitmap_GetBuffer(bmp);
       const bgra = heap().subarray(ptr, ptr + stride * h);

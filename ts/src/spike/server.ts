@@ -7,7 +7,6 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { PDFDocument } from "pdf-lib";
 import { findChrome, htmlToPdf, PdfError } from "../node/chrome.js";
 import { pageImages } from "../node/pages.js";
 import { SAMPLE_HTML } from "./sample.js";
@@ -43,8 +42,8 @@ export async function renderSample(): Promise<{ result: Record<string, unknown>;
     const r = await htmlToPdf(htmlPath, pdfPath);
     const t1 = Date.now();
     const pdf = readFileSync(pdfPath);
-    const pages = (await PDFDocument.load(pdf)).getPageCount();
     const images = await pageImages(pdf);
+    const pages = images.length;
     const t2 = Date.now();
     return {
       result: { ok: true, html_path: htmlPath, pdf_path: pdfPath, pages, chrome: r.chrome,
@@ -57,6 +56,13 @@ export async function renderSample(): Promise<{ result: Record<string, unknown>;
   }
 }
 
+// One list, used here and checked against mcpb/manifest.json by a test, so the install screen
+// and Claude describe the tools the same way.
+export const TOOLS = {
+  spike_environment: "Which Node runs this server, which browser it found, and how long since it started.",
+  spike_render_sample: "Render a two-page sample sheet to PDF with the computer's Chrome, Edge, Brave or Chromium, and return the pages as pictures with timings.",
+} as const;
+
 export function createServer(): McpServer {
   const server = new McpServer(
     { name: "day-on-paper-spike", version: VERSION },
@@ -64,12 +70,12 @@ export function createServer(): McpServer {
   );
   server.registerTool(
     "spike_environment",
-    { description: "Which Node runs this server, which browser it found, and how long since it started." },
+    { description: TOOLS.spike_environment },
     async () => ({ content: [{ type: "text", text: JSON.stringify(environment(), null, 2) }] }),
   );
   server.registerTool(
     "spike_render_sample",
-    { description: "Render a two-page sample sheet to PDF with the computer's Chrome, Edge, Brave or Chromium, and return the pages as pictures with timings." },
+    { description: TOOLS.spike_render_sample },
     async () => {
       const { result, images } = await renderSample();
       return {

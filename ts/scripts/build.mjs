@@ -28,7 +28,7 @@ copyFileSync(join(root, "mcpb", "manifest.json"), join(out, "manifest.json"));
 
 // licence notices for everything inside the bundle
 const notices = ["Day on Paper is MIT licensed. It bundles these libraries:\n"];
-for (const pkg of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod", "pdf-lib", "@embedpdf/pdfium"]) {
+for (const pkg of ["@modelcontextprotocol/server", "@modelcontextprotocol/core", "zod", "@embedpdf/pdfium"]) {
   const dir = join(root, "node_modules", ...pkg.split("/"));
   const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf-8"));
   notices.push(`- ${pkg} ${meta.version} (${meta.license})`);
