@@ -94,7 +94,7 @@ def build(edition: Edition, model_label: str = "unknown", out: Path | None = Non
     html_path = out / f"{stem}.html"
     html_path.write_text(html, encoding="utf-8")
 
-    result = {"html_path": str(html_path), "pdf_path": None, "pages": None}
+    result = {"html_path": str(html_path), "pdf_path": None, "pages": None, "puzzles": puzzles.stored(pz)}
     pdf_path = out / f"{stem}.pdf"
     try:
         r = html_to_pdf(html_path, pdf_path)
