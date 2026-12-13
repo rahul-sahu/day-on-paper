@@ -49,8 +49,15 @@ jobs:
           cache-dependency-path: ts/package-lock.json
       - run: npm ci
       - run: npm install --no-save electron@45.7.0
+      - name: Download the Electron binary and check its Node
+        # Newer electron packages may fetch the binary on first use, so fetch it here, before the test.
+        run: |
+          node node_modules/electron/install.js
+          ELECTRON="$(node -p "require('electron')" | tail -n 1)"
+          ELECTRON_RUN_AS_NODE=1 "$ELECTRON" -e "console.log('Electron Node', process.versions.node)"
+          echo "DOP_RUNTIME=$ELECTRON" >> "$GITHUB_ENV"
       - name: Run the bundle under Electron's Node
-        run: DOP_RUNTIME="$(node -p "require('electron')")" npx vitest run test/bundle.test.ts
+        run: npx vitest run test/bundle.test.ts
 
   mcpb:
     # A test .mcpb to try in Claude Desktop, downloadable from the run's page (not a release).
