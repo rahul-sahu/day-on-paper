@@ -21,6 +21,7 @@ import { getQuotes as fetchQuotes } from "../core/quotes.js";
 import { getHeadlines as fetchHeadlines, getWeather as fetchWeather } from "../core/sources.js";
 import SCHEMA from "./edition-schema.json" with { type: "json" };
 import { SPEC } from "./spec.js";
+import * as dayPlan from "../experimental/day-plan/index.js"; // EXPERIMENT(day-plan)
 
 export const INSTRUCTIONS =
   "Day on Paper builds a printable two-page morning newspaper. Call get_newspaper_spec and get_reader_profile first. " +
@@ -115,7 +116,8 @@ function cfg(): Config | null {
 // ---- the tools -----------------------------------------------------------------------------------
 
 export function getNewspaperSpec(): string {
-  return SPEC + "\n\nJSON schema:\n" + pyDumps(SCHEMA, { ascii: false });
+  const extra = dayPlan.enabled() ? dayPlan.SPEC_ADDENDUM : ""; // EXPERIMENT(day-plan)
+  return SPEC + extra + "\n\nJSON schema:\n" + pyDumps(SCHEMA, { ascii: false });
 }
 
 export function getReaderProfile(): Json {
@@ -227,14 +229,18 @@ export async function renderNewspaper(a: { edition: unknown; model_label?: strin
     return { ok: false, errors: checked.errors.map((e) => ({ field: e.field, problem: e.custom ? `Value error, ${e.problem}` : e.problem })) };
   }
   const e = checked.edition;
+  const p3 = dayPlan.pageThree(a.edition, e); // EXPERIMENT(day-plan): null unless DAYONPAPER_DAY_PLAN=1
+  if (p3 && !p3.ok) return { ok: false, errors: p3.errors };
   const c = cfg();
   const label = a.model_label || "assistant";
   const result: Json = { ...(await build(e, label, null,
     c ? (pyGet(c.puzzles, "prefer") as string[] | null) : null,
-    c ? (pyGet(c.puzzles, "chess_source", "builtin") as string) : "builtin")) };
-  if (pyTruthy(result.pages) && (result.pages as number) > 2) {
+    c ? (pyGet(c.puzzles, "chess_source", "builtin") as string) : "builtin", p3)) };
+  const maxPages = p3 ? 3 : 2; // EXPERIMENT(day-plan)
+  if (pyTruthy(result.pages) && (result.pages as number) > maxPages) {
     result.warning = `Rendered ${result.pages as number} pages; shorten news summaries or drop a meeting and re-render.`;
   }
+  if (p3 && p3.unplaced) result.day_plan_note = `${p3.unplaced} task(s) didn't fit and are listed on page three.`; // EXPERIMENT(day-plan)
   if (archive.enabled(c)) { // one folder per day; re-rendering replaces that day's copy
     try {
       result.archive = archive.save(editionJson(e), result, label);
