@@ -59,9 +59,14 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
      `flags` in unchanged. Never add buy or sell advice.
    - **Birthdays and anniversaries:** from the profile's people and, if connected, their contacts or
      calendar, for today and the next 15 days. Suggest one gift idea each from what they like.
+   - **Page three, only if `get_newspaper_spec` says it is ON:** read today's inbox (and
+     yesterday's unanswered mail) with the email tools the reader connected, and list what needs
+     doing today as `day_plan.tasks`, each with an honest estimate in minutes. The server works out
+     every time on the page. If no email is connected, use the to-dos the reader mentioned, and say
+     in one line that connecting their email lets page three plan around it.
 4. **Render.** Call `render_newspaper` with the edition. If it returns `errors`, fix each field it
-   names and call it again. If it warns about more than two pages, shorten news summaries and try
-   again.
+   names and call it again. If it warns about more pages than expected (two, or three with page
+   three), shorten news summaries and try again.
 5. **Deliver it** the way the profile's `delivery` says (`both` if it's missing):
    - **`chat`:** call `show_newspaper` with the `pdf_path`. Both pages appear right here.
    - **`print`:** call `print_newspaper` with the `pdf_path`.
@@ -97,3 +102,7 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 - Keep the tone warm and light. The top quote follows the reader's mood, not a news summary.
 - If `render_newspaper` says no PDF engine was found, suggest installing Google Chrome.
 - If printing keeps failing, offer to switch their delivery to `chat` with `save_delivery_preference`.
+- **Page three, "Plan for the Day", is optional and off by default.** When the reader asks for help
+  planning their day, or to turn it on or off, call `save_day_plan_preference` (with their bedtime
+  if they say it). When on, each paper gets a third page: a practical plan from when they woke up,
+  their calendar and their email, with buffers, breaks, meals, a catch-up block and a wind-down.

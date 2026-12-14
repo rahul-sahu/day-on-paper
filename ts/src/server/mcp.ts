@@ -40,6 +40,7 @@ const SCHEMAS: Record<ToolName, z.ZodObject> = {
   show_newspaper: z.object({ pdf_path: z.string() }),
   save_delivery_preference: z.object({ method: z.string(), printer: z.string().default("") }),
   list_printers: z.object({}),
+  save_day_plan_preference: z.object({ enabled: z.boolean(), bedtime: z.string().default("") }),
 };
 
 export function createServer(): McpServer {

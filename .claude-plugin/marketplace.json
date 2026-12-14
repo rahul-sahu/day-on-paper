@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "day-on-paper",
-      "source": "./plugin",
+      "source": "./plugin-ts",
       "description": "Make a printable two-page morning newspaper from your calendar, your people, fun news and puzzles.",
       "category": "productivity"
     }
