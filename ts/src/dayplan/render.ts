@@ -1,6 +1,6 @@
-// EXPERIMENT(day-plan): page three's HTML. It sits inside the edition's page, so it reuses the
+// Page three (optional): page three's HTML. It sits inside the edition's page, so it reuses the
 // paper's fonts and its h2 style, and adds its own classes under .p3.
-import { esc } from "../../render/html.js";
+import { esc } from "../render/html.js";
 import type { DayPlan, Kind } from "./plan.js";
 
 const t = (m: number) => {
@@ -16,7 +16,7 @@ const MARK: Record<Kind, string> = {
 const FROM: Record<string, string> = { email: "email", calendar: "calendar", todo: "to-do", other: "" };
 
 export const CSS = `
-  /* page three (experiment: day plan) */
+  /* page three: plan for the day */
   .p3head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #111; padding-bottom: 4px; margin-bottom: 8px; }
   .p3head .t { font: 700 22pt "DOP Serif", Georgia, serif; }
   .p3head .t em { font-weight: 400; }
@@ -72,7 +72,7 @@ export function renderPageThree(plan: DayPlan, headline: string): string {
 <section class="page">
   <div class="p3head">
     <div class="t">Plan <em>for the</em> Day</div>
-    <div class="tag">Page three · test page</div>
+    <div class="tag">Page three · your plan</div>
   </div>
   ${headline ? `<p class="p3lead">${esc(headline)}</p>` : ""}
   <div class="p3">
@@ -106,7 +106,7 @@ export function renderPageThree(plan: DayPlan, headline: string): string {
       </div>
     </div>
   </div>
-  <div class="foot">Page three is a personal experiment · every time on it is computed from your wake-up time, calendar and task estimates</div>
+  <div class="foot">Day on Paper · page three · every time on it is computed from your wake-up time, calendar and task estimates, not written by AI</div>
 </section>
 `;
 }

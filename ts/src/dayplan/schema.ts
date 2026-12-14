@@ -1,9 +1,9 @@
-// EXPERIMENT(day-plan): the input the assistant writes for page three. See ./README.md.
+// Page three (optional): the input the assistant writes for page three.
 //
 // Same rule as the rest of the paper: the AI writes words (task titles, a one-line headline),
 // code owns the facts (every time on the page is worked out in ./plan.ts).
 import { z } from "zod";
-import { words } from "../../schema.js";
+import { words } from "../schema.js";
 
 const HHMM = /^([01]?\d|2[0-3]):[0-5]\d$/;
 
@@ -32,7 +32,7 @@ export const PlanTask = z.object({
 export const DayPlanInput = z.object({
   wake: Time.nullable().default(null)
     .describe("When the reader got up. Leave empty to use the time the paper is made (they just woke up)."),
-  bedtime: Time.default("23:00"),
+  bedtime: Time.nullable().default(null).describe("Leave empty to use the reader's saved bedtime (23:00 if none)."),
   headline: z.string().default("").superRefine(cap(20)).describe("One line on how to approach the day, max 20 words."),
   tasks: z.array(PlanTask).max(10).default([])
     .describe("Things to get done today: emails that need a reply or action, to-dos, prep for meetings. Max 10."),
@@ -42,14 +42,14 @@ export type PlanTask = z.output<typeof PlanTask>;
 export type DayPlanInput = z.output<typeof DayPlanInput>;
 
 export const SPEC_ADDENDUM = `
-EXPERIMENT: page three, "Plan for the Day" (only while DAYONPAPER_DAY_PLAN=1).
-Add "day_plan" to the edition:
+PAGE THREE is ON for this reader: "Plan for the Day". Add "day_plan" to the edition:
 - tasks: read today's inbox (and yesterday's unanswered mail) with your own email tools and
   list what actually needs doing today: replies owed, things to send, decisions, prep for
   today's meetings. Add to-dos the reader mentioned. Up to 10, each with an HONEST estimate in
   minutes of the work itself (the planner adds the slack). priority must / should / could.
   focus: true for deep work. Never invent emails; skip newsletters and receipts.
 - wake: leave empty unless the reader said when they got up; the server uses the time now.
+- bedtime: leave empty; the server uses the reader's saved bedtime.
 - headline: one kind, practical line on how to approach the day (max 20 words).
 The server lays out the day: getting-ready time, meetings with a buffer after each, lunch,
 dinner, a break every 90 minutes of work, a catch-up block, open time and a wind-down.

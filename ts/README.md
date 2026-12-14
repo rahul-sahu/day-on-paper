@@ -30,6 +30,13 @@ npx day-on-paper@next --help     # everything else
 Needs Node.js 22 or newer, and Google Chrome (or Chromium) for the PDF. The package has no
 dependencies: the server, its fonts and its PDF engine are bundled.
 
+## Page three (optional)
+
+Ask your assistant to turn on "Plan for the Day" and every paper gets a third page: a practical plan
+for the day from when you woke up, your calendar and the tasks it finds in your email, with
+buffers after meetings, breaks, lunch, dinner, a catch-up block and a wind-down. The assistant
+lists the tasks; the server works out every time. Off by default.
+
 ## Privacy
 
 Day on Paper has no server of its own and collects nothing. Your answers are kept in

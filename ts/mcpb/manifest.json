@@ -71,6 +71,10 @@
     {
       "name": "list_printers",
       "description": "Printers available on this computer and the system default."
+    },
+    {
+      "name": "save_day_plan_preference",
+      "description": "Turn page three, \"Plan for the Day\", on or off. When on, each paper gets a third page: a\npractical plan from the reader's wake-up time, calendar and the tasks you find in their email,\nwith buffers, breaks, meals, a catch-up block and a wind-down. `bedtime` is optional ('HH:MM', 24h)."
     }
   ],
   "compatibility": {

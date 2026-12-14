@@ -21,7 +21,7 @@ import { getQuotes as fetchQuotes } from "../core/quotes.js";
 import { getHeadlines as fetchHeadlines, getWeather as fetchWeather } from "../core/sources.js";
 import SCHEMA from "./edition-schema.json" with { type: "json" };
 import { SPEC } from "./spec.js";
-import * as dayPlan from "../experimental/day-plan/index.js"; // EXPERIMENT(day-plan)
+import * as dayPlan from "../dayplan/index.js"; // page three (optional)
 
 export const INSTRUCTIONS =
   "Day on Paper builds a printable two-page morning newspaper. Call get_newspaper_spec and get_reader_profile first. " +
@@ -82,7 +82,11 @@ export const DESCRIPTIONS = {
     "Optionally save a printer name from list_printers.",
   ].join("\n"),
   list_printers: "Printers available on this computer and the system default.",
+  save_day_plan_preference: dayPlan.DESCRIPTION, // page three (optional); not in the Python server
 } as const;
+
+/** Tools the TypeScript server has and the Python one doesn't; the parity tests leave them out. */
+export const TS_ONLY_TOOLS = ["save_day_plan_preference"] as const;
 
 export const SETUP_QUESTIONS = [
   "What's your name?",
@@ -116,7 +120,7 @@ function cfg(): Config | null {
 // ---- the tools -----------------------------------------------------------------------------------
 
 export function getNewspaperSpec(): string {
-  const extra = dayPlan.enabled() ? dayPlan.SPEC_ADDENDUM : ""; // EXPERIMENT(day-plan)
+  const extra = dayPlan.enabled() ? dayPlan.SPEC_ADDENDUM : ""; // page three (optional)
   return SPEC + extra + "\n\nJSON schema:\n" + pyDumps(SCHEMA, { ascii: false });
 }
 
@@ -229,18 +233,18 @@ export async function renderNewspaper(a: { edition: unknown; model_label?: strin
     return { ok: false, errors: checked.errors.map((e) => ({ field: e.field, problem: e.custom ? `Value error, ${e.problem}` : e.problem })) };
   }
   const e = checked.edition;
-  const p3 = dayPlan.pageThree(a.edition, e); // EXPERIMENT(day-plan): null unless DAYONPAPER_DAY_PLAN=1
+  const p3 = dayPlan.pageThree(a.edition, e); // page three (optional): null unless DAYONPAPER_DAY_PLAN=1
   if (p3 && !p3.ok) return { ok: false, errors: p3.errors };
   const c = cfg();
   const label = a.model_label || "assistant";
   const result: Json = { ...(await build(e, label, null,
     c ? (pyGet(c.puzzles, "prefer") as string[] | null) : null,
     c ? (pyGet(c.puzzles, "chess_source", "builtin") as string) : "builtin", p3)) };
-  const maxPages = p3 ? 3 : 2; // EXPERIMENT(day-plan)
+  const maxPages = p3 ? 3 : 2; // page three (optional)
   if (pyTruthy(result.pages) && (result.pages as number) > maxPages) {
     result.warning = `Rendered ${result.pages as number} pages; shorten news summaries or drop a meeting and re-render.`;
   }
-  if (p3 && p3.unplaced) result.day_plan_note = `${p3.unplaced} task(s) didn't fit and are listed on page three.`; // EXPERIMENT(day-plan)
+  if (p3 && p3.unplaced) result.day_plan_note = `${p3.unplaced} task(s) didn't fit and are listed on page three.`; // page three (optional)
   if (archive.enabled(c)) { // one folder per day; re-rendering replaces that day's copy
     try {
       result.archive = archive.save(editionJson(e), result, label);
@@ -330,7 +334,7 @@ export interface Tool {
 const req = (name: string): Param => ({ name });
 const opt = (name: string, dflt: unknown): Param => ({ name, default: dflt });
 
-/** server.TOOLS: every tool, in Python's order. */
+/** server.TOOLS: every tool, in Python's order, then the TypeScript-only ones. */
 export const TOOLS: Record<keyof typeof DESCRIPTIONS, Tool> = {
   get_newspaper_spec: { description: DESCRIPTIONS.get_newspaper_spec, params: [], call: () => getNewspaperSpec() },
   get_reader_profile: { description: DESCRIPTIONS.get_reader_profile, params: [], call: () => getReaderProfile() },
@@ -349,6 +353,8 @@ export const TOOLS: Record<keyof typeof DESCRIPTIONS, Tool> = {
   show_newspaper: { description: DESCRIPTIONS.show_newspaper, params: [req("pdf_path")], call: (a) => showNewspaper(a as never) },
   save_delivery_preference: { description: DESCRIPTIONS.save_delivery_preference, params: [req("method"), opt("printer", "")], call: (a) => saveDeliveryPreference(a as never) },
   list_printers: { description: DESCRIPTIONS.list_printers, params: [], call: () => listPrinters() },
+  save_day_plan_preference: { description: DESCRIPTIONS.save_day_plan_preference, params: [req("enabled"), opt("bedtime", "")],
+    call: (a) => dayPlan.savePreference(a as never) },
 };
 
 export type ToolName = keyof typeof TOOLS;

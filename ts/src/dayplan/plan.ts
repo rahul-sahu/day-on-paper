@@ -1,4 +1,4 @@
-// EXPERIMENT(day-plan): lays out a practical day. Pure code, no AI: given when the reader woke,
+// Page three (optional): lays out a practical day. Pure code, no AI: given when the reader woke,
 // today's meetings and a list of tasks, it works out every time on page three.
 //
 // "Practical" means not edge to edge. The rules, in one place so they are easy to tune:

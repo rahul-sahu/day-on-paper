@@ -1,7 +1,10 @@
-// EXPERIMENT(day-plan): page three. Delete this file with src/experimental/day-plan/.
+// Page three, the optional plan for the day.
 import { afterEach, describe, expect, it } from "vitest";
-import { enabled, pageThree } from "../src/experimental/day-plan/index.js";
-import { padded, planDay, type Task } from "../src/experimental/day-plan/plan.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { enabled, pageThree, savePreference, settings } from "../src/dayplan/index.js";
+import { padded, planDay, type Task } from "../src/dayplan/plan.js";
 import { checkEdition } from "../src/schema.js";
 
 const task = (title: string, minutes: number, extra: Partial<Task> = {}): Task =>
@@ -69,8 +72,8 @@ describe("pageThree", () => {
   const ed = (() => { const c = checkEdition(raw); if (!c.ok) throw new Error("bad sample"); return c.edition; })();
   afterEach(() => { delete process.env.DAYONPAPER_DAY_PLAN; });
 
-  it("is off by default, so the published paper is unchanged", () => {
-    expect(enabled({})).toBe(false);
+  it("is off by default, so the paper stays two pages", () => {
+    process.env.DAYONPAPER_DAY_PLAN = "0";
     expect(pageThree(raw, ed)).toBeNull();
   });
 
@@ -86,5 +89,24 @@ describe("pageThree", () => {
     const p = pageThree({ ...raw, day_plan: { tasks: [{ title: "x", minutes: 1 }] } }, ed);
     expect(p).toMatchObject({ ok: false });
     if (p && !p.ok) expect(p.errors[0]!.field).toBe("day_plan.tasks.0.minutes");
+  });
+});
+
+describe("the reader's setting", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dop-dayplan-"));
+  const cfg = join(dir, "config.toml");
+  afterEach(() => { delete process.env.DAYONPAPER_DAY_PLAN; });
+
+  it("is off with no config, and save_day_plan_preference turns it on and off", () => {
+    expect(settings(cfg)).toEqual({ enabled: false, bedtime: "23:00" });
+    expect(savePreference({ enabled: true, bedtime: "22:30" }, cfg)).toMatchObject({ ok: true, day_plan: true, bedtime: "22:30" });
+    expect(enabled({}, cfg)).toBe(true);
+    expect(enabled({ DAYONPAPER_DAY_PLAN: "0" }, cfg)).toBe(false);
+    expect(savePreference({ enabled: false }, cfg)).toMatchObject({ ok: true, day_plan: false, bedtime: "22:30" });
+    expect(enabled({}, cfg)).toBe(false);
+  });
+
+  it("refuses a bad bedtime", () => {
+    expect(savePreference({ enabled: true, bedtime: "11pm" }, cfg)).toMatchObject({ ok: false });
   });
 });

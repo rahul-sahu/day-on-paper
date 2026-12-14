@@ -18,7 +18,7 @@
 import { writeFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { tool as cliTool } from "../src/server/cli.js";
-import { checkArgs, DESCRIPTIONS, INSTRUCTIONS, TOOLS, type ToolName } from "../src/server/tools.js";
+import { checkArgs, DESCRIPTIONS, INSTRUCTIONS, TOOLS, TS_ONLY_TOOLS, type ToolName } from "../src/server/tools.js";
 import { PyError } from "../src/render/py.js";
 import { serverCases } from "../parity/server_cases.js";
 import { diff, havePython, numbers, python, runCase, sortedFiles, type CoreCase, type Outcome } from "../parity/core_env.js";
@@ -32,15 +32,17 @@ async function callTool(name: ToolName, kwargs: Record<string, unknown>): Promis
 
 const TS: Record<string, (...a: any[]) => unknown> = {
   "server.instructions": () => INSTRUCTIONS,
-  "server.tools": () => Object.keys(TOOLS),
+  "server.tools": () => Object.keys(TOOLS).filter((n) => !(TS_ONLY_TOOLS as readonly string[]).includes(n)),
   "server.description": (name: ToolName) => DESCRIPTIONS[name],
   "server.signature": (name: ToolName) => TOOLS[name].params.map((p) => ("default" in p ? { name: p.name, default: p.default } : { name: p.name })),
   "cli.tool": async (name, raw) => {
     let out = "", err = "";
     const code = await cliTool(name ?? undefined, raw, { out: (t) => { out += t; }, err: (t) => { err += t; }, stdin: () => "" });
-    return { code, out, err };
+    // the tool list names the TypeScript-only tools too; Python's doesn't
+    const py = (t: string) => TS_ONLY_TOOLS.reduce((x, n) => x.replace(`, ${n}`, ""), t);
+    return { code, out: py(out), err: py(err) };
   },
-  ...Object.fromEntries(Object.keys(TOOLS).map((n) => [`server.${n}`, (kwargs: Record<string, unknown>) => callTool(n as ToolName, kwargs)])),
+  ...Object.fromEntries(Object.keys(TOOLS).filter((n) => !(TS_ONLY_TOOLS as readonly string[]).includes(n)).map((n) => [`server.${n}`, (kwargs: Record<string, unknown>) => callTool(n as ToolName, kwargs)])),
 };
 
 function normal(c: CoreCase, o: Outcome): unknown {

@@ -30,12 +30,12 @@ export interface Built {
 
 export async function build(edition: Edition, modelLabel = "unknown", out?: string | null,
   puzzlePrefs?: readonly string[] | null, chessSource = "builtin",
-  extraPage?: { html: string; css: string } | null /* EXPERIMENT(day-plan): page three */): Promise<Built> {
+  extraPage?: { html: string; css: string } | null /* page three (optional): page three */): Promise<Built> {
   const dir = out ? expanduser(out) : outputDir();
   mkdirSync(dir, { recursive: true });
   const pz = todaysPuzzles(edition.date, puzzlePrefs, edition.puzzle_words, chessSource);
   let html = renderHtml(edition, { puzzles: pz as Puzzle[], model_label: modelLabel });
-  if (extraPage) { // EXPERIMENT(day-plan): add page three after page two
+  if (extraPage) { // page three (optional): add page three after page two
     html = html.replace("</style>\n</head>", `${extraPage.css}</style>\n</head>`).replace("\n</body>", `${extraPage.html}\n</body>`);
   }
 

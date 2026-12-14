@@ -200,8 +200,9 @@ the only version) and the first `latest` release moves it.
 
 ## Switching the Claude plugin to the TypeScript server
 
-Not part of a release, and Rahul's call, announced first. `plugin/` (Python, `uvx`) is still what
-the marketplace installs. `plugin-ts/` is the same plugin with `.mcp.json` running
+Done (December 2026): `.claude-plugin/marketplace.json` now installs `plugin-ts/`. Merge that
+change only once a release is on npm, or the plugin installs and then can't start its server.
+Before the switch, `plugin/` (Python, `uvx`) was what the marketplace installed. `plugin-ts/` is the same plugin with `.mcp.json` running
 `npx -y day-on-paper@next mcp` and the setup steps in its skills changed from uv to Node.js. To
 switch: point `.claude-plugin/marketplace.json`'s `source` at `./plugin-ts` (or replace `plugin/`
 with it), after a release is on npm.

@@ -11,10 +11,10 @@ describe("mcpb manifest", () => {
       .toEqual(Object.entries(TOOLS).map(([name, t]) => [name, t.description]));
   });
 
-  it("has the twelve tools of the Python server", () => {
+  it("has the twelve tools of the Python server, then page three's setting", () => {
     expect(Object.keys(TOOLS)).toEqual(["get_newspaper_spec", "get_reader_profile", "save_reader_profile", "get_quotes",
       "render_newspaper", "get_headlines", "get_weather", "get_daily_quote", "print_newspaper", "show_newspaper",
-      "save_delivery_preference", "list_printers"]);
+      "save_delivery_preference", "list_printers", "save_day_plan_preference"]);
   });
 
   it("carries the app's version (stamped from package.json; see package.test.ts)", () => {
