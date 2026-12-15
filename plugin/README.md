@@ -6,7 +6,7 @@ own computer.
 
 - **Needs:** [Node.js](https://nodejs.org/) 22 or newer and Google Chrome (for the PDF). The
   server is the `day-on-paper` npm package, which the plugin starts with `npx -y day-on-paper@0.9.0 mcp`.
-- **Install:** `/plugin install day-on-paper --marketplace rahul-sahu/day-on-paper`
+- **Install:** `claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper`
 - **Use it:** ask "Make today's Day on Paper and print it." The first time, it asks five quick
   questions (name, city, interests, puzzles, quotes).
 - **Every morning:** ask "Print my Day on Paper every morning at 7." It runs while Claude Desktop is

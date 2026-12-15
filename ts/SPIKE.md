@@ -1,14 +1,13 @@
-# Trying the TypeScript server
+# Trying a test build
 
 The spike (step 0 of the TypeScript rewrite plan) checked that Claude Desktop runs a Node server from
 a `.mcpb` with nothing else installed, that the server finds Chrome (or Edge, Brave, Chromium) for
 the PDF, and that PDFium in WebAssembly turns the pages into pictures inside Claude's own Node. Its
-two test tools are gone: the bundle now serves the twelve tools of the Python server
-(`dayonpaper/server.py`) with the same names, arguments and replies.
+two test tools are gone: the bundle serves Day on Paper's twelve tools.
 
-It reads and writes the same files as the Python app: `~/.dayonpaper/config.toml`, the papers in
-`~/DayOnPaper` (or `DAYONPAPER_OUT`) and the archive in `~/DayOnPaper/archive`. Try it on a test
-account, or one where you don't mind the Python app's settings being used.
+A test build reads and writes the same files as a released one: `~/.dayonpaper/config.toml`, the
+papers in `~/DayOnPaper` (or `DAYONPAPER_OUT`) and the archive in `~/DayOnPaper/archive`. Try it on
+a test account, or one where you don't mind your own settings being used.
 
 ## Get the test files
 
@@ -21,7 +20,7 @@ cd ts && npm ci && npm run pack:mcpb
 
 ## Claude Desktop
 
-Best on a new macOS user account with no Node, uv or Homebrew (`which node` prints nothing).
+Best on a new macOS user account with no Node or Homebrew (`which node` prints nothing).
 
 1. Double-click `day-on-paper.mcpb`, then Install in Claude Desktop.
 2. In a new chat: "Make today's Day on Paper and show it to me."

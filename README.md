@@ -33,9 +33,9 @@ the paper can't invent a meeting or a stock price.
 
 Setup comes in three small steps, and you get a paper after the first one.
 
-Day on Paper runs on your own computer and uses the calendar you've already connected to your AI
-app. You need [uv](https://docs.astral.sh/uv/) (it fetches Python for you) and Google Chrome for
-the PDF.
+Day on Paper runs on your own computer (macOS or Linux; Windows isn't supported yet) and uses the
+calendar you've already connected to your AI app. You need [Node.js](https://nodejs.org/) 22 or
+newer, and Google Chrome (or Edge, Brave or Chromium) for the PDF.
 
 ### Step 1: install and get today's paper (under a minute)
 
@@ -47,16 +47,21 @@ Or install it yourself:
 
 | Where | How |
 |---|---|
-| Claude Code | `/plugin install day-on-paper --marketplace rahul-sahu/day-on-paper` |
-| Claude Desktop and Cowork | Customize › Plugins › Add marketplace › `rahul-sahu/day-on-paper` (Cowork), or add the server below in Settings › Developer › Edit Config (chat) |
-| ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `uvx`, arguments `--from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
-| Codex, Cursor, Gemini CLI and other agents | `npx skills add rahul-sahu/day-on-paper`. The first time you ask for a paper, the skill adds the server below to the agent's MCP settings for you |
-| LM Studio | Add the server below to `mcp.json` (Program tab) |
+| Claude Code | `claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper` |
+| Cowork | Customize › Plugins › Add marketplace › `rahul-sahu/day-on-paper` |
+| Claude Desktop | Download `day-on-paper.mcpb` from the [newest release](https://github.com/rahul-sahu/day-on-paper/releases) and open it |
+| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
+| ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `npx`, arguments `-y day-on-paper@0.9.0 mcp` |
+| Cursor | Add the server below to `~/.cursor/mcp.json` |
+| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@0.9.0","mcp"]}'` |
+| Gemini CLI | Add the server below to `~/.gemini/settings.json` |
+| Grok Build | Add the server below to its MCP settings |
+| Any other agent or MCP app | Add the server below, or run `npx skills add rahul-sahu/day-on-paper` and the skill adds it the first time you ask for a paper |
 
 The server, for any MCP config:
 
 ```json
-{ "mcpServers": { "day-on-paper": { "command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"] } } }
+{ "mcpServers": { "day-on-paper": { "command": "npx", "args": ["-y", "day-on-paper@0.9.0", "mcp"] } } }
 ```
 
 Then ask: **"Make today's Day on Paper and print it."** You get a paper right away, with no
@@ -66,55 +71,76 @@ show it here from now on" to skip printing.
 No AI app? One command makes today's paper and opens it:
 
 ```bash
-uv tool install git+https://github.com/rahul-sahu/day-on-paper && dayonpaper start
+npx -y day-on-paper@0.9.0 start
 ```
 
 ### Step 2: make it yours (about 2 minutes)
 
 After the first paper, Day on Paper offers five quick questions: your name, your city, your
 interests, the puzzles you like and the kind of quotes you prefer. In the terminal it's
-`dayonpaper setup`. Your meetings come from the calendar you've already connected to your AI app.
+`npx -y day-on-paper@0.9.0 setup`. Your meetings come from the calendar you've already connected
+to your AI app.
 
 ### Step 3: every morning (about a minute)
 
 Ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop apps then make
 and print it on their own, while the app is open and the computer is awake. In the terminal it's
-`dayonpaper schedule 07:00`.
+`npx -y day-on-paper@0.9.0 schedule 07:00` (on a Mac; on Linux it gives you a line for `crontab -e`).
 
 **Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
 your own computer, each day's paper is kept in a folder on that same computer, and your calendar is
 read through the tools you already use.
 
-Using Claude or ChatGPT on the web or phone, or Grok? Those apps can only reach a hosted server,
-which comes once the project reaches 100 stars.
+Using Claude or ChatGPT on the web or phone? Those apps can only reach a hosted server, which comes
+once the project reaches 100 stars.
 
-## Setup
+## Moving from the Python version
 
-You'll need a Mac or Linux (Windows isn't supported yet), Python 3.11+, and Google Chrome (or Edge, Brave or
-Chromium), which turns the paper into a PDF. Nothing else to install.
+Day on Paper was a Python package until 0.8.0; from 0.9.0 it is the `day-on-paper` npm package.
+
+- **Your settings and papers carry over.** The new version reads and writes the same files:
+  `~/.dayonpaper/config.toml`, the mood log, your Google OAuth keys, and every paper kept in
+  `~/DayOnPaper/archive` (older papers without puzzles included). Your calendar sign-in carries
+  over too.
+- **Update how your app starts it.** Configs that run
+  `uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` no longer work: that
+  command builds from this repository, which no longer holds the Python version. Replace it with
+  `npx -y day-on-paper@0.9.0 mcp`, as in the table above.
+  With the Claude Code plugin, run `claude plugin marketplace update day-on-paper`, then
+  `claude plugin update day-on-paper@day-on-paper`, and restart Claude Code.
+- **Morning printing on a Mac:** run `npx -y day-on-paper@0.9.0 schedule 07:00` once (with your
+  own time). It replaces the old morning job. If you installed the Python version with
+  `uv tool install`, you can then remove it with `uv tool uninstall day-on-paper`.
+- **Not carried over:** the `--http` server mode, and the Playwright and WeasyPrint PDF engines
+  (the PDF comes from Chrome, Edge, Brave or Chromium). `chess_source = "lichess"` uses the bundled
+  chess puzzles for now.
+- **Need the Python version?** The last one stays available:
+  `uvx --from git+https://github.com/rahul-sahu/day-on-paper@python-0.8.0 dayonpaper-mcp`.
+
+## Setup without an AI app
+
+You need [Node.js](https://nodejs.org/) 22 or newer and Google Chrome (or Edge, Brave or
+Chromium), which turns the paper into a PDF. Nothing else to install: `npx` fetches Day on Paper.
 
 ```bash
-git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e .
-dayonpaper start                    # step 1: today's paper in under a minute, no AI or accounts needed
-dayonpaper setup                    # step 2: five quick questions, saved to ~/.dayonpaper/config.toml
+npx -y day-on-paper@0.9.0 start     # step 1: today's paper in under a minute, no AI or accounts needed
+npx -y day-on-paper@0.9.0 setup     # step 2: five quick questions, saved to ~/.dayonpaper/config.toml
 ```
+
+To type less, install it once with `npm install -g day-on-paper@0.9.0` and use `day-on-paper start`,
+`day-on-paper setup` and so on. (Its own messages still call the command `dayonpaper`.)
 
 Then pick how the paper gets written.
 
 ### Option A: with Claude
 
-**Claude Desktop** (uses the calendar and apps you've already connected in Claude):
+**Claude Desktop** (uses the calendar and apps you've already connected in Claude): install
+`day-on-paper.mcpb` from the [newest release](https://github.com/rahul-sahu/day-on-paper/releases),
+then ask: **"Make today's Day on Paper and print it."**
 
-1. Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, using the path from `which dayonpaper-mcp`:
-   ```json
-   { "mcpServers": { "day-on-paper": { "command": "/full/path/to/.venv/bin/dayonpaper-mcp" } } }
-   ```
-2. Restart Claude Desktop and ask: **"Make today's Day on Paper and print it."**
-
-**Or fully automatic with the Claude API:** set `provider = "claude"` in your config,
-run `pip install -e ".[claude]"` and `export ANTHROPIC_API_KEY=...`, then follow the calendar and schedule steps below.
+**Or fully automatic with the Claude API:** set `provider = "claude"` under `[model]` in
+`~/.dayonpaper/config.toml` and `export ANTHROPIC_API_KEY=...`, then follow the calendar and
+schedule steps below.
 
 ### Option B: with local AI (private, free, offline)
 
@@ -122,17 +148,17 @@ run `pip install -e ".[claude]"` and `export ANTHROPIC_API_KEY=...`, then follow
    ```bash
    ollama pull gemma4:e4b          # 16GB Mac; use gemma4:26b if you have 24GB+ RAM
    ```
-2. In `~/.dayonpaper/config.toml`, keep `provider = "ollama"`, and install Node (`brew install node`) for the calendar connection.
+2. In `~/.dayonpaper/config.toml`, keep `provider = "ollama"`.
 3. Connect Google Calendar (one time, ~10 minutes):
    - In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
    - Under **OAuth consent screen**, choose External and add yourself as a test user.
    - Under **Credentials**, create an **OAuth client ID** (type: Desktop app) and download the JSON.
-   - Save it as `~/.dayonpaper/gcp-oauth.keys.json`, then run `dayonpaper calendar-auth`.
+   - Save it as `~/.dayonpaper/gcp-oauth.keys.json`, then run `npx -y day-on-paper@0.9.0 calendar-auth`.
 4. Check everything and print:
    ```bash
-   dayonpaper doctor                # tells you exactly what's missing
-   dayonpaper run                   # makes today's paper and prints it two-sided
-   dayonpaper schedule 06:00        # every morning from now on
+   npx -y day-on-paper@0.9.0 doctor           # tells you exactly what's missing
+   npx -y day-on-paper@0.9.0 run              # makes today's paper and prints it two-sided
+   npx -y day-on-paper@0.9.0 schedule 06:00   # every morning from now on (on a Mac)
    ```
 
 The calendar is read-only: Day on Paper can't change anything on it.
@@ -158,7 +184,7 @@ prefer = ["chess", "riddle"]        # any two: chess, riddle, sudoku, wordsearch
 enabled = false                     # turn on to track your stocks
 ```
 
-Had a rough day? Run `dayonpaper mood tired` at night, and tomorrow's quote will be picked for it.
+Had a rough day? Run `npx -y day-on-paper@0.9.0 mood tired` at night, and tomorrow's quote will be picked for it.
 
 **Every paper is kept.** Each day's paper is saved in `~/DayOnPaper/archive`, one folder per day:
 
@@ -171,26 +197,29 @@ archive/
 ```
 
 Plain files only, on your computer. Making the same day's paper again replaces that day's copy.
-Run `dayonpaper archive` to list them, or set `[archive] enabled = false` in the config to stop
+Run `npx -y day-on-paper@0.9.0 archive` to list them, or set `[archive] enabled = false` in the config to stop
 keeping them. The folders are laid out so a future cloud backup and a year-end book of your year
 can read them as they are.
 
 ## Roadmap
 
-- **Now:** runs locally with Claude (Claude Desktop, Claude Code) or a model on your own computer (Ollama).
+- **Now:** runs locally with Claude (Claude Desktop, Claude Code), other MCP apps, or a model on your own computer (Ollama).
 - **Next:** a hosted connector, so people on ChatGPT and Grok can add Day on Paper without installing anything. We'll build it once the project reaches 100 GitHub stars.
 - **Ideas we'd love help with:** see the [good first issues](https://github.com/rahul-sahu/day-on-paper/labels/good%20first%20issue) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## For developers
 
+- The code is TypeScript, in [`ts/`](ts/). `cd ts && npm ci && npm test` runs the tests; the
+  calendar and model are faked, so no accounts are needed.
 - [ARCHITECTURE.md](ARCHITECTURE.md) maps the parts and the main workflows, with diagrams.
-- `pytest -q` runs the test suite; the calendar and model are faked, so no accounts are needed.
-- Every chess puzzle is machine-verified to have exactly one solution (`python tools/gen_chess.py`).
-- PDFs are made with headless Chrome by default; set `DAYONPAPER_PDF_ENGINE=playwright` or `weasyprint` to use another engine.
+- Every chess puzzle in the bundled set was machine-verified, when it was made, to have exactly one
+  solution.
+- PDFs are made with headless Chrome (or Edge, Brave or Chromium).
 - Fonts (Gelasio, Arimo, Cousine; SIL Open Font License) are embedded in every edition, so it looks the same on any computer.
-- The same engine runs as an MCP server (`dayonpaper-mcp`, or `--http` for ChatGPT and Gemini connectors).
+- The same engine runs as an MCP server (`npx -y day-on-paper@0.9.0 mcp`) and as a command line.
 
-MIT licensed. Built with [python-chess](https://python-chess.readthedocs.io), headless Chrome,
-[Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp).
+MIT licensed. Built with headless Chrome, [PDFium](https://pdfium.googlesource.com/pdfium/),
+[Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp);
+the chess puzzles were made and checked with [python-chess](https://python-chess.readthedocs.io).
 
 If you print one, we'd love to see it: share a photo in an issue. And if you like it, a ⭐ helps.

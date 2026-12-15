@@ -4,6 +4,12 @@ Day on Paper makes a two-page morning newspaper on the reader's own computer. Th
 server yet; everything below runs locally. This page is the map: the parts, how they connect, and
 the main workflows. It describes `main`.
 
+The code is TypeScript, in `ts/`, and ships as one bundled file: the npm package `day-on-paper` and
+the Claude Desktop extension (`day-on-paper.mcpb`) run the very same `index.js`, which needs no
+other packages. Until 0.8.0 Day on Paper was a Python package; the TypeScript port copies its
+behaviour exactly, and comments that say "ported from `dayonpaper/....py`" point at that version,
+kept at the git tag `python-0.8.0`.
+
 One rule shapes the whole design: **the AI writes words, code owns facts.** Times, weather, prices,
 puzzles, answers and layout come from code. A model only writes news bites, meeting notes, gift
 ideas, a lead line and a poem, and the `Edition` schema checks its work before anything is printed.
@@ -18,9 +24,11 @@ without touching the rest. The calendar is the first place this matters; see
 There are two ways to make a paper, and they share one engine.
 
 - **Assistant mode.** An AI app the reader already uses (Claude Desktop, Claude Code, Cowork,
-  ChatGPT desktop, Codex, Cursor, LM Studio) runs the `dayonpaper-mcp` server and follows the
+  ChatGPT desktop, Codex, Cursor, VS Code, Gemini CLI, LM Studio) runs the MCP server
+  (`npx -y day-on-paper@x.y.z mcp`, or the `.mcpb` in Claude Desktop) and follows the
   `day-on-paper` skill. The app brings the calendar and news from its own connectors and search.
-- **Standalone mode.** The `dayonpaper` command line does everything itself: it fetches news and
+- **Standalone mode.** The command line (`npx -y day-on-paper@x.y.z run`; it calls itself
+  `dayonpaper` in its messages) does everything itself: it fetches news and
   weather, reads Google Calendar, asks a local model (Ollama) or the Claude API to write, and prints
   on a schedule with launchd.
 
@@ -28,22 +36,22 @@ There are two ways to make a paper, and they share one engine.
 flowchart LR
     subgraph computer ["Reader's computer"]
         subgraph assistant ["Assistant mode"]
-            host["AI app<br/>Claude, ChatGPT desktop,<br/>Codex, Cursor, LM Studio"]
+            host["AI app<br/>Claude, ChatGPT desktop,<br/>Codex, Cursor, VS Code, LM Studio"]
             skills["Skills<br/>day-on-paper<br/>schedule-day-on-paper"]
-            server["MCP server<br/>dayonpaper-mcp<br/>server.py, 12 tools"]
+            server["MCP server<br/>day-on-paper mcp<br/>server/mcp.ts, 12 tools"]
             host -- follows --> skills
-            host -- "stdio, via uvx" --> server
+            host -- "stdio, via npx or the .mcpb" --> server
         end
         subgraph standalone ["Standalone mode"]
-            cli["Command line<br/>dayonpaper run<br/>cli.py, runner.py"]
-            launchd["launchd<br/>dayonpaper schedule<br/>macOS only"]
+            cli["Command line<br/>day-on-paper run<br/>server/cli.ts, standalone/runner.ts"]
+            launchd["launchd<br/>day-on-paper schedule<br/>macOS only"]
             launchd --> cli
         end
         subgraph engine ["Shared engine"]
-            schema["Edition schema<br/>schema.py"]
-            render["Render<br/>render.py + edition.html.j2<br/>puzzles, coupons, forecast"]
-            pdf["PDF<br/>pdf.py: headless Chrome"]
-            deliver["Deliver<br/>printing.py: CUPS lp<br/>deliver.py: page images, open on screen"]
+            schema["Edition schema<br/>schema.ts"]
+            render["Render<br/>render/template.ts<br/>puzzles, coupons, forecast"]
+            pdf["PDF<br/>core/pdf.ts: headless Chrome"]
+            deliver["Deliver<br/>core/printing.ts: CUPS lp<br/>core/deliver.ts: page images, open on screen"]
             config[("~/.dayonpaper/config.toml<br/>mood.json")]
             out[("~/DayOnPaper<br/>HTML + PDF, archive")]
             schema --> render --> pdf --> out
@@ -64,23 +72,28 @@ flowchart LR
 
 ## The parts
 
+All paths are under `ts/`.
+
 | Part | Files | What it does |
 |---|---|---|
-| Edition schema | `dayonpaper/schema.py` | The contract every model fills. Word limits, time formats and list sizes are checked here, so any model's output fits on two pages. `SPEC` is the rulebook the assistant reads. |
-| MCP server | `dayonpaper/server.py` | Exposes the engine to AI apps. Runs over stdio by default, or `--http` for streamable HTTP. |
-| Skills and plugin | `plugin/skills/day-on-paper`, `plugin/skills/schedule-day-on-paper`, `plugin/.mcp.json`, `.claude-plugin/marketplace.json` | Step-by-step instructions the AI app follows, and the plugin bundle that installs the skills plus the server in one go. When the skill was added on its own, its first step adds the server to the app's MCP settings and uses `dayonpaper tool` until the app restarts. |
-| Setup guide | `docs/SKILL.md` | A "fetch this and follow it" install guide for agents. Served on GitHub Pages with the landing page (`docs/index.html`). |
-| Command line | `dayonpaper/cli.py` | `init`, `doctor`, `calendar-auth`, `run`, `mood`, `archive`, `printers`, `schedule`, `unschedule`, `mcp`, and `tool`, which runs any MCP server tool from a terminal and prints JSON. |
-| Standalone pipeline | `dayonpaper/runner.py` | Gather, write, check, render, deliver. |
-| Data sources | `sources.py` (RSS news, Open-Meteo weather), `calendar_mcp.py` (Google Calendar, read-only), `quotes.py` (Yahoo prices), `occasions.py` (birthdays and anniversaries), `mood.py` (yesterday's mood and the quote) | Facts, all fetched or computed in code. Free sources, no API keys. |
-| Writer | `writer.py`, `llm.py` | The only place a model writes. Small single-purpose prompts with JSON schemas, one fix-up retry, then limits enforced in code so the paper always renders. Providers: `ollama`, `claude`, `demo`. |
-| Layout | `render.py`, `templates/edition.html.j2`, `puzzles.py`, `coupons.py`, `forecast.py`, `fontcss.py`, `fonts/` | Turns an edition into print-ready HTML with today's puzzles, coupons, the calendar forecast and embedded fonts. |
-| PDF | `pdf.py` | Headless Chrome, Edge, Brave or Chromium by default; Playwright or WeasyPrint if set with `DAYONPAPER_PDF_ENGINE`. |
-| Delivery | `printing.py`, `deliver.py` | Prints two-sided on US Letter through CUPS (`lp`), renders pages as PNGs for the chat, opens the PDF on screen, and turns printer errors into plain hints. |
-| Archive | `archive.py` | Keeps every paper in `~/DayOnPaper/archive`, one folder per day with the PDF and `edition.json` (the day's content and, from format 2, its puzzles), plus an `index.json`. Used by `render_newspaper` and `dayonpaper run`; a failure here never stops the paper. `[archive] enabled = false` turns it off. |
-| Schedule | `schedule.py` | Standalone daily run through launchd on macOS. Elsewhere it prints a cron line to use instead. |
-| Tests and CI | `tests/`, `.github/workflows/tests.yml` | `pytest` runs every test on each pull request and each push to `main`, on Python 3.11 and 3.13. GitHub's runner has Chrome, so the PDF tests render real pages (`DAYONPAPER_CHROME_NO_SANDBOX` is set there only). `tests/fakes.py` stands in for the Google Calendar server and Ollama. |
-| Settings | `config.py` | Reads and saves `~/.dayonpaper/config.toml`: reader, city, interests, puzzles, quote style, people, finance rules, calendar, delivery, printer. |
+| Edition schema | `src/schema.ts`, `src/server/spec.ts`, `src/server/edition-schema.json` | The contract every model fills. Word limits, time formats and list sizes are checked here, so any model's output fits on two pages. `spec.ts` is the rulebook the assistant reads. |
+| MCP server | `src/server/mcp.ts`, `src/server/tools.ts` | Exposes the engine to AI apps, over stdio. |
+| Entry point | `src/server/main.ts` | The bundle's one entry: `mcp` starts the server, anything else goes to the command line. |
+| Skills and plugin | `plugin/skills/day-on-paper`, `plugin/skills/schedule-day-on-paper`, `plugin/.mcp.json`, `.claude-plugin/marketplace.json` (repository root) | Step-by-step instructions the AI app follows, and the plugin bundle that installs the skills plus the server in one go (`npx -y day-on-paper@x.y.z mcp`, an exact version). When the skill was added on its own, its first step adds the server to the app's MCP settings and uses `day-on-paper tool` until the app restarts. |
+| Claude Desktop extension | `mcpb/manifest.json`, `scripts/build.mjs` | `npm run pack:mcpb` lays the bundle out as `day-on-paper.mcpb`; each GitHub Release carries one. |
+| Setup guide | `docs/SKILL.md` (repository root) | A "fetch this and follow it" install guide for agents. Served on GitHub Pages with the landing page (`docs/index.html`). |
+| Command line | `src/server/cli.ts`, `src/server/args.ts` | `start`, `setup`, `init`, `doctor`, `calendar-auth`, `printers`, `mood`, `run`, `archive`, `schedule`, `unschedule`, `mcp`, and `tool`, which runs any MCP server tool from a terminal and prints JSON. |
+| Standalone pipeline | `src/standalone/runner.ts` | Gather, write, check, render, deliver. |
+| Data sources | `src/core/sources.ts` (RSS news, Open-Meteo weather), `src/standalone/calendar.ts` and `mcpclient.ts` (Google Calendar, read-only), `src/core/quotes.ts` and `src/logic/quotes.ts` (Yahoo prices), `src/logic/occasions.ts` (birthdays and anniversaries), `src/logic/mood.ts` (yesterday's mood and the quote) | Facts, all fetched or computed in code. Free sources, no API keys. |
+| Writer | `src/standalone/writer.ts`, `src/standalone/llm.ts` | The only place a model writes. Small single-purpose prompts with JSON schemas, one fix-up retry, then limits enforced in code so the paper always renders. Providers: `ollama`, `claude`, `demo`. |
+| Layout | `src/render/` (`template.ts`, `daybar.ts`, `forecast.ts`, `coupons.ts`, `fonts.ts`), `src/logic/puzzles.ts`, `src/logic/chess.ts`, `assets/` | Turns an edition into print-ready HTML with today's puzzles, coupons, the calendar forecast and embedded fonts. The quote, haiku, riddle, chess and coupon banks and the fonts are in `assets/` and go inside the bundle. |
+| PDF | `src/core/pdf.ts`, `src/core/build.ts` | Headless Chrome, Edge, Brave or Chromium. |
+| Delivery | `src/core/printing.ts`, `src/core/deliver.ts`, `src/core/pages.ts`, `src/core/png.ts` | Prints two-sided on US Letter through CUPS (`lp`), renders pages as PNGs for the chat (PDFium, compiled to WebAssembly and bundled), opens the PDF on screen, and turns printer errors into plain hints. |
+| Archive | `src/core/archive.ts` | Keeps every paper in `~/DayOnPaper/archive`, one folder per day with the PDF and `edition.json` (the day's content and, from format 2, its puzzles; format 1 records still read), plus an `index.json`. Used by `render_newspaper` and `run`; a failure here never stops the paper. `[archive] enabled = false` turns it off. |
+| Schedule | `src/core/schedule.ts` | Standalone daily run through launchd on macOS, running a copy of the bundle kept in `~/.dayonpaper/app`. Elsewhere it prints a cron line to use instead. |
+| Settings | `src/core/config.ts` | Reads and saves `~/.dayonpaper/config.toml`: reader, city, interests, puzzles, quote style, people, finance rules, calendar, delivery, printer. |
+| Tests and CI | `test/`, `.github/workflows/ts.yml` | `npm test` (vitest) on each pull request and each push to `main` that touches the code, on Ubuntu and macOS with Node 22 and 24; plus the bundle under Electron's Node (as Claude Desktop runs it), the `.mcpb`, and the npm tarball installed on its own. GitHub's runners have Chrome, so the PDF tests render real pages (`DAYONPAPER_CHROME_NO_SANDBOX` is set there only). The golden suites (`test/*.golden.test.ts`) keep a digest of thousands of results that matched the Python version case by case; `test/cases/` holds their inputs and the sandbox with fake programs and canned HTTP answers. |
+| Release | `.github/workflows/release.yml`, `scripts/stamp-version.mjs`, `RELEASING.md` | One tag `vX.Y.Z` publishes the npm package, a GitHub Release with the `.mcpb`, and the MCP Registry entry (`server.json`). The version lives in `package.json` and is stamped everywhere else. |
 
 ### MCP server tools
 
@@ -108,7 +121,7 @@ sequenceDiagram
     actor Reader
     participant App as AI app + day-on-paper skill
     participant Conn as App's own connectors
-    participant Srv as dayonpaper-mcp
+    participant Srv as day-on-paper MCP server
     participant Disk as config.toml and ~/DayOnPaper
     Reader->>App: "Make today's Day on Paper and print it"
     App->>Srv: get_newspaper_spec
@@ -146,11 +159,11 @@ hours late (the computer was asleep), it shows the paper instead of printing it.
 while the app is open and the computer is awake. Cloud schedules can't reach the local server or
 printer.
 
-### 3. Standalone run (`dayonpaper run`)
+### 3. Standalone run (`day-on-paper run`)
 
 ```mermaid
 flowchart TD
-    start(["dayonpaper run<br/>by hand or launchd"]) --> gather
+    start(["day-on-paper run<br/>by hand or launchd"]) --> gather
     subgraph gather ["1. Gather, code only"]
         news["News: RSS feeds<br/>world, fun, interests, city"]
         weather["Weather: Open-Meteo"]
@@ -172,7 +185,7 @@ flowchart TD
     lp -- "fails" --> screen
 ```
 
-`dayonpaper run --demo --no-print` skips the model and the calendar, so anyone can see a paper
+`day-on-paper run --demo --no-print` skips the model and the calendar, so anyone can see a paper
 without accounts. Demo papers and `--no-archive` runs aren't kept in the archive.
 
 ### 4. Install paths
@@ -180,17 +193,20 @@ without accounts. Demo papers and `--no-archive` runs aren't kept in the archive
 ```mermaid
 flowchart LR
     reader(["Reader"]) --> which{"Where do they use AI?"}
-    which -- "Claude Code" --> plugin["/plugin install from the<br/>rahul-sahu/day-on-paper marketplace"]
+    which -- "Claude Code" --> plugin["claude plugin install from the<br/>rahul-sahu/day-on-paper marketplace"]
     which -- "Cowork" --> plugin
-    which -- "Claude Desktop chat,<br/>ChatGPT desktop, LM Studio" --> mcpcfg["Add the uvx server<br/>to the app's MCP config"]
-    which -- "Codex, Cursor, Gemini CLI,<br/>other agents" --> skillsadd["npx skills add<br/>the skill adds the server itself"]
+    which -- "Claude Desktop" --> mcpb["day-on-paper.mcpb<br/>from the GitHub Release"]
+    which -- "Codex, ChatGPT desktop, Cursor,<br/>VS Code, Gemini CLI, LM Studio" --> mcpcfg["Add the npx server<br/>to the app's MCP config"]
+    which -- "Other agents" --> skillsadd["npx skills add<br/>the skill adds the server itself"]
     which -- "Any agent that runs commands" --> router["'Fetch docs/SKILL.md and follow it'"]
-    which -- "Terminal, own model" --> clone["git clone + pip install -e .<br/>dayonpaper init, doctor, run"]
-    which -- "Web, phone, Grok" --> hosted["Not yet: needs the hosted server,<br/>planned after 100 GitHub stars"]
-    plugin --> uvx["uvx fetches Python and runs<br/>dayonpaper-mcp from GitHub"]
-    mcpcfg --> uvx
-    skillsadd --> uvx
-    router --> uvx
+    which -- "Terminal, own model" --> standalone["npx day-on-paper start, setup,<br/>doctor, run"]
+    which -- "Web, phone" --> hosted["Not yet: needs the hosted server,<br/>planned after 100 GitHub stars"]
+    plugin --> npx["npx fetches the day-on-paper<br/>npm package at an exact version"]
+    mcpcfg --> npx
+    skillsadd --> npx
+    router --> npx
+    standalone --> npx
+    mcpb --> bundle["Claude Desktop runs the same<br/>bundled index.js on its own Node"]
 ```
 
 ## Calendar layer
@@ -203,24 +219,25 @@ calendar code should be shaped like that API, so switching to it later is a sett
 and passes plain `schedule` and `all_day` entries in the `Edition`. Nothing there depends on
 Google, so assistant mode needs no change.
 
-**Standalone mode doesn't yet.** `runner.py` calls `calendar_mcp.list_events` three times (today,
-yesterday, and 16 days of contact birthdays), which runs `npx @cocal/google-calendar-mcp` and
-returns Google's own event format. Three places read that format directly:
-`calendar_mcp.build_schedule`, `occasions.from_calendar` and `mood.meeting_hours`.
+**Standalone mode doesn't yet.** `standalone/runner.ts` calls `listEvents` (`standalone/calendar.ts`)
+three times (today, yesterday, and 16 days of contact birthdays), which runs
+`npx @cocal/google-calendar-mcp` and returns Google's own event format. Three places read that
+format directly: `buildSchedule` in `calendar.ts`, `fromCalendar` in `logic/occasions.ts` and
+`meetingHours` in `logic/mood.ts`.
 
 ```mermaid
 flowchart LR
   subgraph today ["Today (standalone)"]
-    r1["runner.py"] -->|"list_events x3"| g1["calendar_mcp.py"]
+    r1["runner.ts"] -->|"listEvents x3"| g1["calendar.ts"]
     g1 --> n1["npx google-calendar-mcp"] --> gc1[("Google Calendar")]
-    g1 -->|"Google event format"| u1["build_schedule, occasions, mood"]
+    g1 -->|"Google event format"| u1["buildSchedule, occasions, mood"]
   end
   subgraph planned ["Planned"]
-    r2["runner.py"] -->|"day, events, birthdays"| cl["Calendar layer (one interface)"]
+    r2["runner.ts"] -->|"day, events, birthdays"| cl["Calendar layer (one interface)"]
     cl --> s1["Google source (today's npx code)"]
     cl --> s2["ICS source"]
     cl -.->|"later"| s3["Local calendar API"]
-    cl -->|"one event shape"| u2["build_schedule, occasions, mood"]
+    cl -->|"one event shape"| u2["buildSchedule, occasions, mood"]
   end
 ```
 
@@ -233,7 +250,7 @@ to that API can drop in later.
 |---|---|
 | `day(date, tz)` | Timed and all-day events for one day, across the chosen calendars |
 | `events(start, end, kinds)` | Events in a range (yesterday's meetings, upcoming birthdays) |
-| `status()` | Whether the source is set up and signed in (used by `dayonpaper doctor`) |
+| `status()` | Whether the source is set up and signed in (used by `doctor`) |
 
 Each event is one plain record: `id`, `title`, `start`, `end`, `all_day`, `status`,
 `my_response`, `attendees` (name, email, is_me, is_room), `description`, `location`, `recurring`,
@@ -245,12 +262,12 @@ nothing else in Day on Paper reads Google's format. A config key such as
 
 This is planned, not done. It touches standalone mode only:
 
-- Split `calendar_mcp.py` into the layer and a Google source.
-- Change `build_schedule`, `occasions.from_calendar` and `mood.meeting_hours` to read the plain
-  record.
-- Point `runner.py`'s three calendar calls and `doctor` and `calendar-auth` in `cli.py` at the layer.
-- Add a fake source for tests and update `tests/test_local.py`, `tests/test_fixes.py` and
-  `tests/fakes.py`.
+- Split `standalone/calendar.ts` into the layer and a Google source.
+- Change `buildSchedule`, `fromCalendar` and `meetingHours` to read the plain record.
+- Point `runner.ts`'s three calendar calls and `doctor` and `calendar-auth` in `server/cli.ts` at
+  the layer.
+- Add a fake source for tests and update the standalone cases in `test/cases/standalone_cases.ts`
+  (and write `test/golden/standalone.json` again, saying why its results moved).
 
 ## Where things are saved
 
@@ -261,18 +278,30 @@ This is planned, not done. It touches standalone mode only:
 | Google Calendar sign-in (standalone) | `~/.dayonpaper/gcp-oauth.keys.json` and the calendar server's own token file |
 | Every paper kept | `~/DayOnPaper/archive/YEAR/YYYY-MM-DD/` (`paper.pdf`, `edition.json`) and `archive/index.json` |
 | Papers (HTML and PDF) | `~/DayOnPaper` for the MCP server (or `DAYONPAPER_OUT`); the config's `output_dir` for the command line |
-| Daily schedule (standalone, macOS) | `~/Library/LaunchAgents/com.dayonpaper.daily.plist` and `~/DayOnPaper/logs` |
+| Daily schedule (standalone, macOS) | `~/Library/LaunchAgents/com.dayonpaper.daily.plist`, the copy of the bundle it runs in `~/.dayonpaper/app`, and its logs in `<output_dir>/logs` |
 
-Nothing is sent to a Day on Paper server; there isn't one. Network calls go only to public news
-feeds, Open-Meteo, Yahoo prices (if stocks are on), Lichess (if chosen for chess) and, in
-standalone mode, Google Calendar and the chosen model.
+Nothing is sent to a Day on Paper server; there isn't one. The code makes network calls only to:
+
+- **RSS feeds:** the default world and fun feeds (BBC, NPR, Ars Technica, Good News Network, UPI
+  odd news), Google News RSS searches for the reader's interests and city, and any feeds set in
+  `config.toml`
+- **Open-Meteo:** the forecast (`api.open-meteo.com`) and, for `setup` in the terminal, the city lookup
+  (`geocoding-api.open-meteo.com`)
+- **Yahoo Finance:** the chart API (`query1.finance.yahoo.com`), only for stock quotes when finance
+  is on
+- **Anthropic API** (`api.anthropic.com`): only in standalone mode with `provider = "claude"`
+
+Two more, by other programs it starts: in standalone mode, `npx` fetches and runs the Google
+Calendar MCP server (`@cocal/google-calendar-mcp`), which talks to Google Calendar; and Ollama runs
+on the reader's own computer (`localhost:11434`). Starting Day on Paper with `npx` fetches the npm
+package itself. `chess_source = "lichess"` reaches nothing: it uses the bundled chess puzzles.
 
 ## Known limits
 
-- **Windows isn't supported.** Printing uses CUPS `lp`, the schedule uses launchd, and dates use
-  `%-d`, none of which work on Windows.
-- **Paper size is US Letter**, set in `printing.py`.
-- **No hosted server yet**, so web and phone apps and Grok can't use Day on Paper.
+- **Windows isn't supported.** Printing uses CUPS `lp`, the schedule uses launchd, a paper opens
+  with `open` or `xdg-open`, and Chrome is looked for only where macOS and Linux keep it.
+- **Paper size is US Letter**, set in `src/core/printing.ts`.
+- **No hosted server yet**, so web and phone apps can't use Day on Paper.
 - **Two output folders.** The MCP server and the command line can write to different folders if
   `output_dir` was changed in the config.
 

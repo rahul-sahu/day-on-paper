@@ -46,7 +46,8 @@ describe("one version, one name", () => {
     for (const f of [...plugin, "../README.md", "../../README.md", "../../docs/SKILL.md", "../../docs/index.html"]) {
       const text = read(f);
       if (f.startsWith("../../plugin/")) expect(text, f).not.toMatch(/\buvx?\b|dayonpaper-mcp|git\+https/);
-      for (const m of text.matchAll(/\bday-on-paper@([0-9A-Za-z.-]*[0-9A-Za-z])/g)) if (!m[1]!.startsWith("python-")) expect(m[1], f).toBe(pkg.version);
+      // a dist-tag or any version: npx's package spec (not `plugin@marketplace` or the git tag python-0.8.0)
+      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d[0-9A-Za-z.-]*[0-9A-Za-z])/g)) expect(m[1], f).toBe(pkg.version);
     }
   });
 });

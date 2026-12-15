@@ -5,38 +5,54 @@ calendar source, a printer fix, a typo.
 
 ## Get set up
 
-You need Python 3.11+ and Google Chrome (or Edge, Brave or Chromium) to render PDFs.
+You need Node.js 22 or newer, and Google Chrome (or Edge, Brave or Chromium) to render PDFs. The
+code is TypeScript, in `ts/`.
 
 ```bash
-git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e . pytest
-dayonpaper run --demo --no-print    # makes a sample paper, no AI or accounts needed
+git clone https://github.com/rahul-sahu/day-on-paper.git && cd day-on-paper/ts
+npm ci
+npm run build
+node dist/bundle/server/index.js run --demo --no-print   # makes a sample paper, no AI or accounts needed
 ```
 
 ## Run the tests
 
 ```bash
-pytest -q
+cd ts
+npm run typecheck
+npm test
 ```
 
-The calendar and the model are faked in `tests/fakes.py`, so the tests need no accounts, API keys
-or printer.
+The calendar, the model, the network and the printer are faked (see `test/cases/core_env.ts` and
+the fake programs in `test/cases/standalone_cases.ts`), so the tests need no accounts, API keys or
+printer. The PDF tests run only where Chrome is installed.
+
+The golden suites (`test/*.golden.test.ts`) keep a short digest of every result of thousands of
+cases in `test/golden/`. Those results matched the Python version Day on Paper was ported from,
+case by case. If your change is meant to change results, look at what moved, then write the
+digests again and commit them with your change, saying why they moved:
+
+```bash
+DOP_GOLDEN=write npx vitest run test/*.golden.test.ts
+```
 
 ## How the code fits together
 
-- `dayonpaper/runner.py` is the local pipeline: gather, write, check, render, print.
-- `dayonpaper/sources.py` fetches news (RSS) and weather (Open-Meteo) in local mode, and
-  `dayonpaper/calendar_mcp.py` reads the calendar, read-only.
-- `dayonpaper/writer.py` and `dayonpaper/llm.py` ask Claude or a local model to write the words.
-- `dayonpaper/render.py` and `dayonpaper/templates/edition.html.j2` lay out the two pages.
-- `dayonpaper/pdf.py` turns the page into a PDF, and `dayonpaper/printing.py` sends it to the printer.
-- `dayonpaper/deliver.py` decides between printing and showing the paper, and turns pages into images
-  for the chat.
-- `dayonpaper/server.py` exposes the same engine as an MCP server, and `plugin/skills/` holds the
-  skills that tell an AI app how to use it.
-- `dayonpaper/config.py` reads and saves `~/.dayonpaper/config.toml`, and `dayonpaper/schedule.py`
-  sets up the standalone morning run on macOS.
+All paths are under `ts/src/`.
+
+- `standalone/runner.ts` is the local pipeline: gather, write, check, render, print.
+- `core/sources.ts` fetches news (RSS) and weather (Open-Meteo) in local mode, and
+  `standalone/calendar.ts` reads the calendar, read-only.
+- `standalone/writer.ts` and `standalone/llm.ts` ask Claude or a local model to write the words.
+- `render/template.ts` and the rest of `render/` lay out the two pages.
+- `core/pdf.ts` turns the page into a PDF, and `core/printing.ts` sends it to the printer.
+- `core/deliver.ts` decides between printing and showing the paper, and `core/pages.ts` turns pages
+  into images for the chat.
+- `server/mcp.ts` and `server/tools.ts` expose the same engine as an MCP server, and
+  `plugin/skills/` (at the repository root) holds the skills that tell an AI app how to use it.
+- `core/config.ts` reads and saves `~/.dayonpaper/config.toml`, and `core/schedule.ts` sets up the
+  standalone morning run on macOS.
+- `server/cli.ts` is the command line, and `server/main.ts` the one entry point the bundle starts.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) has diagrams of the parts and the main workflows. If your change
 adds a part, a tool, a command or a workflow, update it in the same pull request.
@@ -47,24 +63,28 @@ Please keep new features on the same side of that line.
 
 ## Adding a puzzle
 
-Puzzles live in `dayonpaper/puzzles.py`. Add a generator, add its name to `AVAILABLE`, and handle it
-in `todays_puzzles()`. A puzzle must have exactly one answer, checked in code. See the chess
-puzzles (`tools/gen_chess.py`) and sudoku (`_count_solutions`) for how that's done today.
+Puzzles live in `ts/src/logic/puzzles.ts`. Add a generator, add its name to `AVAILABLE`, and handle
+it in `todaysPuzzles()`. A puzzle must have exactly one answer, checked in code. See the sudoku
+generator (`countSolutions`) for how that's done today; the bundled chess puzzles in
+`ts/assets/data/chess_puzzles.json` were each checked to have exactly one solution when the set was
+made. `test/puzzles.test.ts` checks every puzzle's rules on 400 days in a row.
 
 ## Tests are required
 
-Every pull request runs the full test suite automatically on GitHub (see
-`.github/workflows/tests.yml`), and a PR is merged only when it passes.
+Every pull request that touches the code runs the full test suite automatically on GitHub (see
+`.github/workflows/ts.yml`), and a PR is merged only when it passes.
 
-- **Each new feature ships with unit tests** in `tests/`, in the same pull request.
-- **Changes to the pipeline keep the end-to-end test passing.** The fakes in `tests/fakes.py` stand
-  in for Google Calendar and the AI model, so the whole paper builds from start to finish without
-  accounts. If you change how the pipeline works, update the fakes rather than skipping the test.
+- **Each new feature ships with tests** in `ts/test/`, in the same pull request.
+- **Changes to the pipeline keep the end-to-end tests passing.** The sandbox in
+  `test/cases/core_env.ts` and the fake calendar server and models in
+  `test/cases/standalone_cases.ts` stand in for Google Calendar, the AI model and the network, so
+  the whole paper builds from start to finish without accounts. If you change how the pipeline
+  works, update the fakes rather than skipping the test.
 
 ## Pull requests
 
 - Keep each PR to one change, and add or update a test when you change behavior.
-- Run `pytest -q` before you push.
+- Run `npm run typecheck && npm test` in `ts/` before you push.
 - If your change affects how the paper looks, attach a screenshot or the PDF.
 
 ## Questions and ideas
