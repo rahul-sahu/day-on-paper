@@ -146,7 +146,7 @@ function checkMacos(at?: string): void {
     const r = runner();
     line = `\nOn Linux you can add this line with \`crontab -e\` instead:\n  ${m} ${h} * * * ${r.executable} ${r.script} run`;
   }
-  throw new ScheduleError("`dayonpaper schedule` uses launchd, which only exists on macOS." + line);
+  throw new ScheduleError("`day-on-paper schedule` uses launchd, which only exists on macOS." + line);
 }
 
 const uid = () => (process.getuid ? process.getuid() : 0);

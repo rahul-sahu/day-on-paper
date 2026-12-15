@@ -68,7 +68,7 @@ export const TEMPLATE = [
   "chess_source = \"builtin\"       # or \"lichess\" for Lichess's daily puzzle (needs internet)",
   "",
   "[fun]",
-  "quote = true                   # a quote picked for how yesterday felt (`dayonpaper mood tired`)",
+  "quote = true                   # a quote picked for how yesterday felt (`day-on-paper mood tired`)",
   "quote_style = \"mix\"            # funny, motivational, or mix",
   "poem = \"haiku\"                 # \"haiku\", \"poem\", or \"off\"",
   "",
@@ -90,7 +90,7 @@ export const TEMPLATE = [
   "",
   "[printer]",
   "enabled = true",
-  "name = \"\"                      # empty = system default; see `dayonpaper printers`",
+  "name = \"\"                      # empty = system default; see `day-on-paper printers`",
   "duplex = true",
 ].join("\n") + "\n";
 
@@ -158,7 +158,7 @@ export class ConfigMissing extends Error {}
 /** load: the settings in config.toml. Unknown top-level keys are ignored, and a section given
  * replaces that section's defaults whole, as Config(**known) does in Python. */
 export function load(path = configPath()): Config {
-  if (!existsSync(path)) throw new ConfigMissing(`No config at ${path}. Run \`dayonpaper init\` first.`);
+  if (!existsSync(path)) throw new ConfigMissing(`No config at ${path}. Run \`day-on-paper init\` first.`);
   const data = loadsToml(readText(path));
   const c = defaults() as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(data)) if (Object.prototype.hasOwnProperty.call(c, k)) c[k] = v;

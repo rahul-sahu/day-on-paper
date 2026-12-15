@@ -105,7 +105,7 @@ const TS: Record<string, (...a: any[]) => unknown> = {
   "writer.write_poem": (cfg, day, kind, ctx) => writePoem(cfg, day, kind, ctx),
 };
 
-const JSON_WORDING = /JSONDecodeError: .*?(?=\); using the no-model fallback|\)\. Run `dayonpaper doctor`|$)/gm;
+const JSON_WORDING = /JSONDecodeError: .*?(?=\); using the no-model fallback|\)\. Run `day-on-paper doctor`|$)/gm;
 const sortKeys = (v: unknown): unknown => Array.isArray(v) ? v.map(sortKeys)
   : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sortKeys(x)])) : v;
 
