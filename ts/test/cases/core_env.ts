@@ -156,7 +156,9 @@ export async function runCase(c: CoreCase, call: (args: unknown[], t: string) =>
       out = pyError(e);
     }
     const outcome = { ...out, files: snapshot(t), requests: requests.sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0)) };
-    return JSON.parse(JSON.stringify(outcome).replaceAll(t, "<T>"));
+    // launchctl targets carry the user id (gui/501 on a Mac, gui/1001 on CI), so keep it out of the digest
+    const uid = process.getuid ? process.getuid() : 0;
+    return JSON.parse(JSON.stringify(outcome).replaceAll(t, "<T>").replaceAll(`gui/${uid}`, "gui/<UID>"));
   } finally {
     for (const k of Object.keys(process.env)) if (!(k in savedEnv)) delete process.env[k];
     Object.assign(process.env, savedEnv);
