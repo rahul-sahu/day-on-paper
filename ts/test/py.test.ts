@@ -86,7 +86,8 @@ d = lambda h: struct.unpack(">d", bytes.fromhex(h))[0]
 inp = json.load(sys.stdin)
 nums = [[("%.0f" % x), ("%.2f" % x), ("%+.2f" % x), "{:,.0f}".format(x), repr(round(x, 2)), repr(round(x, 1)), repr(x)]
         for x in map(d, inp["nums"])]
-sums = [repr(sum(map(d, xs))) for xs in inp["sums"]]
+# sum() of floats is compensated only from Python 3.12, so an older Python has nothing to compare
+sums = [repr(sum(map(d, xs))) for xs in inp["sums"]] if sys.version_info >= (3, 12) else None
 days = [[date.fromordinal(n).isoformat(), date.fromordinal(n).strftime("%A, %B %-d, %Y"), date.fromordinal(n).weekday()] for n in inp["days"]]
 print(json.dumps({"nums": nums, "sums": sums, "days": days}))
 `;
@@ -123,7 +124,7 @@ describe.skipIf(!havePython)("Python's habits, against Python", () => {
       maxBuffer: 64 * 1024 * 1024,
     });
     if (out.status !== 0) throw new Error(out.stderr);
-    const py = JSON.parse(out.stdout) as { nums: string[][]; sums: string[]; days: [string, string, number][] };
+    const py = JSON.parse(out.stdout) as { nums: string[][]; sums: string[] | null; days: [string, string, number][] };
 
     const diffs: string[] = [];
     nums.forEach((x, i) => {
@@ -131,7 +132,8 @@ describe.skipIf(!havePython)("Python's habits, against Python", () => {
         pyFloat(pyRound(x, 2)), pyFloat(pyRound(x, 1)), pyFloat(x)];
       if (JSON.stringify(ts) !== JSON.stringify(py.nums[i])) diffs.push(`${x}: ts=${ts} py=${py.nums[i]}`);
     });
-    sums.forEach((xs, i) => { if (pyFloat(pySum(xs)) !== py.sums[i]) diffs.push(`sum ${xs}: ts=${pyFloat(pySum(xs))} py=${py.sums[i]}`); });
+    const pySums = py.sums;
+    if (pySums) sums.forEach((xs, i) => { if (pyFloat(pySum(xs)) !== pySums[i]) diffs.push(`sum ${xs}: ts=${pyFloat(pySum(xs))} py=${pySums[i]}`); });
     days.forEach((n, i) => {
       const [iso, long, wd] = py.days[i]!;
       const ts: [string, string, number] = [iso, strftime(iso, "%A, %B %-d, %Y"), weekday(iso)];
