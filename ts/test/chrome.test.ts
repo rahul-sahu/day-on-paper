@@ -73,7 +73,7 @@ describe("a browser that fails", () => {
 });
 
 describe("browser switches", () => {
-  it("turn off Chrome's app clone, which makes macOS ask for App Management", async () => {
+  it("turn off Chrome's app clone and keychain, which make macOS ask for App Management or a keychain", async () => {
     const log = join(out, "args.txt");
     const fake = join(out, "fake-browser.sh"); // records its arguments, writes no PDF
     writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$@" > '${log}'\nexit 1\n`, { mode: 0o755 });
@@ -83,6 +83,7 @@ describe("browser switches", () => {
     const disabled = args.filter((a) => a.startsWith("--disable-features="));
     expect(disabled).toHaveLength(1); // Chrome reads only one
     expect(disabled[0]!.split("=")[1]!.split(",")).toContain("MacAppCodeSignClone");
+    expect(args).toEqual(expect.arrayContaining(["--use-mock-keychain", "--password-store=basic"])); // no keychain prompt
     expect(args).toContain(`--print-to-pdf=${join(out, `dayonpaper-${SAMPLE.date}.pdf`)}`);
   });
 });
