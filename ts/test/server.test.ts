@@ -34,7 +34,7 @@ describe("the command line", () => {
       delete process.env.npm_command;
       expect(cmd("setup")).toBe("day-on-paper setup");
       process.env.npm_command = "exec"; // what npx sets
-      expect(cmd("setup")).toBe(`npx -y day-on-paper@${VERSION} setup`);
+      expect(cmd("setup")).toBe("npx -y day-on-paper@latest setup");
     } finally {
       if (was === undefined) delete process.env.npm_command; else process.env.npm_command = was;
     }

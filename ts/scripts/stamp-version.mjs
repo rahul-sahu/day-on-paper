@@ -2,13 +2,15 @@
 //   ts/src/version.ts                         the server's own VERSION (--version, serverInfo, archive)
 //   ts/mcpb/manifest.json                     the Claude Desktop extension
 //   plugin/.claude-plugin/plugin.json         the Claude Code plugin that runs the npm package
-//   plugin/.mcp.json                          the exact version that plugin runs (`npx -y day-on-paper@x.y.z mcp`)
-//   plugin/**/*.md, ts/README.md, README.md,  the same exact version wherever the docs say
+//   plugin/.mcp.json                          the server the plugin runs (`npx -y day-on-paper@latest mcp`)
+//   plugin/**/*.md, ts/README.md, README.md,  `day-on-paper@latest` wherever the docs say
 //     docs/SKILL.md, docs/index.html            `npx -y day-on-paper@...`
 //   server.json                               the MCP Registry entry (npm package + the release's .mcpb)
 //
-// The plugin and the docs name the exact version, never a dist-tag or a range: Anthropic's plugin
-// directory refuses @next, @latest and ranges, and an exact version is what each release was tested as.
+// The plugin and the docs run `day-on-paper@latest`, so an app picks up each release the next time it
+// starts the server: npx checks npm for the newest version on every start (and uses its cached copy
+// when offline). Every x.y.z release is published under the `latest` dist-tag; prereleases go
+// under `next`. (Anthropic's plugin directory refuses @latest: a listed copy would need an exact version.)
 //
 //   node scripts/stamp-version.mjs                 write them (npm run build and `npm version` run this)
 //   node scripts/stamp-version.mjs --check         exit 1, naming the files, if any is out of date
@@ -25,8 +27,8 @@ const pkg = JSON.parse(readFileSync(join(ts, "package.json"), "utf-8"));
 const { name, version } = pkg;
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`package.json version ${version} is not x.y.z or x.y.z-pre`);
 
-/** The npm dist-tag a version publishes under (release.yml): next for 0.x and prereleases (1.0.0-rc.1), latest from 1.0.0 on. */
-const distTag = version.includes("-") || version.startsWith("0.") ? "next" : "latest";
+/** The npm dist-tag a version publishes under (release.yml): latest for x.y.z, next for prereleases (1.0.0-rc.1). */
+const distTag = version.includes("-") ? "next" : "latest";
 const REPO_URL = "https://github.com/rahul-sahu/day-on-paper";
 const PLACEHOLDER_SHA = "0".repeat(64);
 
@@ -58,13 +60,13 @@ const pluginPath = join(repo, "plugin", ".claude-plugin", "plugin.json");
 want.push([pluginPath, json({ ...readJson(pluginPath), name, version })]);
 
 const mcpPath = join(repo, "plugin", ".mcp.json");
-want.push([mcpPath, json({ mcpServers: { [name]: { command: "npx", args: ["-y", `${name}@${version}`, "mcp"] } } })]);
+want.push([mcpPath, json({ mcpServers: { [name]: { command: "npx", args: ["-y", `${name}@latest`, "mcp"] } } })]);
 
-// day-on-paper@next, @latest or @x.y.z(-pre) in the docs becomes day-on-paper@<this version>
+// day-on-paper@next, @latest or @x.y.z(-pre) in the docs becomes day-on-paper@latest
 const spec = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}@(next|latest|\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?)(?![0-9A-Za-z.-]*[0-9A-Za-z])`, "g");
 const docs = [join(ts, "README.md"), join(repo, "README.md"), join(repo, "docs", "SKILL.md"), join(repo, "docs", "index.html"),
   ...readdirSync(join(repo, "plugin"), { recursive: true }).filter((f) => String(f).endsWith(".md")).map((f) => join(repo, "plugin", String(f)))];
-for (const path of docs) want.push([path, readFileSync(path, "utf-8").replace(spec, `${name}@${version}`)]);
+for (const path of docs) want.push([path, readFileSync(path, "utf-8").replace(spec, `${name}@latest`)]);
 
 const serverPath = join(repo, "server.json");
 const server = readJson(serverPath);

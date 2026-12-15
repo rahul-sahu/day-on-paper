@@ -24,9 +24,9 @@ There are two ways to make a paper, and they share one engine.
 
 - **Assistant mode.** An AI app the reader already uses (Claude Desktop, Claude Code, Cowork,
   ChatGPT desktop, Codex, Cursor, VS Code, Gemini CLI, LM Studio) runs the MCP server
-  (`npx -y day-on-paper@x.y.z mcp`, or the `.mcpb` in Claude Desktop) and follows the
+  (`npx -y day-on-paper@latest mcp`, or the `.mcpb` in Claude Desktop) and follows the
   `day-on-paper` skill. The app brings the calendar and news from its own connectors and search.
-- **Standalone mode.** The command line (`npx -y day-on-paper@x.y.z run`; it calls itself
+- **Standalone mode.** The command line (`npx -y day-on-paper@latest run`; it calls itself
   `dayonpaper` in its messages) does everything itself: it fetches news and
   weather, reads Google Calendar, asks a local model (Ollama) or the Claude API to write, and prints
   on a schedule with launchd.
@@ -78,7 +78,7 @@ All paths are under `ts/`.
 | Edition schema | `src/schema.ts`, `src/server/spec.ts`, `src/server/edition-schema.json` | The contract every model fills. Word limits, time formats and list sizes are checked here, so any model's output fits on two pages. `spec.ts` is the rulebook the assistant reads. |
 | MCP server | `src/server/mcp.ts`, `src/server/tools.ts` | Exposes the engine to AI apps, over stdio. |
 | Entry point | `src/server/main.ts` | The bundle's one entry: `mcp` starts the server, anything else goes to the command line. |
-| Skills and plugin | `plugin/skills/day-on-paper`, `plugin/skills/schedule-day-on-paper`, `plugin/.mcp.json`, `.claude-plugin/marketplace.json` (repository root) | Step-by-step instructions the AI app follows, and the plugin bundle that installs the skills plus the server in one go (`npx -y day-on-paper@x.y.z mcp`, an exact version). When the skill was added on its own, its first step adds the server to the app's MCP settings and uses `day-on-paper tool` until the app restarts. |
+| Skills and plugin | `plugin/skills/day-on-paper`, `plugin/skills/schedule-day-on-paper`, `plugin/.mcp.json`, `.claude-plugin/marketplace.json` (repository root) | Step-by-step instructions the AI app follows, and the plugin bundle that installs the skills plus the server in one go (`npx -y day-on-paper@latest mcp`, an exact version). When the skill was added on its own, its first step adds the server to the app's MCP settings and uses `day-on-paper tool` until the app restarts. |
 | Claude Desktop extension | `mcpb/manifest.json`, `scripts/build.mjs` | `npm run pack:mcpb` lays the bundle out as `day-on-paper.mcpb`; each GitHub Release carries one. |
 | Setup guide | `docs/SKILL.md` (repository root) | A "fetch this and follow it" install guide for agents. Served on GitHub Pages with the landing page (`docs/index.html`). |
 | Command line | `src/server/cli.ts`, `src/server/args.ts` | `start`, `setup`, `init`, `doctor`, `calendar-auth`, `printers`, `mood`, `run`, `archive`, `schedule`, `unschedule`, `mcp`, and `tool`, which runs any MCP server tool from a terminal and prints JSON. |

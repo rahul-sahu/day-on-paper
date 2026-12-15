@@ -33,7 +33,7 @@ questions, so everything the run needs goes into the task's instructions.
      cloud or team task.
    - **No scheduler you can create** (Claude Code in a terminal, a web or phone app, Grok): tell
      the reader in one line that this app can't run it on a schedule. On a Mac they can use the
-     standalone app's `npx -y day-on-paper@0.9.0 schedule HH:MM` instead, which needs a local model
+     standalone app's `npx -y day-on-paper@latest schedule HH:MM` instead, which needs a local model
      or a Claude API key (see the Day on Paper README). Stop here.
 
    Name the task "Day on Paper". Use these instructions, with the blanks filled in:

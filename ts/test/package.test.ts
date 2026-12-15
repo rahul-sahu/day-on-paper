@@ -38,16 +38,16 @@ describe("one version, one name", () => {
     expect(server.packages.find((p: any) => p.registryType === "npm").identifier).toBe(pkg.name);
   });
 
-  it("has the plugin, and every install line in the docs, run this exact version of the npm package", () => {
-    // Anthropic's plugin directory refuses a dist-tag (@next, @latest) or a range
-    expect(mcp.mcpServers[pkg.name]).toEqual({ command: "npx", args: ["-y", `${pkg.name}@${pkg.version}`, "mcp"] });
+  it("has the plugin, and every install line in the docs, run the latest version of the npm package", () => {
+    // @latest: an app picks up each release the next time it starts the server
+    expect(mcp.mcpServers[pkg.name]).toEqual({ command: "npx", args: ["-y", `${pkg.name}@latest`, "mcp"] });
     const plugin = readdirSync(new URL("../../plugin/", import.meta.url), { recursive: true }).map(String)
       .filter((f) => f.endsWith(".md")).map((f) => `../../plugin/${f}`);
     for (const f of [...plugin, "../README.md", "../../README.md", "../../docs/SKILL.md", "../../docs/index.html"]) {
       const text = read(f);
       if (f.startsWith("../../plugin/")) expect(text, f).not.toMatch(/\buvx?\b|dayonpaper-mcp|git\+https/);
       // a dist-tag or any version: npx's package spec (not `plugin@marketplace` or a git commit)
-      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) expect(m[1], f).toBe(pkg.version);
+      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) expect(m[1], f).toBe("latest");
     }
   });
 });

@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "day-on-paper@0.9.0",
+        "day-on-paper@latest",
         "mcp"
       ]
     }
