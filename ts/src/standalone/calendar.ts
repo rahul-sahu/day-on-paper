@@ -21,6 +21,7 @@ import { PyError, pyStr, toordinal } from "../render/py.js";
 import { expanduser, jsonLoads } from "../core/py.js";
 import { which } from "../core/which.js";
 import { callTool } from "./mcpclient.js";
+import { cmd } from "../core/command.js";
 
 /** A calendar event, in Google Calendar's own shape (summary, start.dateTime, attendees, ...). */
 export type CalendarEvent = Record<string, unknown>;
@@ -94,7 +95,7 @@ export class GoogleCalendar implements CalendarSource {
       { good: !!which(command), msg: `${command} is installed`, fix: "brew install node" },
       { good: existsSync(pathStr(cred)), msg: `Google OAuth credentials at ${pathStr(cred)}`,
         fix: "Create a Desktop OAuth client in Google Cloud (Calendar API enabled), download the JSON to this path" },
-      { good: existsSync(pathStr(tok)), msg: "signed in to Google Calendar", fix: "dayonpaper calendar-auth" },
+      { good: existsSync(pathStr(tok)), msg: "signed in to Google Calendar", fix: cmd("calendar-auth") },
     ];
   }
 }

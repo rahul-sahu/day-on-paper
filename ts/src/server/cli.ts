@@ -46,6 +46,7 @@ import { Exit, parseArgs, type Parsed } from "./args.js";
 import { serve } from "./mcp.js";
 import { checkArgs, PRIVACY, PUZZLE_NAMES, SETUP_QUESTIONS, TOOLS, type Shown, type ToolName } from "./tools.js";
 import SAMPLE from "../../assets/data/sample_news.json" with { type: "json" };
+import { cmd as command } from "../core/command.js";
 
 export interface Io {
   out: (text: string) => void;
@@ -200,14 +201,14 @@ async function doctor(cfg: Config, io: Io): Promise<number> {
     line(pyTruthy(want) && lp.printers.includes(want as string), `printer ${pyTruthy(want) ? str(want) : "(no default)"} available`,
       lp.printers.length ? "Set [printer] name to one of: " + lp.printers.join(", ") : "Add a printer in System Settings");
   }
-  say(io, ok ? "All good." : "Fix the ✗ items above, then run `dayonpaper run`.");
+  say(io, ok ? "All good." : `Fix the ✗ items above, then run \`${command("run")}\`.`);
   return ok ? 0 : 1;
 }
 
 // ---- start and setup -------------------------------------------------------------------------------
 
-const STEP_2 = "Step 2, about 2 minutes: make it yours with five quick questions:  dayonpaper setup";
-const STEP_3 = "Step 3, about a minute: print it every morning, for example at 7:  dayonpaper schedule 07:00";
+const STEP_2 = () => `Step 2, about 2 minutes: make it yours with five quick questions:  ${command("setup")}`;
+const STEP_3 = () => `Step 3, about a minute: print it every morning, for example at 7:  ${command("schedule 07:00")}`;
 
 /** Stories from the bundled sample edition, for a first paper when the news feeds can't be reached. */
 function sampleHeadlines(): Headline[] {
@@ -245,7 +246,7 @@ async function start(noOpen: boolean, io: Io): Promise<number> {
   if (sample) say(io, "The news feeds couldn't be reached, so today's stories are samples.");
   if (!noOpen) openUri(path);
   say(io);
-  say(io, existsSync(configPath()) ? STEP_3 : STEP_2);
+  say(io, existsSync(configPath()) ? STEP_3() : STEP_2());
   return 0;
 }
 
@@ -299,8 +300,8 @@ async function setup(io: Io): Promise<number> {
   }
   const path = saveProfile(answers);
   say(io);
-  say(io, `Saved to ${path}. Your next paper is yours:  dayonpaper start`);
-  say(io, STEP_3);
+  say(io, `Saved to ${path}. Your next paper is yours:  ${command("start")}`);
+  say(io, STEP_3());
   return 0;
 }
 
@@ -325,7 +326,7 @@ async function dispatch(a: Parsed, io: Io): Promise<number> {
   if (cmd === "start") return start(a.no_open === true, io);
   if (cmd === "setup") return setup(io);
   if (cmd === "init") {
-    say(io, `Config at ${init()}. Edit it, then run \`dayonpaper doctor\`.`);
+    say(io, `Config at ${init()}. Edit it, then run \`${command("doctor")}\`.`);
     return 0;
   }
   if (cmd === "mcp") {

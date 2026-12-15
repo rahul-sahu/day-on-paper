@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cmd } from "../src/core/command.js";
 import { main } from "../src/server/cli.js";
 import { toContent } from "../src/server/mcp.js";
 import { showNewspaper, TOOLS } from "../src/server/tools.js";
@@ -23,8 +24,20 @@ describe("the command line", () => {
     expect(a.got.out).toBe(`${VERSION}\n`);
     const b = io();
     expect(await main(["--help"], b.io)).toBe(0);
-    expect(b.got.out).toMatch(/^usage: dayonpaper \[-h\]/);
+    expect(b.got.out).toMatch(/^usage: day-on-paper \[-h\]/);
     expect(b.got.out).toMatch(/Your day on paper\./);
+  });
+
+  it("names its commands as the reader runs them: the installed command, or the npx line", () => {
+    const was = process.env.npm_command;
+    try {
+      delete process.env.npm_command;
+      expect(cmd("setup")).toBe("day-on-paper setup");
+      process.env.npm_command = "exec"; // what npx sets
+      expect(cmd("setup")).toBe(`npx -y day-on-paper@${VERSION} setup`);
+    } finally {
+      if (was === undefined) delete process.env.npm_command; else process.env.npm_command = was;
+    }
   });
 
   it("reads the words as Python's argparse does, with its errors on stderr and exit code 2", async () => {

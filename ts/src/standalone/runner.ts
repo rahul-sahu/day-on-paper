@@ -24,6 +24,7 @@ import { buildSchedule, calendarSource, todayIn, type CalendarEvent, type Calend
 import { label } from "./llm.js";
 import { str } from "./repr.js";
 import { assemble, errorName, NEWS_KEYS, poemDate, writeGifts, writeNews, writeNotes, writePoem, type Log } from "./writer.js";
+import { cmd } from "../core/command.js";
 
 /** What a test (or `dayonpaper start`) can hand the run instead of fetching it. */
 export interface RunOptions {
@@ -79,7 +80,7 @@ export async function run(cfg: Config, o: RunOptions = {}): Promise<RunResult> {
       try {
         events = await source.day(day, tz);
       } catch (e) {
-        log(`  ! calendar unavailable (${errorName(e)}: ${cut(errorMessage(e), 150)}). Run \`dayonpaper doctor\`.`);
+        log(`  ! calendar unavailable (${errorName(e)}: ${cut(errorMessage(e), 150)}). Run \`${cmd("doctor")}\`.`);
       }
     }
   }
@@ -166,7 +167,7 @@ export async function run(cfg: Config, o: RunOptions = {}): Promise<RunResult> {
     else edition.news_local = edition.news_local.slice(0, -1);
     result = await render();
   }
-  log(`  rendered ${pyStr(result.pages)} pages → ${result.pdf_path || result.html_path}`);
+  log(result.pages == null ? `  rendered the page as HTML, no PDF → ${result.html_path}` : `  rendered ${pyStr(result.pages)} pages → ${result.pdf_path || result.html_path}`);
 
   // Keep a copy in the archive (a dated folder per day); a problem here never stops the paper
   if (o.keep !== false && archive.enabled(cfg)) {

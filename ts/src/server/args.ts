@@ -23,7 +23,7 @@ const CMDS = ["start", "setup", "init", "doctor", "calendar-auth", "printers", "
 const CHOICES = `{${CMDS.join(",")}}`;
 const HELP_LINE = "  -h, --help  show this help message and exit\n";
 
-const MAIN_USAGE = `usage: dayonpaper [-h]\n                  ${CHOICES} ...\n`;
+const MAIN_USAGE = `usage: day-on-paper [-h]\n                    ${CHOICES} ...\n`;
 const MAIN_HELP = MAIN_USAGE + `
 Your day on paper.
 
@@ -42,15 +42,15 @@ options:
 `;
 
 const bare = (cmd: string): Spec => {
-  const usage = `usage: dayonpaper ${cmd} [-h]\n`;
+  const usage = `usage: day-on-paper ${cmd} [-h]\n`;
   return { opts: [], pos: [], usage, help: `${usage}\noptions:\n${HELP_LINE}` };
 };
 
 const SPECS: Record<string, Spec> = {
   start: {
     opts: [{ flag: "--no-open", dest: "no_open" }], pos: [],
-    usage: "usage: dayonpaper start [-h] [--no-open]\n",
-    help: "usage: dayonpaper start [-h] [--no-open]\n\noptions:\n" + HELP_LINE + "  --no-open   don't open the paper when it's ready\n",
+    usage: "usage: day-on-paper start [-h] [--no-open]\n",
+    help: "usage: day-on-paper start [-h] [--no-open]\n\noptions:\n" + HELP_LINE + "  --no-open   don't open the paper when it's ready\n",
   },
   setup: bare("setup"),
   init: bare("init"),
@@ -59,15 +59,15 @@ const SPECS: Record<string, Spec> = {
   printers: bare("printers"),
   mood: {
     opts: [], pos: [{ dest: "feeling" }],
-    usage: "usage: dayonpaper mood [-h] feeling\n",
-    help: "usage: dayonpaper mood [-h] feeling\n\npositional arguments:\n  feeling\n\noptions:\n" + HELP_LINE,
+    usage: "usage: day-on-paper mood [-h] feeling\n",
+    help: "usage: day-on-paper mood [-h] feeling\n\npositional arguments:\n  feeling\n\noptions:\n" + HELP_LINE,
   },
   run: {
     opts: [{ flag: "--demo", dest: "demo" }, { flag: "--no-print", dest: "no_print" }, { flag: "--date", dest: "date", value: "str" },
       { flag: "--no-archive", dest: "no_archive" }],
     pos: [],
-    usage: "usage: dayonpaper run [-h] [--demo] [--no-print] [--date DATE] [--no-archive]\n",
-    help: "usage: dayonpaper run [-h] [--demo] [--no-print] [--date DATE] [--no-archive]\n\noptions:\n" +
+    usage: "usage: day-on-paper run [-h] [--demo] [--no-print] [--date DATE] [--no-archive]\n",
+    help: "usage: day-on-paper run [-h] [--demo] [--no-print] [--date DATE] [--no-archive]\n\noptions:\n" +
       "  -h, --help    show this help message and exit\n" +
       "  --demo        no model, no calendar\n" +
       "  --no-print\n" +
@@ -76,22 +76,22 @@ const SPECS: Record<string, Spec> = {
   },
   archive: {
     opts: [{ flag: "--year", dest: "year", value: "int" }], pos: [],
-    usage: "usage: dayonpaper archive [-h] [--year YEAR]\n",
-    help: "usage: dayonpaper archive [-h] [--year YEAR]\n\noptions:\n" +
+    usage: "usage: day-on-paper archive [-h] [--year YEAR]\n",
+    help: "usage: day-on-paper archive [-h] [--year YEAR]\n\noptions:\n" +
       "  -h, --help   show this help message and exit\n" +
       "  --year YEAR  only this year\n",
   },
   schedule: {
     opts: [], pos: [{ dest: "at" }],
-    usage: "usage: dayonpaper schedule [-h] at\n",
-    help: "usage: dayonpaper schedule [-h] at\n\npositional arguments:\n  at          HH:MM, 24-hour\n\noptions:\n" + HELP_LINE,
+    usage: "usage: day-on-paper schedule [-h] at\n",
+    help: "usage: day-on-paper schedule [-h] at\n\npositional arguments:\n  at          HH:MM, 24-hour\n\noptions:\n" + HELP_LINE,
   },
   unschedule: bare("unschedule"),
   mcp: bare("mcp"),
   tool: {
     opts: [], pos: [{ dest: "name", optional: true }, { dest: "args", optional: true, dflt: "{}" }],
-    usage: "usage: dayonpaper tool [-h] [name] [args]\n",
-    help: "usage: dayonpaper tool [-h] [name] [args]\n\npositional arguments:\n" +
+    usage: "usage: day-on-paper tool [-h] [name] [args]\n",
+    help: "usage: day-on-paper tool [-h] [name] [args]\n\npositional arguments:\n" +
       "  name        tool name; leave out to list the tools\n" +
       "  args        the tool's arguments as a JSON object, @file.json to read them\n" +
       "              from a file, or - for stdin\n\noptions:\n" + HELP_LINE,
@@ -205,7 +205,7 @@ export function parseArgs(argv: string[]): Parsed {
     throw fail(MAIN_USAGE, "dayonpaper", `argument cmd: invalid choice: ${pyRepr(cmd)} (choose from ${CMDS.map((c) => pyRepr(c)).join(", ")})`);
   }
   const values = { cmd } as Parsed;
-  parseOne(argv.slice(i + 1), SPECS[cmd]!, `dayonpaper ${cmd}`, values, extras);
+  parseOne(argv.slice(i + 1), SPECS[cmd]!, `day-on-paper ${cmd}`, values, extras);
   if (extras.length) throw fail(MAIN_USAGE, "dayonpaper", `unrecognized arguments: ${extras.join(" ")}`);
   return values;
 }

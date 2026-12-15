@@ -37,8 +37,8 @@ export function openFile(path: string): Promise<boolean> {
 
 export const HINTS: [string, string][] = [ // (text in the lp error, plain-language hint)
   ["no default destination", "There's no default printer. Pick one in System Settings › Printers & Scanners, " +
-                             "or set [printer] name in ~/.dayonpaper/config.toml (see `dayonpaper printers`)."],
-  ["does not exist", "That printer name isn't on this computer. Run `dayonpaper printers` to see the exact names."],
+                             "or set [printer] name in ~/.dayonpaper/config.toml (see `day-on-paper printers`)."],
+  ["does not exist", "That printer name isn't on this computer. Run `day-on-paper printers` to see the exact names."],
   ["not accepting", "The printer is paused or offline. Open System Settings › Printers & Scanners and resume it."],
   ["lp not found", "This computer has no print system (CUPS). Macs have it built in; on Linux install cups."],
   ["unable to connect", "The print service isn't running. On a Mac, restarting usually fixes it."],
@@ -49,5 +49,5 @@ export const HINTS: [string, string][] = [ // (text in the lp error, plain-langu
 export function explainPrintError(error: string): string {
   const low = (error || "").toLowerCase();
   for (const [needle, hint] of HINTS) if (low.includes(needle)) return hint;
-  return "The printer didn't accept the job. Check that it's on and connected, then try `dayonpaper printers`.";
+  return "The printer didn't accept the job. Check that it's on and connected, then try `day-on-paper printers`.";
 }
