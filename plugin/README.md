@@ -4,7 +4,8 @@ Your day, printed: a fun two-page morning newspaper with your schedule, birthday
 weather, a haiku and puzzles, written by Claude and laid out by the Day on Paper MCP server on your
 own computer.
 
-- **Needs:** [uv](https://docs.astral.sh/uv/) and Google Chrome (for the PDF).
+- **Needs:** [Node.js](https://nodejs.org/) 22 or newer and Google Chrome (for the PDF). The
+  server is the `day-on-paper` npm package, which the plugin starts with `npx -y day-on-paper@0.9.0 mcp`.
 - **Install:** `/plugin install day-on-paper --marketplace rahul-sahu/day-on-paper`
 - **Use it:** ask "Make today's Day on Paper and print it." The first time, it asks five quick
   questions (name, city, interests, puzzles, quotes).

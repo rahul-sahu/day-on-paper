@@ -6,18 +6,26 @@ on:
       - "ts/**"
       - ".github/workflows/ts.yml"
       # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
-      - "plugin-ts/**"
+      - "plugin/**"
+      - ".claude-plugin/**"
       - "server.json"
       - "LICENSE"
+      - "README.md"
+      - "docs/SKILL.md"
+      - "docs/index.html"
   push:
     branches: [main]
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
       # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
-      - "plugin-ts/**"
+      - "plugin/**"
+      - ".claude-plugin/**"
       - "server.json"
       - "LICENSE"
+      - "README.md"
+      - "docs/SKILL.md"
+      - "docs/index.html"
 
 permissions:
   contents: read

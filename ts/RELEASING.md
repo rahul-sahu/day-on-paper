@@ -1,18 +1,23 @@
-# Releasing the TypeScript server
+# Releasing Day on Paper
 
-One version of Day on Paper's TypeScript server goes out in three places, all from one tag:
+One version of Day on Paper's server goes out in three places, all from one tag:
 
 | Where | What | Who installs it |
 |---|---|---|
-| npm, package [`day-on-paper`](https://www.npmjs.com/package/day-on-paper) | the bundled server and command line, no dependencies | `npx -y day-on-paper@next mcp`, the `plugin-ts/` plugin, any MCP client |
+| npm, package [`day-on-paper`](https://www.npmjs.com/package/day-on-paper) | the bundled server and command line, no dependencies | `npx -y day-on-paper@x.y.z mcp`, the `plugin/` Claude Code plugin, any MCP client |
 | GitHub Release `vX.Y.Z` | `day-on-paper.mcpb`, the Claude Desktop extension, and `server.json` | Claude Desktop users |
 | MCP Registry, `io.github.rahul-sahu/day-on-paper` | `server.json`: points at the npm package and the release's `.mcpb` | MCP clients that browse the registry |
 
 The version lives in `ts/package.json` only. `scripts/stamp-version.mjs` (run by `npm run build`
 and by `npm version`) copies it into `src/version.ts`, `mcpb/manifest.json`,
-`plugin-ts/.claude-plugin/plugin.json`, `plugin-ts/.mcp.json`, the `day-on-paper@<tag>` commands in
-`plugin-ts/**/*.md` and `ts/README.md`, and `server.json`. `test/package.test.ts` fails if any of
-them disagrees.
+`plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, the `day-on-paper@x.y.z` commands in
+`plugin/**/*.md`, `ts/README.md`, `README.md`, `docs/SKILL.md` and `docs/index.html`, and
+`server.json`. `test/package.test.ts` fails if any of them disagrees.
+
+The plugin and the docs always name the exact version (`day-on-paper@0.9.0`), never a dist-tag or a
+range: Anthropic's plugin directory refuses `@next`, `@latest` and ranges. So the plugin moves only
+when a release changes `plugin/.claude-plugin/plugin.json`'s version, which `claude plugin update`
+looks at. Merge a release's stamp only once that version is on npm, or the plugin's `npx` fails.
 
 Dist-tags: every `0.x` version and every prerelease (`1.0.0-rc.1`) is published under **`next`**;
 from `1.0.0` on, under **`latest`**. The workflow picks the tag from the version
@@ -144,13 +149,13 @@ then `mcp-publisher login github` and `mcp-publisher publish` in its folder
    ```
 
    `npm version` runs `scripts/stamp-version.mjs`, which updates `src/version.ts`,
-   `mcpb/manifest.json`, `plugin-ts/`, `ts/README.md` and `server.json`. (`--no-git-tag-version`
+   `mcpb/manifest.json`, `plugin/`, the install lines in the READMEs and docs, and `server.json`. (`--no-git-tag-version`
    because the package is in a subfolder: commit and tag by hand.)
 
 2. Commit everything it changed and merge it to `main` (through a PR as usual):
 
    ```sh
-   git add -A ts plugin-ts server.json
+   git add -A ts plugin server.json README.md docs
    git commit -m "Release 0.9.1"
    ```
 
@@ -180,9 +185,8 @@ in the run's artifacts.
 Releases under `next` don't change what a plain `npx day-on-paper` or `npm install day-on-paper`
 gets. Two ways to move `latest`:
 
-- Release `1.0.0` (or any version from 1.0.0 on): the workflow publishes it under `latest`. At the
-  same time, the stamp switches `plugin-ts` and the docs from `day-on-paper@next` to
-  `day-on-paper@latest`.
+- Release `1.0.0` (or any version from 1.0.0 on): the workflow publishes it under `latest`. The
+  plugin and the docs name exact versions either way, so they don't change with the tag.
 - Or point `latest` at a version already published, from a terminal logged in to npm:
 
   ```sh
@@ -198,13 +202,11 @@ after a package's very first publish under another tag (unverified). Check with
 `npm dist-tag ls day-on-paper` after 0.9.0; if `latest` points at 0.9.0, that is harmless (it is
 the only version) and the first `latest` release moves it.
 
-## Switching the Claude plugin to the TypeScript server
+## The Claude Code plugin
 
-Not part of a release, and Rahul's call, announced first. `plugin/` (Python, `uvx`) is still what
-the marketplace installs. `plugin-ts/` is the same plugin with `.mcp.json` running
-`npx -y day-on-paper@next mcp` and the setup steps in its skills changed from uv to Node.js. To
-switch: point `.claude-plugin/marketplace.json`'s `source` at `./plugin-ts` (or replace `plugin/`
-with it), after a release is on npm.
+`plugin/` is the plugin the marketplace (`.claude-plugin/marketplace.json`) installs. Its
+`.mcp.json` runs `npx -y day-on-paper@x.y.z mcp`, stamped from `ts/package.json`. Until 0.9.0 it
+ran the Python version with `uvx`; that version is kept at the git tag `python-0.8.0`.
 
 ## What was checked, and what was not
 

@@ -73,7 +73,7 @@ jobs:
           else
             echo "::notice::Dry run from $GITHUB_REF_NAME, not a tag: the tag check is skipped."
           fi
-          # src/version.ts, the .mcpb manifest, plugin-ts and server.json must carry this version
+          # src/version.ts, the .mcpb manifest, plugin/, the docs' install lines and server.json must carry this version
           node scripts/stamp-version.mjs --check
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"

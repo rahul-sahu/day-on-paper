@@ -15,25 +15,26 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
    `render_newspaper`), go to step 1. If not, Day on Paper was added as a skill only (for example
    with `npx skills add`) and its local server isn't connected yet. Set it up:
    - Tell the reader in one line that Day on Paper needs its small local server, and that you're
-     adding it to this assistant's settings. It runs with `uvx`; if `uvx --version` fails, ask them
-     to install uv from docs.astral.sh/uv.
+     adding it to this assistant's settings. It runs with `npx`, which comes with Node.js 22 or
+     newer; if `node --version` fails or shows an older version, ask them to install Node.js from
+     nodejs.org.
    - Add the server, using the first line that fits:
 
      | You are running in | Do this |
      |---|---|
-     | Claude Code | `claude mcp add --scope user day-on-paper -- uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
-     | Codex CLI | `codex mcp add day-on-paper -- uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` |
+     | Claude Code | `claude mcp add --scope user day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
+     | Codex CLI | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
      | Another agent | Add the server below under `mcpServers` in its MCP settings file (Gemini CLI: `~/.gemini/settings.json`; Cursor: `~/.cursor/mcp.json`) |
      | You can't run commands or edit files | Ask the reader to add the server below to this app's MCP settings |
 
      ```json
-     "day-on-paper": {"command": "uvx", "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"]}
+     "day-on-paper": {"command": "npx", "args": ["-y", "day-on-paper@0.9.0", "mcp"]}
      ```
 
    - The tools appear after the assistant restarts. Don't make the reader wait for today's paper:
      until then, run each tool in the steps below from the terminal, with the same name and
      arguments, and read its JSON output:
-     `uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper tool <name> '<arguments as JSON>'`.
+     `npx -y day-on-paper@0.9.0 tool <name> '<arguments as JSON>'`.
      For long arguments, such as `render_newspaper`'s `{"edition": {...}}`, write them to a file
      and pass `@that-file.json` instead.
 
