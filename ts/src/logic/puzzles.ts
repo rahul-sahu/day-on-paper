@@ -6,8 +6,8 @@
 // Mersenne Twister isn't copied, so a date gives the same sudoku and word search every time in
 // TypeScript, but not the ones Python makes for it. test/puzzles.test.ts checks the rules on 400
 // dates; test/logic.parity.test.ts checks the picks against Python.
-import CHESS_BANK from "../../../dayonpaper/data/chess_puzzles.json" with { type: "json" };
-import RIDDLES from "../../../dayonpaper/data/riddles.json" with { type: "json" };
+import CHESS_BANK from "../../assets/data/chess_puzzles.json" with { type: "json" };
+import RIDDLES from "../../assets/data/riddles.json" with { type: "json" };
 import { toordinal, weekday } from "../render/py.js";
 import { boardSvg, parseFen, type Color } from "./chess.js";
 import { pyCompare, pyIsAlpha, pyLen } from "./py.js";
@@ -221,7 +221,7 @@ export const dailySeed = (d: string) => Number(d.replace(/-/g, ""));
 
 // ---- chess ---------------------------------------------------------------------------------------
 
-/** A position from dayonpaper/data/chess_puzzles.json. */
+/** A position from assets/data/chess_puzzles.json. */
 export interface BankPuzzle { fen: string; mate_in: number; solution: string[]; source?: string; quiet_key?: boolean }
 export const CHESS: readonly BankPuzzle[] = CHESS_BANK;
 

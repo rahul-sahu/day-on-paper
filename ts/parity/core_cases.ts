@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import type { Canned, CoreCase } from "./core_env.js";
 import { TEMPLATE } from "../src/core/config.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("../test/fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const CFG = "home/.dayonpaper/config.toml";
 const F = (x: number) => ({ float: x });
 

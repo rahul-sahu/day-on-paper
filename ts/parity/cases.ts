@@ -2,7 +2,7 @@
 // good values with the odd ones models really send. The same list goes to Python and TypeScript.
 import { readFileSync } from "node:fs";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("../test/fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const D = "2026-12-13";
 const bite = (h = "A short headline", s = "One plain sentence.") => ({ headline: h, summary: s, source: "Reuters" });
 const ev = (start: string, extra: Record<string, unknown> = {}) => ({ start, end: "23:00", title: "Meeting", ...extra });

@@ -15,7 +15,7 @@ import { pyCompare, pyIsAlpha } from "../src/logic/py.js";
 import { weekday } from "../src/render/py.js";
 import { renderHtml, type Puzzle } from "../src/render/template.js";
 import { checkEdition } from "../src/schema.js";
-import RIDDLES from "../../dayonpaper/data/riddles.json" with { type: "json" };
+import RIDDLES from "../assets/data/riddles.json" with { type: "json" };
 
 const START = "2027-09-01"; // 400 days from here take in 2028-02-29
 const DAYS = Array.from({ length: 400 }, (_, i) => addDays(START, i));
@@ -234,7 +234,7 @@ function checkBoard(svg: string, fen: string, turn: "white" | "black") {
 
 describe("on the page", () => {
   it("are what the template prints", () => {
-    const sample = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+    const sample = JSON.parse(readFileSync(new URL("./fixtures/sample_edition.json", import.meta.url), "utf-8"));
     const checked = checkEdition(sample);
     if (!checked.ok) throw new Error("sample edition refused");
     for (const prefs of [["chess", "riddle"], ["sudoku", "wordsearch"], ["wordsearch", "chess"]]) {

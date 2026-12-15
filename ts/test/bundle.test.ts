@@ -51,7 +51,7 @@ function talk(messages: object[], waitForIds: number[]): Promise<{ lines: string
 
 const TOOL_NAMES = ["get_newspaper_spec", "get_reader_profile", "save_reader_profile", "get_quotes", "render_newspaper",
   "get_headlines", "get_weather", "get_daily_quote", "print_newspaper", "show_newspaper", "save_delivery_preference", "list_printers"];
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("./fixtures/sample_edition.json", import.meta.url), "utf-8"));
 
 describe("the bundled server", () => {
   it("starts with no node_modules, lists its tools and answers calls, with only protocol on stdout", async () => {

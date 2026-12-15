@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import BANK from "../../../dayonpaper/data/quotes.json" with { type: "json" };
+import BANK from "../../assets/data/quotes.json" with { type: "json" };
 import { PyError, pyFixed, toordinal } from "../render/py.js";
 import { addDays, fromisoformat, pyGet, pyCompare, pyOr, pyStrip, pyTruthy, secondsBetween } from "./py.js";
 

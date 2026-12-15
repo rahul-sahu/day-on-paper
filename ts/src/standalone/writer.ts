@@ -4,7 +4,7 @@
 // Picking meetings, prices, market flags, dates, puzzles and layout is all done in code. The model
 // gets small, single-purpose jobs with a JSON schema, which is what keeps a 4B local model
 // reliable. Every job falls back to text made in code when the model fails, so the paper prints.
-import HAIKU from "../../../dayonpaper/data/haiku.json" with { type: "json" };
+import HAIKU from "../../assets/data/haiku.json" with { type: "json" };
 import { cap, isHaiku } from "../logic/writer.js";
 import { pyGet, pyIsAlpha, pyLen, pySplit, pyStrip, pyStripChars, pyTruthy } from "../logic/py.js";
 import { PyError, pyStr, strftime, toordinal } from "../render/py.js";

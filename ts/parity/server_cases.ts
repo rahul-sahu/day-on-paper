@@ -7,7 +7,7 @@ import type { Canned, CoreCase } from "./core_env.js";
 import { TEMPLATE } from "../src/core/config.js";
 import { FEEDS } from "./core_cases.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("../test/fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const CFG = "home/.dayonpaper/config.toml";
 const NAMES = ["get_newspaper_spec", "get_reader_profile", "save_reader_profile", "get_quotes", "render_newspaper", "get_headlines",
   "get_weather", "get_daily_quote", "print_newspaper", "show_newspaper", "save_delivery_preference", "list_printers"];
