@@ -6,9 +6,8 @@ the main workflows. It describes `main`.
 
 The code is TypeScript, in `ts/`, and ships as one bundled file: the npm package `day-on-paper` and
 the Claude Desktop extension (`day-on-paper.mcpb`) run the very same `index.js`, which needs no
-other packages. Until 0.8.0 Day on Paper was a Python package; the TypeScript port copies its
-behaviour exactly, and comments that say "ported from `dayonpaper/....py`" point at that version,
-kept at commit `702f0ba` (the last commit with the Python package).
+other packages. TypeScript is the only version. Some code comments still name the file of the
+first version a piece was ported from (`dayonpaper/....py`, in the history at commit `702f0ba`).
 
 One rule shapes the whole design: **the AI writes words, code owns facts.** Times, weather, prices,
 puzzles, answers and layout come from code. A model only writes news bites, meeting notes, gift
@@ -92,7 +91,7 @@ All paths are under `ts/`.
 | Archive | `src/core/archive.ts` | Keeps every paper in `~/DayOnPaper/archive`, one folder per day with the PDF and `edition.json` (the day's content and, from format 2, its puzzles; format 1 records still read), plus an `index.json`. Used by `render_newspaper` and `run`; a failure here never stops the paper. `[archive] enabled = false` turns it off. |
 | Schedule | `src/core/schedule.ts` | Standalone daily run through launchd on macOS, running a copy of the bundle kept in `~/.dayonpaper/app`. Elsewhere it prints a cron line to use instead. |
 | Settings | `src/core/config.ts` | Reads and saves `~/.dayonpaper/config.toml`: reader, city, interests, puzzles, quote style, people, finance rules, calendar, delivery, printer. |
-| Tests and CI | `test/`, `.github/workflows/ts.yml` | `npm test` (vitest) on each pull request and each push to `main` that touches the code, on Ubuntu and macOS with Node 22 and 24; plus the bundle under Electron's Node (as Claude Desktop runs it), the `.mcpb`, and the npm tarball installed on its own. GitHub's runners have Chrome, so the PDF tests render real pages (`DAYONPAPER_CHROME_NO_SANDBOX` is set there only). The golden suites (`test/*.golden.test.ts`) keep a digest of thousands of results that matched the Python version case by case; `test/cases/` holds their inputs and the sandbox with fake programs and canned HTTP answers. |
+| Tests and CI | `test/`, `.github/workflows/ts.yml` | `npm test` (vitest) on each pull request and each push to `main` that touches the code, on Ubuntu and macOS with Node 22 and 24; plus the bundle under Electron's Node (as Claude Desktop runs it), the `.mcpb`, and the npm tarball installed on its own. GitHub's runners have Chrome, so the PDF tests render real pages (`DAYONPAPER_CHROME_NO_SANDBOX` is set there only). The golden suites (`test/*.golden.test.ts`) keep a digest of thousands of results, so any change in output shows up in review; `test/cases/` holds their inputs and the sandbox with fake programs and canned HTTP answers. |
 | Release | `.github/workflows/release.yml`, `scripts/stamp-version.mjs`, `RELEASING.md` | One tag `vX.Y.Z` publishes the npm package, a GitHub Release with the `.mcpb`, and the MCP Registry entry (`server.json`). The version lives in `package.json` and is stamped everywhere else. |
 
 ### MCP server tools
