@@ -73,6 +73,10 @@ describe("Python's habits, by hand", () => {
   });
 });
 
+// 10 to the k as the kept results saw it. Node 22's ** gave 10^-5 and 10^-4 one step short of the
+// nearest double, and Node 24's gives the nearest, so the inputs are pinned to what Python was checked on.
+const P10 = (k: number) => (k === -5 ? 9.999999999999999e-6 : k === -4 ? 9.999999999999999e-5 : Number(`1e${k}`));
+
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
@@ -87,13 +91,13 @@ describe("Python's habits, kept", () => {
       const kind = i % 6;
       if (kind === 0) nums.push((Math.floor(r() * 20000) - 10000) / 8);             // exact ties at 0 and 2 places
       else if (kind === 1) nums.push((Math.floor(r() * 2e6) - 1e6) / 1000);         // prices with 3 decimals
-      else if (kind === 2) nums.push((r() - 0.5) * 10 ** Math.floor(r() * 30 - 10)); // every magnitude
+      else if (kind === 2) nums.push((r() - 0.5) * P10(Math.floor(r() * 30 - 10))); // every magnitude
       else if (kind === 3) nums.push(Math.round((r() - 0.5) * 2e4) / 200);           // x.xx5 cases
       else if (kind === 4) nums.push((100 * Math.floor(r() * 1440)) / Math.floor(600 + r() * 840)); // day-bar positions
       else nums.push(r() * 1e7 * (r() < 0.5 ? -1 : 1));
     }
     const sums: number[][] = Array.from({ length: 500 }, () =>
-      Array.from({ length: 1 + Math.floor(r() * 6) }, () => (r() - 0.5) * 10 ** Math.floor(r() * 12 - 2) * (r() < 0.1 ? 1e15 : 1)));
+      Array.from({ length: 1 + Math.floor(r() * 6) }, () => (r() - 0.5) * P10(Math.floor(r() * 12 - 2)) * (r() < 0.1 ? 1e15 : 1)));
     sums.push([1e308, 1e308, -1e308], [0.1, 0.2, 0.3], [-0], [-0, -0], [NaN, 1], [Infinity, -Infinity]);
     // years from 1000 on: below that, Python builds differ on padding %Y ("5" or "0005")
     const Y1000 = 364878;
