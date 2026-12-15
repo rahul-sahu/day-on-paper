@@ -47,7 +47,7 @@ describe("one version, one name", () => {
       const text = read(f);
       if (f.startsWith("../../plugin/")) expect(text, f).not.toMatch(/\buvx?\b|dayonpaper-mcp|git\+https/);
       // a dist-tag or any version: npx's package spec (not `plugin@marketplace` or a git commit)
-      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d[0-9A-Za-z.-]*[0-9A-Za-z])/g)) expect(m[1], f).toBe(pkg.version);
+      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) expect(m[1], f).toBe(pkg.version);
     }
   });
 });
