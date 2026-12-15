@@ -27,10 +27,10 @@ extension brings its own.
 |---|---|
 | Claude Code | `claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper`, then ask the reader to run `/reload-plugins` |
 | Claude Desktop chat | Ask the reader to download `day-on-paper.mcpb` from the newest release at github.com/rahul-sahu/day-on-paper/releases and open it, then restart Claude |
-| ChatGPT desktop app | Ask the reader to open Settings, MCP servers, Add server, choose STDIO, command `npx`, arguments `-y day-on-paper@0.9.0 mcp`, then Restart |
-| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
+| ChatGPT desktop app | Ask the reader to open Settings, MCP servers, Add server, choose STDIO, command `npx`, arguments `-y day-on-paper@latest mcp`, then Restart |
+| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@latest mcp` |
 | Cursor | Add the server below to `~/.cursor/mcp.json` under `mcpServers` |
-| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@0.9.0","mcp"]}'` |
+| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@latest","mcp"]}'` |
 | Gemini CLI | Add the server below to `~/.gemini/settings.json` under `mcpServers` |
 | LM Studio | Ask the reader to add the server below to `mcp.json` from the Program tab |
 | Any other agent that can run commands | `npx skills add rahul-sahu/day-on-paper`. The `day-on-paper` skill adds the server the first time it runs, or add the server below to the agent's MCP settings yourself |
@@ -42,7 +42,7 @@ The server, for any MCP config:
 {
   "day-on-paper": {
     "command": "npx",
-    "args": ["-y", "day-on-paper@0.9.0", "mcp"]
+    "args": ["-y", "day-on-paper@latest", "mcp"]
   }
 }
 ```

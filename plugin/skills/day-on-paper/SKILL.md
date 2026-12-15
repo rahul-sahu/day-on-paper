@@ -22,19 +22,19 @@ puzzles, layout and the PDF. Never invent a meeting, a birthday, a price or a ne
 
      | You are running in | Do this |
      |---|---|
-     | Claude Code | `claude mcp add --scope user day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
-     | Codex CLI | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
+     | Claude Code | `claude mcp add --scope user day-on-paper -- npx -y day-on-paper@latest mcp` |
+     | Codex CLI | `codex mcp add day-on-paper -- npx -y day-on-paper@latest mcp` |
      | Another agent | Add the server below under `mcpServers` in its MCP settings file (Gemini CLI: `~/.gemini/settings.json`; Cursor: `~/.cursor/mcp.json`) |
      | You can't run commands or edit files | Ask the reader to add the server below to this app's MCP settings |
 
      ```json
-     "day-on-paper": {"command": "npx", "args": ["-y", "day-on-paper@0.9.0", "mcp"]}
+     "day-on-paper": {"command": "npx", "args": ["-y", "day-on-paper@latest", "mcp"]}
      ```
 
    - The tools appear after the assistant restarts. Don't make the reader wait for today's paper:
      until then, run each tool in the steps below from the terminal, with the same name and
      arguments, and read its JSON output:
-     `npx -y day-on-paper@0.9.0 tool <name> '<arguments as JSON>'`.
+     `npx -y day-on-paper@latest tool <name> '<arguments as JSON>'`.
      For long arguments, such as `render_newspaper`'s `{"edition": {...}}`, write them to a file
      and pass `@that-file.json` instead.
 

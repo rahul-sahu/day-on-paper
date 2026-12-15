@@ -4,24 +4,28 @@ One version of Day on Paper's server goes out in three places, all from one tag:
 
 | Where | What | Who installs it |
 |---|---|---|
-| npm, package [`day-on-paper`](https://www.npmjs.com/package/day-on-paper) | the bundled server and command line, no dependencies | `npx -y day-on-paper@x.y.z mcp`, the `plugin/` Claude Code plugin, any MCP client |
+| npm, package [`day-on-paper`](https://www.npmjs.com/package/day-on-paper) | the bundled server and command line, no dependencies | `npx -y day-on-paper@latest mcp`, the `plugin/` Claude Code plugin, any MCP client |
 | GitHub Release `vX.Y.Z` | `day-on-paper.mcpb`, the Claude Desktop extension, and `server.json` | Claude Desktop users |
 | MCP Registry, `io.github.rahul-sahu/day-on-paper` | `server.json`: points at the npm package and the release's `.mcpb` | MCP clients that browse the registry |
 
 The version lives in `ts/package.json` only. `scripts/stamp-version.mjs` (run by `npm run build`
 and by `npm version`) copies it into `src/version.ts`, `mcpb/manifest.json`,
-`plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, the `day-on-paper@x.y.z` commands in
-`plugin/**/*.md`, `ts/README.md`, `README.md`, `docs/SKILL.md` and `docs/index.html`, and
-`server.json`. `test/package.test.ts` fails if any of them disagrees.
+`plugin/.claude-plugin/plugin.json` and `server.json`, and keeps every `npx` line in
+`plugin/.mcp.json`, `plugin/**/*.md`, `ts/README.md`, `README.md`, `docs/SKILL.md` and
+`docs/index.html` on `day-on-paper@latest`. `test/package.test.ts` fails if any of them disagrees.
 
-The plugin and the docs always name the exact version (`day-on-paper@0.9.0`), never a dist-tag or a
-range: Anthropic's plugin directory refuses `@next`, `@latest` and ranges. So the plugin moves only
-when a release changes `plugin/.claude-plugin/plugin.json`'s version, which `claude plugin update`
-looks at. Merge a release's stamp only once that version is on npm, or the plugin's `npx` fails.
+The plugin and the docs run `day-on-paper@latest`, so an app picks up each release the next time it
+starts the server: npx checks npm for the newest version on every start, and uses its cached copy
+when offline. So a release reaches everyone who installed from npm as soon as it is published, and
+`latest` must only ever point at a version that works. Anthropic's plugin directory refuses
+`@latest`: a copy listed there would need an exact version.
 
-Dist-tags: every `0.x` version and every prerelease (`1.0.0-rc.1`) is published under **`next`**;
-from `1.0.0` on, under **`latest`**. The workflow picks the tag from the version
+Dist-tags: every `x.y.z` release is published under **`latest`**; prereleases (`1.0.0-rc.1`) under
+**`next`**, which nobody installs by default. The workflow picks the tag from the version
 (`node scripts/stamp-version.mjs --print-tag`).
+
+The Claude Desktop extension (`.mcpb`) carries its own copy of the server, so its users still
+download each release's file.
 
 The workflow is [`.github/workflows/release.yml`](../.github/workflows/release.yml). It never runs
 on its own: only when a tag `v*` is pushed, or by hand.
@@ -53,7 +57,7 @@ go out another way.
 cd ts
 npm ci
 npm login                                  # opens the browser; 2FA
-npm publish --access public --tag next     # prepublishOnly builds, typechecks and tests first; asks for a 2FA code
+npm publish --access public               # prepublishOnly builds, typechecks and tests first; asks for a 2FA code
 npm view day-on-paper dist-tags            # see what the tags point at
 ```
 
@@ -180,32 +184,23 @@ workflow**, branch `main`, keep **dry_run** ticked. It does everything except pu
 `npm publish --dry-run`, no GitHub Release, no registry. The tarball, `.mcpb` and `server.json` are
 in the run's artifacts.
 
-## Promote `next` to `latest`
+## Move `latest` back
 
-Releases under `next` don't change what a plain `npx day-on-paper` or `npm install day-on-paper`
-gets. Two ways to move `latest`:
+If a release turns out broken, point `latest` at the last good version from a terminal logged in to
+npm; every app gets that version the next time it starts:
 
-- Release `1.0.0` (or any version from 1.0.0 on): the workflow publishes it under `latest`. The
-  plugin and the docs name exact versions either way, so they don't change with the tag.
-- Or point `latest` at a version already published, from a terminal logged in to npm:
+```sh
+npm dist-tag add day-on-paper@0.9.0 latest
+npm dist-tag ls day-on-paper
+```
 
-  ```sh
-  npm dist-tag add day-on-paper@1.0.0 latest
-  npm dist-tag ls day-on-paper
-  ```
-
-  (<https://docs.npmjs.com/cli/v11/commands/npm-dist-tag>. With "Require two-factor authentication
-  and disallow tokens" on, this asks for a 2FA code.)
-
-Note: npm's docs say `--tag` keeps `latest` from moving, but do not say what `latest` points to
-after a package's very first publish under another tag (unverified). Check with
-`npm dist-tag ls day-on-paper` after 0.9.0; if `latest` points at 0.9.0, that is harmless (it is
-the only version) and the first `latest` release moves it.
+(<https://docs.npmjs.com/cli/v11/commands/npm-dist-tag>. With "Require two-factor authentication
+and disallow tokens" on, this asks for a 2FA code.)
 
 ## The Claude Code plugin
 
 `plugin/` is the plugin the marketplace (`.claude-plugin/marketplace.json`) installs. Its
-`.mcp.json` runs `npx -y day-on-paper@x.y.z mcp`, stamped from `ts/package.json`.
+`.mcp.json` runs `npx -y day-on-paper@latest mcp`, stamped from `ts/package.json`.
 
 ## What was checked, and what was not
 
@@ -224,7 +219,6 @@ Not verified (nothing has been published yet):
 - The trusted-publishing path end to end, including publishing a packed tarball
   (`npm publish ./dist/day-on-paper-X.Y.Z.tgz`) with OIDC and provenance. npm's docs describe
   publishing the folder; the workflow publishes the tarball it smoke-tested.
-- What `latest` points to after the first publish under `next` (see above).
 - `mcp-publisher login github-oidc` and `publish` from this workflow; the workflow downloads the
   latest `mcp-publisher` release, as the registry's docs do, rather than a pinned version.
 - Whether the registry accepts the `.mcpb` entry with this repository's release URL (the docs

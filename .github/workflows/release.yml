@@ -1,7 +1,7 @@
 name: Release
 
 # Publishes one version of the TypeScript server, from ts/package.json:
-#   1. the npm package day-on-paper (dist-tag next for 0.x and prereleases, latest from 1.0.0)
+#   1. the npm package day-on-paper (dist-tag latest for x.y.z, next for prereleases)
 #   2. a GitHub Release for the tag, with day-on-paper.mcpb (the Claude Desktop extension)
 #   3. the MCP Registry entry io.github.rahul-sahu/day-on-paper (server.json), only when the
 #      repository variable MCP_REGISTRY_PUBLISH is 'true'

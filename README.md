@@ -50,10 +50,10 @@ Or install it yourself:
 | Claude Code | `claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper` |
 | Cowork | Customize › Plugins › Add marketplace › `rahul-sahu/day-on-paper` |
 | Claude Desktop | Download `day-on-paper.mcpb` from the [newest release](https://github.com/rahul-sahu/day-on-paper/releases) and open it |
-| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
-| ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `npx`, arguments `-y day-on-paper@0.9.0 mcp` |
+| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@latest mcp` |
+| ChatGPT desktop app | Settings › MCP servers › Add server › STDIO, command `npx`, arguments `-y day-on-paper@latest mcp` |
 | Cursor | Add the server below to `~/.cursor/mcp.json` |
-| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@0.9.0","mcp"]}'` |
+| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@latest","mcp"]}'` |
 | Gemini CLI | Add the server below to `~/.gemini/settings.json` |
 | Grok Build | Add the server below to its MCP settings |
 | Any other agent or MCP app | Add the server below, or run `npx skills add rahul-sahu/day-on-paper` and the skill adds it the first time you ask for a paper |
@@ -61,7 +61,7 @@ Or install it yourself:
 The server, for any MCP config:
 
 ```json
-{ "mcpServers": { "day-on-paper": { "command": "npx", "args": ["-y", "day-on-paper@0.9.0", "mcp"] } } }
+{ "mcpServers": { "day-on-paper": { "command": "npx", "args": ["-y", "day-on-paper@latest", "mcp"] } } }
 ```
 
 Then ask: **"Make today's Day on Paper and print it."** You get a paper right away, with no
@@ -71,30 +71,32 @@ show it here from now on" to skip printing.
 No AI app? One command makes today's paper and opens it:
 
 ```bash
-npx -y day-on-paper@0.9.0 start
+npx -y day-on-paper@latest start
 ```
 
 ### Step 2: make it yours (about 2 minutes)
 
 After the first paper, Day on Paper offers five quick questions: your name, your city, your
 interests, the puzzles you like and the kind of quotes you prefer. In the terminal it's
-`npx -y day-on-paper@0.9.0 setup`. Your meetings come from the calendar you've already connected
+`npx -y day-on-paper@latest setup`. Your meetings come from the calendar you've already connected
 to your AI app.
 
 ### Step 3: every morning (about a minute)
 
 Ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT desktop apps then make
 and print it on their own, while the app is open and the computer is awake. In the terminal it's
-`npx -y day-on-paper@0.9.0 schedule 07:00` (on a Mac; on Linux it gives you a line for `crontab -e`).
+`npx -y day-on-paper@latest schedule 07:00` (on a Mac; on Linux it gives you a line for `crontab -e`).
 
 ### Updating
 
-- **Claude Code:** run `claude plugin update day-on-paper@day-on-paper`, or turn on auto-update
-  once: `/plugin` › Marketplaces › day-on-paper › auto-update. Claude Code leaves auto-update off
-  for marketplaces outside Anthropic's own.
-- **Claude Desktop:** download `day-on-paper.mcpb` from the
+Every install line above runs `day-on-paper@latest`, so your app picks up a new version by itself
+the next time it starts (offline, it keeps using the copy it has). The Claude Code plugin works the
+same way.
+
+- **Claude Desktop:** the extension carries its own copy, so download `day-on-paper.mcpb` from the
   [newest release](https://github.com/rahul-sahu/day-on-paper/releases) and open it again.
-- **Other apps:** change the version in the server line (`day-on-paper@0.9.0`) to the newest one.
+- **Morning printing** set up with `schedule` keeps the version it was set up with: run the
+  `schedule` line again after an update.
 
 **Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
 your own computer, each day's paper is kept in a folder on that same computer, and your calendar is
@@ -109,11 +111,11 @@ You need [Node.js](https://nodejs.org/) 22 or newer and Google Chrome (or Edge, 
 Chromium), which turns the paper into a PDF. Nothing else to install: `npx` fetches Day on Paper.
 
 ```bash
-npx -y day-on-paper@0.9.0 start     # step 1: today's paper in under a minute, no AI or accounts needed
-npx -y day-on-paper@0.9.0 setup     # step 2: five quick questions, saved to ~/.dayonpaper/config.toml
+npx -y day-on-paper@latest start     # step 1: today's paper in under a minute, no AI or accounts needed
+npx -y day-on-paper@latest setup     # step 2: five quick questions, saved to ~/.dayonpaper/config.toml
 ```
 
-To type less, install it once with `npm install -g day-on-paper@0.9.0` and use `day-on-paper start`,
+To type less, install it once with `npm install -g day-on-paper@latest` and use `day-on-paper start`,
 `day-on-paper setup` and so on. (Its own messages still call the command `dayonpaper`.)
 
 Then pick how the paper gets written.
@@ -139,12 +141,12 @@ schedule steps below.
    - In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
    - Under **OAuth consent screen**, choose External and add yourself as a test user.
    - Under **Credentials**, create an **OAuth client ID** (type: Desktop app) and download the JSON.
-   - Save it as `~/.dayonpaper/gcp-oauth.keys.json`, then run `npx -y day-on-paper@0.9.0 calendar-auth`.
+   - Save it as `~/.dayonpaper/gcp-oauth.keys.json`, then run `npx -y day-on-paper@latest calendar-auth`.
 4. Check everything and print:
    ```bash
-   npx -y day-on-paper@0.9.0 doctor           # tells you exactly what's missing
-   npx -y day-on-paper@0.9.0 run              # makes today's paper and prints it two-sided
-   npx -y day-on-paper@0.9.0 schedule 06:00   # every morning from now on (on a Mac)
+   npx -y day-on-paper@latest doctor           # tells you exactly what's missing
+   npx -y day-on-paper@latest run              # makes today's paper and prints it two-sided
+   npx -y day-on-paper@latest schedule 06:00   # every morning from now on (on a Mac)
    ```
 
 The calendar is read-only: Day on Paper can't change anything on it.
@@ -170,7 +172,7 @@ prefer = ["chess", "riddle"]        # any two: chess, riddle, sudoku, wordsearch
 enabled = false                     # turn on to track your stocks
 ```
 
-Had a rough day? Run `npx -y day-on-paper@0.9.0 mood tired` at night, and tomorrow's quote will be picked for it.
+Had a rough day? Run `npx -y day-on-paper@latest mood tired` at night, and tomorrow's quote will be picked for it.
 
 **Every paper is kept.** Each day's paper is saved in `~/DayOnPaper/archive`, one folder per day:
 
@@ -183,7 +185,7 @@ archive/
 ```
 
 Plain files only, on your computer. Making the same day's paper again replaces that day's copy.
-Run `npx -y day-on-paper@0.9.0 archive` to list them, or set `[archive] enabled = false` in the config to stop
+Run `npx -y day-on-paper@latest archive` to list them, or set `[archive] enabled = false` in the config to stop
 keeping them. The folders are laid out so a future cloud backup and a year-end book of your year
 can read them as they are.
 
@@ -202,7 +204,7 @@ can read them as they are.
   solution.
 - PDFs are made with headless Chrome (or Edge, Brave or Chromium).
 - Fonts (Gelasio, Arimo, Cousine; SIL Open Font License) are embedded in every edition, so it looks the same on any computer.
-- The same engine runs as an MCP server (`npx -y day-on-paper@0.9.0 mcp`) and as a command line.
+- The same engine runs as an MCP server (`npx -y day-on-paper@latest mcp`) and as a command line.
 
 MIT licensed. Built with headless Chrome, [PDFium](https://pdfium.googlesource.com/pdfium/),
 [Ollama](https://ollama.com) and the open-source [Google Calendar MCP server](https://github.com/nspady/google-calendar-mcp);
