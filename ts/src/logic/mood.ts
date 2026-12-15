@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import BANK from "../../assets/data/quotes.json" with { type: "json" };
+import { today } from "../core/clock.js";
 import { PyError, pyFixed, toordinal } from "../render/py.js";
 import { addDays, fromisoformat, pyGet, pyCompare, pyOr, pyStrip, pyTruthy, secondsBetween } from "./py.js";
 
@@ -13,11 +14,6 @@ export const MOODS = ["great", "good", "meh", "tired", "stressed"] as const;
 /** ~/.dayonpaper/mood.json, as config.HOME / "mood.json". */
 export const LOG = join(homedir(), ".dayonpaper", "mood.json");
 
-/** Today as Python's date.today() gives it: the local calendar day. */
-function today(): string {
-  const d = new Date();
-  return `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 /** json.dumps(value, indent=1) for the log: ASCII only, as Python escapes the rest. */
 function dumps(v: unknown, depth = 0): string {
