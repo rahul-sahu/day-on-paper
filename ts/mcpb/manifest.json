@@ -7,11 +7,23 @@
   "author": {
     "name": "Rahul Sahu"
   },
+  "homepage": "https://github.com/rahul-sahu/day-on-paper",
+  "documentation": "https://github.com/rahul-sahu/day-on-paper#readme",
+  "support": "https://github.com/rahul-sahu/day-on-paper/issues",
   "repository": {
     "type": "git",
     "url": "https://github.com/rahul-sahu/day-on-paper.git"
   },
   "license": "MIT",
+  "keywords": [
+    "newspaper",
+    "print",
+    "morning",
+    "calendar",
+    "weather",
+    "puzzles",
+    "local-first"
+  ],
   "server": {
     "type": "node",
     "entry_point": "server/index.js",
