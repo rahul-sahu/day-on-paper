@@ -1,13 +1,13 @@
-// Inputs for the server comparison (test/server.parity.test.ts): each of server.py's twelve tools,
+// Inputs for the server suite (test/server.golden.test.ts): each of the server's twelve tools,
 // called with the arguments an assistant sends, in a sandbox with or without the reader's config,
 // plus the tools' names, descriptions, parameters and the server's instructions, and
-// `dayonpaper tool`. "<T>" is each case's folder (see parity/core_env.ts).
+// `dayonpaper tool`. "<T>" is each case's folder (see core_env.ts).
 import { readFileSync } from "node:fs";
 import type { Canned, CoreCase } from "./core_env.js";
-import { TEMPLATE } from "../src/core/config.js";
+import { TEMPLATE } from "../../src/core/config.js";
 import { FEEDS } from "./core_cases.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../test/fixtures/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const CFG = "home/.dayonpaper/config.toml";
 const NAMES = ["get_newspaper_spec", "get_reader_profile", "save_reader_profile", "get_quotes", "render_newspaper", "get_headlines",
   "get_weather", "get_daily_quote", "print_newspaper", "show_newspaper", "save_delivery_preference", "list_printers"];

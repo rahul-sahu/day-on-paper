@@ -1,12 +1,15 @@
-// Python is the reference for Day on Paper on its own: the `dayonpaper` command line (every
-// subcommand, its output, exit codes and the files it writes: config.toml, mood.json, the archive,
-// the launchd plist), the daily run (its log, its result, the edition it keeps, the requests it
-// sends to the model with their prompts), the calendar (through a fake calendar MCP server that
-// both sides really start and talk to), the model client and the writer. Each case runs through
-// dayonpaper's modules (ts/parity/standalone_py.py) and through src/, in a fresh folder, with the
-// same files, programs and canned HTTP answers (parity/standalone_cases.ts).
+// Day on Paper on its own: the `dayonpaper` command line (every subcommand, its output, exit codes
+// and the files it writes: config.toml, mood.json, the archive, the launchd plist), the daily run
+// (its log, its result, the edition it keeps, the requests it sends to the model with their
+// prompts), the calendar (through a fake calendar MCP server that it really starts and talks to),
+// the model client and the writer. Each case runs in a fresh folder with its files, programs and
+// canned HTTP answers (test/cases/standalone_cases.ts), and what it gives is kept in
+// test/golden/standalone.json (see test/golden.ts); before the Python version was removed every
+// case matched dayonpaper's own modules, evened out as below.
+// Runs on Linux, where these suites were checked against Python (the sandbox's fake programs are
+// shell scripts, and the paths and platform checks are Linux's).
 //
-// What is evened out before comparing, and why:
+// What is evened out before keeping, and why (each was a difference from the Python version):
 // - how long a run took ("Done in 3s", "ready in 2 seconds")
 // - the program the launchd job runs (Python: `python -m dayonpaper.cli run`; here: node and the
 //   copied bundle's index.js, then `run`), and the folder of that program at the head of the
@@ -14,16 +17,16 @@
 // - the wording of JSON parse errors (V8's, not Python's json's); the error's type still counts
 // - Chrome's failure detail in a run's note (the fake browser fails the same way for both)
 // - Python 3.12's argparse wraps the main usage line one word earlier than 3.13's
-// - the chess board's picture: python-chess is stood in for on the Python side (its SVG is
-//   compared in test/logic.parity.test.ts), so the archived HTML's size and hash differ too
+// - the chess board's picture: python-chess was stood in for on the Python side, so the archived
+//   HTML's size and hash were evened out too
 // - the TOML parser's wording (smol-toml's, not tomllib's) and pydantic's own words for a field
 //   it refuses (the port words them as zod does); which fields, and how many, still count
 // - /usr/bin in the job's PATH, which Python's list drops when python3 itself is in /usr/bin
 // - the sudoku and word search grids: the port draws its own random numbers (see
-//   test/logic.parity.test.ts); which puzzles, and the rest of the record, still count
+//   test/logic.golden.test.ts); which puzzles, and the rest of the record, still count
 // - a run's result is compared with its keys sorted (it's a dict for the caller, not output)
-import { existsSync, writeFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
 import { configPath, defaults, load, type Config } from "../src/core/config.js";
 import { errorText } from "../src/core/py.js";
 import { editionJson } from "../src/schema.js";
@@ -32,8 +35,9 @@ import { buildSchedule, listEvents } from "../src/standalone/calendar.js";
 import { completeJson, extractJson, label, timing } from "../src/standalone/llm.js";
 import { run } from "../src/standalone/runner.js";
 import { assemble, writeGifts, writeNews, writeNotes, writePoem } from "../src/standalone/writer.js";
-import { standaloneCases } from "../parity/standalone_cases.js";
-import { diff, havePython, python, pyError, runCase, sortedFiles, type CoreCase, type Outcome } from "../parity/core_env.js";
+import { standaloneCases } from "./cases/standalone_cases.js";
+import { pyError, runCase, sortedFiles, type CoreCase, type Outcome } from "./cases/core_env.js";
+import { Golden } from "./golden.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -147,13 +151,12 @@ function normal(c: CoreCase, o: Outcome): unknown {
   return out;
 }
 
-describe.skipIf(!havePython)("Day on Paper on its own matches Python", () => {
+describe.skipIf(process.platform !== "linux")("Day on Paper on its own keeps its results", () => {
   const cases = standaloneCases();
-  let py: Outcome[] = [];
-  beforeAll(() => { py = python(cases, "standalone_py.py"); }, 600_000);
 
   it("gives the same output, exit codes, files, requests and prompts", async () => {
     timing.retryDelay = () => 0;
+    const golden = new Golden("standalone");
     const diffs: string[] = [];
     const counts: Record<string, number> = {};
     for (const [i, c] of cases.entries()) {
@@ -167,12 +170,12 @@ describe.skipIf(!havePython)("Day on Paper on its own matches Python", () => {
         }
       });
       counts[c.fn] = (counts[c.fn] ?? 0) + 1;
-      const d = diff(`${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 300)})`, normal(c, py[i]!), normal(c, ts));
+      const d = golden.check(i, `${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 300)})`, normal(c, ts));
       if (d) diffs.push(d);
     }
-    if (diffs.length && process.env.DOP_PARITY_DIFFS) writeFileSync(process.env.DOP_PARITY_DIFFS, diffs.join("\n\n"));
+    diffs.push(...golden.finish());
     expect(diffs.slice(0, 5)).toEqual([]);
-    console.log(`standalone parity, ${cases.length} cases: ` + Object.entries(counts).map(([fn, n]) => `${fn} ${n}`).join(", "));
+    console.log(`standalone, ${cases.length} cases: ` + Object.entries(counts).map(([fn, n]) => `${fn} ${n}`).join(", "));
     for (const fn of Object.keys(TS)) expect(counts[fn], fn).toBeGreaterThan(0);
   }, 600_000);
 });

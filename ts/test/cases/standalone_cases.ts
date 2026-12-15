@@ -1,6 +1,6 @@
-// Inputs for the standalone comparison (test/standalone.parity.test.ts): the `dayonpaper` command
+// Inputs for the standalone suite (test/standalone.golden.test.ts): the `dayonpaper` command
 // line with every subcommand, the daily run, the calendar, the model client and the writer, each in
-// a sandbox (see parity/core_env.ts) with the same files, canned HTTP answers and programs on PATH.
+// a sandbox (see core_env.ts) with the same files, canned HTTP answers and programs on PATH.
 //
 // The programs are fakes that write what they were asked into <T>/state, which is compared too:
 // - npx: a calendar MCP server (Node). It answers initialize and tools/call over stdin and stdout,

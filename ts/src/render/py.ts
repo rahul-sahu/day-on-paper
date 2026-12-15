@@ -2,7 +2,7 @@
 // rounded from the exact binary value, ties to even, "-0" kept, "inf"/"nan" spelled out), round(),
 // str() of a float, sum() of floats (compensated since Python 3.12), floor division and dates.
 //
-// Each one is checked against Python by test/render.parity.test.ts and test/py.test.ts.
+// Each one matched Python; test/render.golden.test.ts and test/py.test.ts keep the results.
 
 /** The Python exceptions the ported code raises, by name. */
 export type PyErrorType = "TypeError" | "ZeroDivisionError" | "StopIteration" | "ValueError" | "KeyError" | "IndexError"

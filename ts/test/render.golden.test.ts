@@ -1,45 +1,27 @@
-// Runs only when DOP_PARITY is set (the CI parity job pins the Python version), because
-// other Python versions parse some malformed dates differently. DOP_PARITY=require also
-// makes a missing Python a failure.
-// Python is the reference: the same editions and puzzles go through dayonpaper's Jinja template
-// (ts/parity/render_py.py, with build()'s own context) and through src/render/template.ts, and the
-// pages must match. Runs wherever python3 can import pydantic and jinja2, which CI sets up; set
-// DOP_PARITY=require to make a missing Python a failure, not a skip.
-import { spawnSync } from "node:child_process";
+// The page (src/render/template.ts) for the sample with every puzzle set, the schema suite's
+// editions, 600 seeded random editions and editions aimed at the template's own branches and number
+// habits. Each page is kept as a digest in test/golden/render.json (see test/golden.ts); before the
+// Python version was removed every one matched what dayonpaper's Jinja template made from the same
+// edition, byte for byte, and the ones Python failed on failed here the same way.
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
-import { checkEdition, type Edition } from "../src/schema.js";
+import { describe, expect, it } from "vitest";
+import { checkEdition } from "../src/schema.js";
 import { fontFaceCss } from "../src/render/fonts.js";
 import { PyError } from "../src/render/py.js";
 import { renderHtml, type Puzzle } from "../src/render/template.js";
-import { generated, HAND } from "../parity/cases.js";
+import { generated, HAND } from "./cases/cases.js";
+import { digest, Golden } from "./golden.js";
 
-const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const PY = process.env.DOP_PYTHON ?? "python3";
-const havePython = spawnSync(PY, ["-c", "import pydantic, jinja2, markupsafe"], { cwd: REPO }).status === 0;
-if (!havePython && process.env.DOP_PARITY === "require") throw new Error(`${PY} with pydantic and jinja2 is required for parity tests`);
-
-const PUZZLES: Record<string, Puzzle[]> = JSON.parse(readFileSync(new URL("../parity/puzzles.json", import.meta.url), "utf-8"));
+const PUZZLES: Record<string, Puzzle[]> = JSON.parse(readFileSync(new URL("./cases/puzzles.json", import.meta.url), "utf-8"));
 const SETS = Object.keys(PUZZLES);
-const FONTS = "/*fonts*/"; // both sides swap the 700 KB of fonts for this; the CSS is compared once, below
+/** The digest of fontFaceCss(), which matched dayonpaper/fontcss.py's CSS. */
+const FONT_CSS = "ac1165e1ba206630";
+const FONTS = "/*fonts*/"; // the 700 KB of fonts are swapped for this; their CSS is checked once, below
 
 type Case = { name: string; edition: unknown; puzzles: Puzzle[]; model_label?: string };
-type PyResult = { html: string } | { invalid: true } | { error: string; detail: string };
+type Result = { html: string } | { invalid: true } | { error: string; detail: string };
 
-function python(input: unknown): any {
-  const r = spawnSync(PY, ["ts/parity/render_py.py"], {
-    cwd: REPO, input: JSON.stringify(input), encoding: "utf-8", env: { ...process.env, PYTHONPATH: REPO },
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  if (r.status !== 0) throw new Error(r.stderr);
-  return JSON.parse(r.stdout);
-}
-
-/** For pointing at a difference: any run of whitespace counts as one space. */
-const normal = (html: string) => html.replace(/[ \t\n\r]+/g, " ").trim();
-
-function ours(c: Case): PyResult {
+function ours(c: Case): Result {
   const checked = checkEdition(c.edition);
   if (!checked.ok) return { invalid: true };
   try {
@@ -60,15 +42,15 @@ function cases(): Case[] {
   [...generated(300), ...generated(300, 7)].forEach((ed, i) => {
     const puzzles = PUZZLES[SETS[i % SETS.length]!]!;
     out.push({ name: `generated #${i}`, edition: ed, puzzles, model_label: "Claude" });
-    // The generator never sets a low, and Python fails on a high without one (both sides are checked
-    // to fail alike above), so render those again with a low to compare the rest of their page.
+    // The generator never sets a low, and a high without one fails (as it did in Python), so render
+    // those again with a low to check the rest of their page.
     const w = (ed as { weather?: unknown }).weather;
     if (w && typeof w === "object" && "high" in w) {
       out.push({ name: `generated #${i} with a low`, edition: { ...(ed as object), weather: { ...w, low: -3.5 } }, puzzles: PUZZLES[SETS[(i + 1) % SETS.length]!]! });
     }
   });
   for (const [n, ed] of Object.entries(EXTRA)) out.push({ name: n, edition: ed, puzzles: PUZZLES.chess_riddle! });
-  // undefined values vanish in JSON, so both sides see the same thing
+  // undefined values vanish in JSON, as they would coming from a model
   return JSON.parse(JSON.stringify(out));
 }
 
@@ -118,46 +100,31 @@ const EXTRA: Record<string, unknown> = {
   empty_reader: { date: D, reader: "", city: "" },
 };
 
-describe.skipIf(!havePython || !process.env.DOP_PARITY)("page matches Python", () => {
+describe("the page keeps its results", () => {
   const all = cases();
-  // A skipped describe still runs its body, so ask Python only once the tests really run.
-  let py: PyResult[] = [];
-  let pyFonts = "";
-  beforeAll(() => {
-    pyFonts = python({ fonts: true }).css;
-    py = (python(all) as PyResult[]).map((r) => ("html" in r ? { html: r.html.replace(pyFonts, FONTS) } : r));
-  }, 120_000);
 
-  it("embeds the same @font-face CSS", () => {
+  it("embeds the bundled fonts' @font-face CSS", () => {
     expect(fontFaceCss().length).toBeGreaterThan(700_000);
-    expect(fontFaceCss() === pyFonts).toBe(true); // not toEqual: a 700 KB diff helps nobody
+    expect(digest(fontFaceCss())).toBe(FONT_CSS);
   });
 
-  it("renders every edition the same", () => {
+  it("renders every edition as before", () => {
+    const golden = new Golden("render");
     const diffs: string[] = [];
-    let pages = 0, exact = 0, refused = 0, failed = 0;
+    let pages = 0, refused = 0, failed = 0;
     const kinds: string[] = [];
     all.forEach((c, i) => {
-      const p = py[i]!;
       const t = ours(c);
-      if ("html" in p && "html" in t) {
-        pages++;
-        if (p.html === t.html) exact++;
-        else {
-          // the port copies the template's own whitespace, so the pages match byte for byte;
-          // the message shows the first difference with whitespace runs squeezed
-          const a = normal(p.html), b = normal(t.html);
-          let k = 0;
-          while (k < a.length && a[k] === b[k]) k++;
-          diffs.push(`${c.name}${a === b ? " (whitespace only)" : ""}: py=…${a.slice(Math.max(0, k - 80), k + 80)}… ts=…${b.slice(Math.max(0, k - 80), k + 80)}…`);
-        }
-      } else if ("invalid" in p && "invalid" in t) refused++;
-      else if ("error" in p && "error" in t && p.error === t.error) { failed++; kinds.push(p.error); }
-      else diffs.push(`${c.name}: py=${JSON.stringify(p).slice(0, 200)} ts=${JSON.stringify(t).slice(0, 200)}`);
+      if ("html" in t) pages++;
+      else if ("invalid" in t) refused++;
+      else { failed++; kinds.push(t.error); }
+      // a page whole; a refusal; a failure by the kind of error, as Python's were compared
+      const d = golden.check(i, c.name, "html" in t ? t.html : "invalid" in t ? "(refused)" : `(failed: ${t.error})`);
+      if (d) diffs.push(d);
     });
-    expect(diffs).toEqual([]);
-    console.log(`render parity: ${pages} pages compared (${exact} byte for byte), ${failed} failed the same way (${[...new Set(kinds)].join(", ")}), ${refused} refused by both schemas`);
-    expect(exact).toBe(pages);
+    diffs.push(...golden.finish());
+    expect(diffs.slice(0, 10)).toEqual([]);
+    console.log(`render: ${pages} pages kept, ${failed} fail as Python did (${[...new Set(kinds)].join(", ")}), ${refused} refused by the schema`);
     expect(pages).toBeGreaterThan(240);
     expect(failed).toBeGreaterThan(3); // the Python crashes the port copies are exercised
   });

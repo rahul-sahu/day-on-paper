@@ -1,10 +1,11 @@
-// Python's number and date habits that the page prints, checked by hand and, where python3 is
-// there, against Python itself on thousands of values (DOP_PARITY=require makes Python a must).
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+// Python's number and date habits that the page prints, checked by hand and on thousands of
+// seeded values whose results are kept in test/golden/py.json (see test/golden.ts). Those results
+// matched Python itself, value by value, before the Python version was removed.
 import { describe, expect, it } from "vitest";
 import { divmod, pyFixed, pyFloat, pyRound, pyStr, pySum, strftime, toordinal, weekday } from "../src/render/py.js";
 import { esc } from "../src/render/html.js";
+import { fromordinal } from "../src/logic/py.js";
+import { Golden } from "./golden.js";
 
 describe("Python's habits, by hand", () => {
   it("'%.Nf' rounds the exact binary value, ties to even, and keeps -0", () => {
@@ -72,31 +73,12 @@ describe("Python's habits, by hand", () => {
   });
 });
 
-const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const PY = process.env.DOP_PYTHON ?? "python3";
-const havePython = spawnSync(PY, ["-c", "pass"]).status === 0;
-if (!havePython && process.env.DOP_PARITY === "require") throw new Error(`${PY} is required for parity tests`);
-
-// Doubles go to Python as their 8 bytes in hex, so -0, subnormals and every last bit survive.
-const hex = (x: number) => { const b = Buffer.alloc(8); b.writeDoubleBE(x); return b.toString("hex"); };
-const PROGRAM = String.raw`
-import json, struct, sys
-from datetime import date
-d = lambda h: struct.unpack(">d", bytes.fromhex(h))[0]
-inp = json.load(sys.stdin)
-nums = [[("%.0f" % x), ("%.2f" % x), ("%+.2f" % x), "{:,.0f}".format(x), repr(round(x, 2)), repr(round(x, 1)), repr(x)]
-        for x in map(d, inp["nums"])]
-sums = [repr(sum(map(d, xs))) for xs in inp["sums"]]
-days = [[date.fromordinal(n).isoformat(), date.fromordinal(n).strftime("%A, %B %-d, %Y"), date.fromordinal(n).weekday()] for n in inp["days"]]
-print(json.dumps({"nums": nums, "sums": sums, "days": days}))
-`;
-
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
 }
 
-describe.skipIf(!havePython)("Python's habits, against Python", () => {
+describe("Python's habits, kept", () => {
   it("formats, rounds, sums and dates thousands of values the same", () => {
     const r = rng(42);
     const nums: number[] = [0, -0, 0.5, -0.5, 1.5, 2.5, 0.125, 0.375, 2.675, 1.005, 1e22, -1e22, 5e-324, 1.7976931348623157e308,
@@ -118,25 +100,21 @@ describe.skipIf(!havePython)("Python's habits, against Python", () => {
     const days = [Y1000, Y1000 + 59, 730179, 730180, 719163, 739598, 3652059,
       ...Array.from({ length: 500 }, () => Y1000 + Math.floor(r() * (3652059 - Y1000)))];
 
-    const out = spawnSync(PY, ["-c", PROGRAM], {
-      cwd: REPO, input: JSON.stringify({ nums: nums.map(hex), sums: sums.map((xs) => xs.map(hex)), days }), encoding: "utf-8",
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    if (out.status !== 0) throw new Error(out.stderr);
-    const py = JSON.parse(out.stdout) as { nums: string[][]; sums: string[]; days: [string, string, number][] };
-
+    const golden = new Golden("py");
     const diffs: string[] = [];
-    nums.forEach((x, i) => {
-      const ts = [pyFixed(x, 0), pyFixed(x, 2), pyFixed(x, 2, { plus: true }), pyFixed(x, 0, { commas: true }),
-        pyFloat(pyRound(x, 2)), pyFloat(pyRound(x, 1)), pyFloat(x)];
-      if (JSON.stringify(ts) !== JSON.stringify(py.nums[i])) diffs.push(`${x}: ts=${ts} py=${py.nums[i]}`);
-    });
-    sums.forEach((xs, i) => { if (pyFloat(pySum(xs)) !== py.sums[i]) diffs.push(`sum ${xs}: ts=${pyFloat(pySum(xs))} py=${py.sums[i]}`); });
-    days.forEach((n, i) => {
-      const [iso, long, wd] = py.days[i]!;
-      const ts: [string, string, number] = [iso, strftime(iso, "%A, %B %-d, %Y"), weekday(iso)];
-      if (toordinal(iso) !== n || JSON.stringify(ts) !== JSON.stringify([iso, long, wd])) diffs.push(`day ${n}: ts=${toordinal(iso)} ${ts} py=${py.days[i]}`);
-    });
+    let i = 0;
+    const check = (label: string, v: unknown) => { const d = golden.check(i++, label, v); if (d) diffs.push(d); };
+    for (const x of nums) {
+      check(`${x}`, [pyFixed(x, 0), pyFixed(x, 2), pyFixed(x, 2, { plus: true }), pyFixed(x, 0, { commas: true }),
+        pyFloat(pyRound(x, 2)), pyFloat(pyRound(x, 1)), pyFloat(x)]);
+    }
+    for (const xs of sums) check(`sum ${xs}`, pyFloat(pySum(xs)));
+    for (const n of days) {
+      const iso = fromordinal(n);
+      if (toordinal(iso) !== n) diffs.push(`day ${n}: ${iso} goes back to ${toordinal(iso)}`);
+      check(`day ${n}`, [iso, strftime(iso, "%A, %B %-d, %Y"), weekday(iso)]);
+    }
+    diffs.push(...golden.finish());
     expect(diffs.slice(0, 20)).toEqual([]);
   });
 });

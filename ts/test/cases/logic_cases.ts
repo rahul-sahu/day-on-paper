@@ -1,8 +1,7 @@
-// Inputs for the logic comparison (test/logic.parity.test.ts): hand-picked cases for each
-// function, then seeded random ones that lean on Python's habits: leap days, Feb 29 birthdays,
-// year ends, text that int() and float() read in odd ways, signed zeros, inf and NaN.
-// Floats JSON can't hold are spelled {"nonfinite": "inf"} and -0.0 {"negzero": true}, as
-// parity/logic_py.py reads them.
+// Inputs for the logic suite (test/logic.golden.test.ts): hand-picked cases for each function,
+// then seeded random ones that lean on Python's habits, which the port keeps: leap days, Feb 29
+// birthdays, year ends, text that int() and float() read in odd ways, signed zeros, inf and NaN.
+// Floats JSON can't hold are spelled {"nonfinite": "inf"} and -0.0 {"negzero": true}.
 
 export interface Case { fn: string; args: unknown[] }
 
@@ -285,7 +284,6 @@ export function logicCases(perFn = 300, seed = 2026): Case[] {
     add("puzzles.todays_puzzles", "2026-12-13", prefs, ["Gravity", "rocket"], "builtin");
   add("puzzles.todays_puzzles", "2026-12-14", null, null, "lichess");
   add("puzzles.stored", [{ kind: "chess", title: "Chess", svg: "<svg/>", fen: "x", orientation: "white" }, { kind: "riddle", prompt: "p" }]);
-  add("puzzles.has_format_2");
 
   // ---- random
   for (let i = 0; i < perFn; i++) {

@@ -3,7 +3,7 @@
 //
 // Every {{ value }} goes through esc(), as Jinja's autoescape does; the fonts, the icons and a
 // chess board's SVG are trusted markup and go in as they are. The text between the tags, newlines
-// included, is the template's own, so the output matches Python's (test/render.parity.test.ts).
+// included, is the template's own, so the output matched Python's (test/render.golden.test.ts).
 import type { Edition } from "../schema.js";
 import { compliment, tinyAdventure } from "./coupons.js";
 import { ampm, dayBar } from "./daybar.js";

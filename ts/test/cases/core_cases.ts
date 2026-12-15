@@ -1,11 +1,11 @@
-// Inputs for the computer-side comparison (test/core.parity.test.ts): config edits, the archive,
-// feed, weather and quote parsing on canned answers, the launchd plist, printing and delivery.
-// The same list goes to Python (parity/core_py.py) and TypeScript. "<T>" is each case's folder.
+// Inputs for the computer-side suite (test/core.golden.test.ts): config edits, the archive, feed,
+// weather and quote parsing on canned answers, the launchd plist, printing and delivery.
+// "<T>" is each case's folder (see core_env.ts).
 import { readFileSync } from "node:fs";
 import type { Canned, CoreCase } from "./core_env.js";
-import { TEMPLATE } from "../src/core/config.js";
+import { TEMPLATE } from "../../src/core/config.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../test/fixtures/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const CFG = "home/.dayonpaper/config.toml";
 const F = (x: number) => ({ float: x });
 

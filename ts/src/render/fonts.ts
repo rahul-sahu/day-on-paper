@@ -8,7 +8,7 @@
 // The .woff2 files are inlined as base64 when the code is bundled (esbuild's base64 loader in
 // scripts/build.mjs, and the same in vitest.config.ts), so the bundle carries them and reads no
 // file at run time. Same faces, same order and same unicode ranges as Python, which skips the
-// files that don't exist (Cousine has only bold upright); test/render.parity.test.ts compares the CSS.
+// files that don't exist (Cousine has only bold upright); test/render.golden.test.ts keeps the CSS.
 import gelasio_latin_400_normal from "../../assets/fonts/gelasio-latin-400-normal.woff2";
 import gelasio_latin_ext_400_normal from "../../assets/fonts/gelasio-latin-ext-400-normal.woff2";
 import gelasio_latin_400_italic from "../../assets/fonts/gelasio-latin-400-italic.woff2";

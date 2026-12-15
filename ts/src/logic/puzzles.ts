@@ -5,7 +5,7 @@
 // picks from the same bundled riddles and chess positions. The random numbers are not: Python's
 // Mersenne Twister isn't copied, so a date gives the same sudoku and word search every time in
 // TypeScript, but not the ones Python makes for it. test/puzzles.test.ts checks the rules on 400
-// dates; test/logic.parity.test.ts checks the picks against Python.
+// dates; test/logic.golden.test.ts keeps the picks, which matched Python's.
 import CHESS_BANK from "../../assets/data/chess_puzzles.json" with { type: "json" };
 import RIDDLES from "../../assets/data/riddles.json" with { type: "json" };
 import { toordinal, weekday } from "../render/py.js";

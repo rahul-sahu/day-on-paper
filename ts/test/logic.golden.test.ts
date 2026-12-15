@@ -1,22 +1,14 @@
-// Runs only when DOP_PARITY is set (the CI parity job pins the Python version), because
-// other Python versions parse some malformed dates differently. DOP_PARITY=require also
-// makes a missing Python a failure.
-// Python is the reference: the same calls go through dayonpaper's occasions, finance, mood,
-// quotes, writer and puzzles modules (ts/parity/logic_py.py) and through src/logic/, and the
-// results must match, errors included. Runs wherever python3 can import pydantic, which CI sets
-// up; set DOP_PARITY=require to make a missing Python a failure, not a skip.
+// The calendar-free logic in src/logic/ (occasions, finance, mood, quotes, writer, puzzles) on
+// seeded cases (test/cases/logic_cases.ts), errors included. The results are kept in
+// test/golden/logic.json (see test/golden.ts); before the Python version was removed every one
+// matched what dayonpaper's own modules gave for the same call.
 //
-// The sudoku and word search grids are not compared: the port draws its own random numbers
-// (test/puzzles.test.ts checks their rules instead). Everything else is.
-//
-// DOP_PYTHON_REPO points the Python side at another copy of the repository, for instance one
-// with a newer dayonpaper/puzzles.py.
-import { spawnSync } from "node:child_process";
+// The sudoku and word search grids are left out: the port draws its own random numbers
+// (test/puzzles.test.ts checks their rules instead). Everything else is kept.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { evaluate } from "../src/logic/finance.js";
 import { logMood, logged, meetingHours, quoteFor, yesterday } from "../src/logic/mood.js";
 import { fromCalendar, fromPeople, merge, next, ordinal, parse } from "../src/logic/occasions.js";
@@ -25,24 +17,10 @@ import { pyCompare } from "../src/logic/py.js";
 import { parseYahoo } from "../src/logic/quotes.js";
 import { cap, isHaiku, syllables } from "../src/logic/writer.js";
 import { PyError } from "../src/render/py.js";
-import { logicCases, puzzleChoiceCases, type Case } from "../parity/logic_cases.js";
-
-const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const PY_REPO = process.env.DOP_PYTHON_REPO ?? REPO;
-const PY = process.env.DOP_PYTHON ?? "python3";
-const havePython = spawnSync(PY, ["-c", "import pydantic"], { cwd: REPO }).status === 0;
-if (!havePython && process.env.DOP_PARITY === "require") throw new Error(`${PY} with pydantic is required for parity tests`);
+import { logicCases, puzzleChoiceCases, type Case } from "./cases/logic_cases.js";
+import { Golden } from "./golden.js";
 
 type Result = { ok: unknown } | { error: string };
-
-function python(cases: Case[]): Result[] {
-  const r = spawnSync(PY, [join(REPO, "ts/parity/logic_py.py")], {
-    cwd: PY_REPO, input: JSON.stringify(cases), encoding: "utf-8", env: { ...process.env, PYTHONPATH: PY_REPO },
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  if (r.status !== 0) throw new Error(r.stderr);
-  return JSON.parse(r.stdout);
-}
 
 /** The inputs' spelling of inf, nan and -0.0, read back as numbers. */
 function unplain(v: unknown): unknown {
@@ -56,7 +34,7 @@ function unplain(v: unknown): unknown {
   return v;
 }
 
-/** Results spelled as the Python side spells them. */
+/** Results with inf, nan and -0 written out. */
 function plain(v: unknown): unknown {
   if (typeof v === "number") {
     if (!Number.isFinite(v)) return { nonfinite: Number.isNaN(v) ? "nan" : v > 0 ? "inf" : "-inf" };
@@ -84,7 +62,7 @@ function withLog<T>(content: string | null, f: (path: string) => T): { out: T; w
   }
 }
 
-/** What logic_py.py keeps of the day's puzzles: no grids, and the word search answer's lead-in. */
+/** What is kept of the day's puzzles: no grids, and the word search answer's lead-in. */
 function choices(pz: Record<string, unknown>[]) {
   return pz.map((p) => {
     const q = { ...p };
@@ -120,7 +98,6 @@ const TS: Record<string, (...a: any[]) => unknown> = {
   "puzzles.word_candidates": (w) => [...wordList(w)].sort(pyCompare),
   "puzzles.todays_puzzles": (day, prefs, words, source) => choices(todaysPuzzles(day, prefs, words, source) as unknown as Record<string, unknown>[]),
   "puzzles.stored": (pz) => stored(pz),
-  "puzzles.has_format_2": () => true,
 };
 
 function ours(c: Case): Result {
@@ -132,46 +109,30 @@ function ours(c: Case): Result {
   }
 }
 
-describe.skipIf(!havePython || !process.env.DOP_PARITY)("logic matches Python", () => {
+describe("logic keeps its results", () => {
   const cases: Case[] = [
     ...logicCases(300),
     ...CHESS.map((p) => ({ fn: "puzzles._chess_answer", args: [p] })),
     ...puzzleChoiceCases(60),
   ];
-  let py: Result[] = [];
-  let format2 = true; // the Python side has edition format 2's puzzles.py (fen, orientation, stored)
-  // A skipped describe still runs its body, so ask Python only once the tests really run.
-  beforeAll(() => {
-    py = python(cases);
-    format2 = (py[cases.findIndex((c) => c.fn === "puzzles.has_format_2")] as { ok: boolean }).ok;
-  }, 300_000);
 
   it("gives the same results and raises the same errors", () => {
+    const golden = new Golden("logic");
     const diffs: string[] = [];
     const counts: Record<string, { cases: number; errors: number }> = {};
     cases.forEach((c, i) => {
-      let p = py[i]!;
-      let t = ours(c);
-      if (!format2) {
-        // Before edition format 2, Python's chess puzzle had no fen or orientation and there was no stored().
-        if (c.fn === "puzzles.stored" || c.fn === "puzzles.has_format_2") return;
-        const drop = (r: Result) => {
-          if (!("ok" in r)) return r;
-          const strip = (x: any) => { const { fen: _f, orientation: _o, ...rest } = x; return rest; };
-          return { ok: c.fn === "puzzles.chess_puzzle" ? strip(r.ok) : c.fn === "puzzles.todays_puzzles" ? (r.ok as any[]).map(strip) : r.ok };
-        };
-        p = drop(p); t = drop(t);
-      }
+      const t = ours(c);
       const k = (counts[c.fn] ??= { cases: 0, errors: 0 });
       k.cases++;
-      if ("error" in p) k.errors++;
-      if (JSON.stringify(p) !== JSON.stringify(t)) diffs.push(`${c.fn}(${JSON.stringify(c.args).slice(0, 300)}): py=${JSON.stringify(p).slice(0, 400)} ts=${JSON.stringify(t).slice(0, 400)}`);
+      if ("error" in t) k.errors++;
+      const d = golden.check(i, `${c.fn}(${JSON.stringify(c.args).slice(0, 300)})`, t);
+      if (d) diffs.push(d);
     });
+    diffs.push(...golden.finish());
     expect(diffs.slice(0, 15)).toEqual([]);
-    console.log(`logic parity${format2 ? "" : " (Python's puzzles.py is from before edition format 2)"}: ` +
-      Object.entries(counts).map(([fn, n]) => `${fn} ${n.cases}${n.errors ? ` (${n.errors} raise)` : ""}`).join(", "));
+    console.log("logic: " + Object.entries(counts).map(([fn, n]) => `${fn} ${n.cases}${n.errors ? ` (${n.errors} raise)` : ""}`).join(", "));
     // every function is exercised, and the ones that can fail are made to
-    for (const fn of Object.keys(TS)) if (format2 || !["puzzles.stored", "puzzles.has_format_2"].includes(fn)) expect(counts[fn]?.cases, fn).toBeGreaterThan(0);
+    for (const fn of Object.keys(TS)) expect(counts[fn]?.cases, fn).toBeGreaterThan(0);
     for (const fn of ["occasions._parse", "quotes.parse_yahoo", "mood.meeting_hours", "mood.log_mood"]) expect(counts[fn]!.errors, fn).toBeGreaterThan(5);
   });
 });

@@ -1,11 +1,12 @@
-// Python is the reference for the computer's side of Day on Paper: config edits, the archive,
-// feed, weather and quote parsing, the launchd plist, printing and delivery go through
-// dayonpaper's modules (ts/parity/core_py.py) and through src/core/, in a fresh folder each, with
-// the same files, programs and canned HTTP answers, and the results, the files left behind and
-// the requests made must match. Runs wherever python3 can import pydantic and jinja2; set
-// DOP_PARITY=require to make a missing Python a failure, not a skip.
+// The computer's side of Day on Paper: config edits, the archive, feed, weather and quote parsing,
+// the launchd plist, printing and delivery (src/core/), each case in a fresh folder with its files,
+// programs and canned HTTP answers (test/cases/core_env.ts). The result, the files left behind and
+// the requests made are kept in test/golden/core.json (see test/golden.ts); before the Python
+// version was removed every case matched dayonpaper's own modules, evened out as below.
+// Runs on Linux, where these suites were checked against Python (the sandbox's fake programs are
+// shell scripts, and the paths and platform checks are Linux's).
 //
-// What is evened out before comparing, and why:
+// What is evened out before keeping, and why (each was a difference from Python's wording):
 // - the text of errors from the TOML and JSON parsers (smol-toml's and V8's wording is not
 //   tomllib's or json's); the exception's type still has to match. XML errors are compared
 //   whole: the port words them as expat does, place included.
@@ -13,8 +14,7 @@
 //   port runs its own copy of the bundle (`node .../app/index.js run`); the rest must match
 // - a float that is a whole number, which Python's json writes as 47.0 and JavaScript's as 47
 //   (both sides are compared as parsed JSON, where they are the same number)
-import { writeFileSync } from "node:fs";
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it } from "vitest";
 import HTML5 from "../src/core/html5-entities.json" with { type: "json" };
 import * as archive from "../src/core/archive.js";
 import { init, load, saveProfile, saveSettings, setValues, TEMPLATE, type TomlValue } from "../src/core/config.js";
@@ -26,8 +26,9 @@ import { getQuotes } from "../src/core/quotes.js";
 import { parseTime, plistDict, plistXml, type PlistValue } from "../src/core/schedule.js";
 import { buildFeeds, forecast, formatWeather, gear, geocode, getHeadlines, getWeather, googleNews, parseFeed, sourceName } from "../src/core/sources.js";
 import { unescape } from "../src/core/unescape.js";
-import { coreCases } from "../parity/core_cases.js";
-import { diff, havePython, numbers, python, runCase, sortedFiles, type CoreCase, type Outcome } from "../parity/core_env.js";
+import { coreCases } from "./cases/core_cases.js";
+import { numbers, runCase, sortedFiles, type CoreCase, type Outcome } from "./cases/core_env.js";
+import { Golden } from "./golden.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const TS: Record<string, (...a: any[]) => unknown> = {
@@ -90,12 +91,11 @@ function normal(c: CoreCase, o: Outcome): unknown {
   return out;
 }
 
-describe.skipIf(!havePython)("the computer's side matches Python", () => {
+describe.skipIf(process.platform !== "linux")("the computer's side keeps its results", () => {
   const cases = coreCases();
-  let py: Outcome[] = [];
-  beforeAll(() => { py = python(cases); }, 300_000);
 
   it("gives the same results, files, requests and errors", async () => {
+    const golden = new Golden("core");
     const diffs: string[] = [];
     const counts: Record<string, { cases: number; errors: number }> = {};
     for (const [i, c] of cases.entries()) {
@@ -104,13 +104,13 @@ describe.skipIf(!havePython)("the computer's side matches Python", () => {
       const ts = await runCase(c, (args) => f(...args));
       const k = (counts[c.fn] ??= { cases: 0, errors: 0 });
       k.cases++;
-      if ("error" in py[i]!) k.errors++;
-      const d = diff(`${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 200)})`, normal(c, py[i]!), normal(c, ts));
+      if ("error" in ts) k.errors++;
+      const d = golden.check(i, `${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 200)})`, normal(c, ts));
       if (d) diffs.push(d);
     }
-    if (diffs.length && process.env.DOP_PARITY_DIFFS) writeFileSync(process.env.DOP_PARITY_DIFFS, diffs.join("\n\n"));
+    diffs.push(...golden.finish());
     expect(diffs.slice(0, 10)).toEqual([]);
-    console.log(`core parity, ${cases.length} cases: ` +
+    console.log(`core, ${cases.length} cases: ` +
       Object.entries(counts).map(([fn, n]) => `${fn} ${n.cases}${n.errors ? ` (${n.errors} raise)` : ""}`).join(", "));
     for (const fn of Object.keys(TS)) expect(counts[fn]?.cases, fn).toBeGreaterThan(0);
   }, 300_000);

@@ -1,27 +1,29 @@
-// Python is the reference for the MCP server: each of dayonpaper/server.py's twelve tools is
-// called with the same arguments in the same sandbox (see parity/core_env.ts: a fresh HOME and
-// output folder, the reader's config or none, programs on PATH and canned HTTP answers), through
-// ts/parity/core_py.py and through src/server/tools.ts, and the JSON each returns, the files left
-// behind and the requests made must match. The tools' names, descriptions, parameters and
-// defaults, the server's instructions and `dayonpaper tool` are compared too.
+// The MCP server's twelve tools (src/server/tools.ts), each called with the arguments an assistant
+// sends in a sandbox (test/cases/core_env.ts: a fresh HOME and output folder, the reader's config or
+// none, programs on PATH and canned HTTP answers), plus the tools' names, descriptions, parameters
+// and defaults, the server's instructions and `dayonpaper tool`. The JSON each returns, the files
+// left behind and the requests made are kept in test/golden/server.json (see test/golden.ts); before
+// the Python version was removed every case matched dayonpaper/server.py, evened out as below.
+// Runs on Linux, where these suites were checked against Python (the sandbox's fake programs are
+// shell scripts, and the paths and platform checks are Linux's).
 //
-// What is evened out before comparing, and why:
+// What is evened out before keeping, and why:
 // - the rendered HTML itself, and the size and SHA-256 of an archived HTML paper: Python's chess
-//   diagram comes from python-chess, which isn't installed here (a stand-in draws "<svg/>"), and
-//   test/render.parity.test.ts compares the page itself
+//   diagram came from python-chess, which was stood in for, and test/render.golden.test.ts keeps
+//   the page itself
 // - the wording of the schema's type errors (zod's, not pydantic's), as in
-//   test/schema.parity.test.ts; their fields, and the schema's own "Value error, ..." messages, are
-//   compared
+//   test/schema.golden.test.ts; their fields, and the schema's own "Value error, ..." messages, are
+//   kept
 // - the wording of JSON parse errors in `dayonpaper tool`'s "Couldn't read the arguments" (V8's,
 //   not Python's json's)
-// No PDF is made on either side (no browser on PATH), so render_newspaper's note is compared too.
-import { writeFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
+// No PDF is made (no browser on PATH), so render_newspaper's note is kept too.
+import { describe, expect, it } from "vitest";
 import { tool as cliTool } from "../src/server/cli.js";
 import { checkArgs, DESCRIPTIONS, INSTRUCTIONS, TOOLS, type ToolName } from "../src/server/tools.js";
 import { PyError } from "../src/render/py.js";
-import { serverCases } from "../parity/server_cases.js";
-import { diff, havePython, numbers, python, runCase, sortedFiles, type CoreCase, type Outcome } from "../parity/core_env.js";
+import { serverCases } from "./cases/server_cases.js";
+import { numbers, runCase, sortedFiles, type CoreCase, type Outcome } from "./cases/core_env.js";
+import { Golden } from "./golden.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function callTool(name: ToolName, kwargs: Record<string, unknown>): Promise<unknown> {
@@ -51,7 +53,7 @@ function normal(c: CoreCase, o: Outcome): unknown {
     '\\"html\\": {\\n$1\\"name\\": \\"paper.html\\", (size and hash)');
   const out = JSON.parse(text);
   // the schema's own rules ("Value error, ...") must read the same; type errors are worded by zod,
-  // not pydantic, so only their field is compared (as in test/schema.parity.test.ts)
+  // not pydantic, so only their field is kept (as in test/schema.golden.test.ts)
   if (c.fn === "server.render_newspaper" && out.ok?.ok === false) {
     out.ok.errors = out.ok.errors.map((e: { field: string; problem: string }) => ({ field: e.field, problem: e.problem.startsWith("Value error, ") ? e.problem : "(type)" }));
   }
@@ -59,12 +61,11 @@ function normal(c: CoreCase, o: Outcome): unknown {
   return out;
 }
 
-describe.skipIf(!havePython)("the MCP server matches Python", () => {
+describe.skipIf(process.platform !== "linux")("the MCP server keeps its results", () => {
   const cases = serverCases();
-  let py: Outcome[] = [];
-  beforeAll(() => { py = python(cases); }, 300_000);
 
   it("gives the same JSON, files, requests and errors for every tool", async () => {
+    const golden = new Golden("server");
     const diffs: string[] = [];
     const counts: Record<string, number> = {};
     for (const [i, c] of cases.entries()) {
@@ -72,12 +73,12 @@ describe.skipIf(!havePython)("the MCP server matches Python", () => {
       if (!f) throw new Error(`no TypeScript call for ${c.fn}`);
       const ts = await runCase(c, (args) => f(...args));
       counts[c.fn] = (counts[c.fn] ?? 0) + 1;
-      const d = diff(`${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 200)})`, normal(c, py[i]!), normal(c, ts));
+      const d = golden.check(i, `${c.fn}(${JSON.stringify(c.args ?? []).slice(0, 200)})`, normal(c, ts));
       if (d) diffs.push(d);
     }
-    if (diffs.length && process.env.DOP_PARITY_DIFFS) writeFileSync(process.env.DOP_PARITY_DIFFS, diffs.join("\n\n"));
+    diffs.push(...golden.finish());
     expect(diffs.slice(0, 10)).toEqual([]);
-    console.log(`server parity, ${cases.length} cases: ` + Object.entries(counts).map(([fn, n]) => `${fn} ${n}`).join(", "));
+    console.log(`server, ${cases.length} cases: ` + Object.entries(counts).map(([fn, n]) => `${fn} ${n}`).join(", "));
     for (const fn of Object.keys(TS)) expect(counts[fn], fn).toBeGreaterThan(0);
   }, 300_000);
 });

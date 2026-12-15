@@ -1,7 +1,7 @@
 // The puzzles' rules, checked on 400 days in a row (a leap day among them): the port draws its own
 // random numbers, so its grids can't be compared with Python's, but every one has to follow
-// Python's rules. The picks from the bundled banks are compared with Python in
-// test/logic.parity.test.ts.
+// Python's rules. The picks from the bundled banks, which matched Python's, are kept in
+// test/logic.golden.test.ts.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,6 +1,6 @@
 // html.unescape: named and numeric character references, by the HTML 5 rules Python follows,
 // including its fix-ups for invalid numbers and its longest-match for names written without ";".
-// The table is Python's html.entities.html5 (test/core.parity.test.ts checks it is the same).
+// The table is Python's html.entities.html5 (test/core.golden.test.ts keeps it).
 import HTML5 from "./html5-entities.json" with { type: "json" };
 
 const NAMES = HTML5 as Record<string, string>;

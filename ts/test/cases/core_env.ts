@@ -1,18 +1,17 @@
-// The TypeScript side of parity/core_py.py's sandbox: each case runs in a fresh folder ("<T>")
-// with HOME, DAYONPAPER_OUT and PATH inside it, the case's files and programs, canned HTTP answers
-// in place of the network, and the time fixed at 2026-12-13 12:00 UTC. Results are spelled as
-// core_py.py spells them, so the two can be compared as JSON.
-import { spawnSync } from "node:child_process";
+// The sandbox the golden suites run each case in (test/core.golden.test.ts, server.golden.test.ts,
+// standalone.golden.test.ts): a fresh folder ("<T>") with HOME, DAYONPAPER_OUT and PATH inside it,
+// the case's files and programs, canned HTTP answers in place of the network, and the time fixed at
+// 2026-12-13 12:00 UTC. Results are spelled the way the Python version spelled them (these suites
+// were checked against it, case by case, before it was removed), so the kept digests still hold.
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-import { clock } from "../src/core/clock.js";
-import { PyFloat } from "../src/core/config.js";
-import { net } from "../src/core/http.js";
-import { errorMessage } from "../src/core/py.js";
-import { PyError } from "../src/render/py.js";
-import { pyRepr } from "../src/schema.js";
+import { clock } from "../../src/core/clock.js";
+import { PyFloat } from "../../src/core/config.js";
+import { net } from "../../src/core/http.js";
+import { errorMessage } from "../../src/core/py.js";
+import { PyError } from "../../src/render/py.js";
+import { pyRepr } from "../../src/schema.js";
 
 export const NOW = new Date("2026-12-13T12:00:00Z");
 
@@ -26,30 +25,13 @@ export interface CoreCase {
   bin?: Record<string, string>;
   /** one answer for every call to the URL, or a list used one call at a time */
   http?: Record<string, Canned | Canned[]>;
-  /** process.platform for the case (sys.platform on the Python side), e.g. "darwin" for launchd */
+  /** process.platform for the case, e.g. "darwin" for launchd */
   platform?: string;
 }
 
 /** A request made; a POST has its method and its JSON body too. */
 export interface Request { url: string; ua: string | null; timeout: number; follow: boolean; method?: "POST"; body?: unknown }
 export type Outcome = ({ ok: unknown } | { error: string; msg: string }) & { files: Record<string, string>; requests: Request[] };
-
-// ---- Python ----------------------------------------------------------------------------------------
-
-export const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const PY_REPO = process.env.DOP_PYTHON_REPO ?? REPO;
-const PY = process.env.DOP_PYTHON ?? "python3";
-export const havePython = spawnSync(PY, ["-c", "import pydantic, jinja2"], { cwd: REPO }).status === 0;
-if (!havePython && process.env.DOP_PARITY === "require") throw new Error(`${PY} with pydantic and jinja2 is required for parity tests`);
-
-export function python(cases: CoreCase[], script = "core_py.py"): Outcome[] {
-  const r = spawnSync(PY, [join(REPO, "ts/parity", script)], {
-    cwd: PY_REPO, input: JSON.stringify(cases), encoding: "utf-8", env: { ...process.env, PYTHONPATH: PY_REPO },
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  if (r.status !== 0) throw new Error(r.stderr);
-  return JSON.parse(r.stdout);
-}
 
 // ---- values ----------------------------------------------------------------------------------------
 
@@ -75,7 +57,7 @@ export function numbers(v: unknown): unknown {
   return v;
 }
 
-/** Results spelled as the Python side spells them. */
+/** Results spelled as the Python version spelled them (inf, nan and -0 written out). */
 export function plain(v: unknown): unknown {
   if (v instanceof PyFloat) return v.value;
   if (typeof v === "number") {
@@ -90,7 +72,7 @@ export function plain(v: unknown): unknown {
 
 /** The Python exception a TypeScript error stands for, with its str(). */
 export function pyError(e: unknown): { error: string; msg: string } {
-  // a caller that already worked out the Python error (test/standalone.parity.test.ts)
+  // a caller that already worked out the Python error (test/standalone.golden.test.ts)
   if (e && typeof e === "object" && "asPy" in e) return (e as { asPy: { error: string; msg: string } }).asPy;
   if (e instanceof PyError) return { error: e.pyType, msg: errorMessage(e) };
   const err = e as Error & { code?: string };
@@ -125,7 +107,7 @@ function snapshot(t: string): Record<string, string> {
   return sortedFiles(files);
 }
 
-/** Run `call` in the case's sandbox and spell the outcome as core_py.py does. */
+/** Run `call` in the case's sandbox and spell the outcome as the Python version did. */
 export async function runCase(c: CoreCase, call: (args: unknown[], t: string) => unknown): Promise<Outcome> {
   const t = realpathSync(mkdtempSync(join(tmpdir(), "dop-core-ts-")));
   const savedEnv = { ...process.env };
@@ -186,19 +168,7 @@ export async function runCase(c: CoreCase, call: (args: unknown[], t: string) =>
   }
 }
 
-/** Files by path (Python lists them folder by folder), so the two sides compare as JSON. */
+/** Files by path, so outcomes compare as JSON. */
 export function sortedFiles(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-}
-
-/** Compare outcomes as JSON; `normalize` evens out the differences a test accepts. */
-export function diff(label: string, py: unknown, ts: unknown): string | null {
-  const a = JSON.stringify(py), b = JSON.stringify(ts);
-  if (a === b) return null;
-  // where they part, and the whole of both when DOP_PARITY_DIFFS asks for a file of differences
-  let at = 0;
-  while (a[at] === b[at]) at++;
-  const n = process.env.DOP_PARITY_DIFFS ? Infinity : 1500;
-  return `${label}\n  first difference at ${at}: py=…${a.slice(Math.max(0, at - 80), at + 200)}\n  ts=…${b.slice(Math.max(0, at - 80), at + 200)}` +
-    `\n  py=${a.slice(0, n)}\n  ts=${b.slice(0, n)}`;
 }

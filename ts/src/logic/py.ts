@@ -2,7 +2,7 @@
 // truthiness, the sign of %, sorting text by code point, subscripting parsed JSON, and the
 // calendar arithmetic of datetime (dates as "YYYY-MM-DD", years 1 to 9999, as Python has them).
 //
-// Each is checked against Python itself by test/logic.parity.test.ts, through the functions that use it.
+// Each matched Python through the functions that use it; test/logic.golden.test.ts keeps their results.
 import { PyError, toordinal } from "../render/py.js";
 import { pyRepr } from "../schema.js";
 
