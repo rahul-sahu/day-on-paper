@@ -45,6 +45,10 @@ export async function chromePdf(htmlPath: string, pdfPath: string): Promise<stri
     // reader to give App Management to whatever started Chrome: Claude, here. This switch
     // turns the clone off. Chrome reads only one --disable-features, so add to this one.
     "--disable-features=MacAppCodeSignClone",
+    // Chrome reaches for the macOS keychain at start. Where it finds none (a HOME without
+    // ~/Library/Keychains, as in tests) macOS shows "Keychain Not Found". A PDF needs no saved
+    // passwords, so use a stand-in keychain and Chrome's own plain store.
+    "--use-mock-keychain", "--password-store=basic",
     `--user-data-dir=${profile}`, "--no-pdf-header-footer", "--print-to-pdf-no-header",
     "--run-all-compositor-stages-before-draw", "--virtual-time-budget=5000",
     `--print-to-pdf=${resolve(pdfPath)}`, pathToFileURL(resolve(htmlPath)).href,
