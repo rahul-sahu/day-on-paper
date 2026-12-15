@@ -29,9 +29,9 @@ const report = [`${packed.filename}: ${kb(packed.size)} packed, ${kb(packed.unpa
 console.log(report.join("\n"));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### npm package\n\n\`\`\`\n${report.join("\n")}\n\`\`\`\n`);
 
-// 2. what it holds: the bundle and the files npm always adds, never the source, tests or parity harness
+// 2. what it holds: the bundle and the files npm always adds, never the source, tests or assets
 const allowed = (p) => p.startsWith("dist/bundle/") || ["package.json", "README.md"].includes(p);
-const stray = files.filter((p) => !allowed(p) || /^(src|test|parity|scripts|node_modules)\//.test(p));
+const stray = files.filter((p) => !allowed(p) || /^(src|test|assets|scripts|node_modules)\//.test(p));
 if (stray.length) fail(`unexpected files in the tarball: ${stray.join(", ")}`);
 for (const need of [pkg.bin["day-on-paper"], "dist/bundle/server/pdfium.wasm", "dist/bundle/LICENSE", "package.json", "README.md"])
   if (!files.includes(need)) fail(`the tarball lacks ${need}`);

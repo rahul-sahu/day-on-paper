@@ -10,7 +10,7 @@
 // Plain files only. Re-making a day's paper replaces that day's folder, and the index is rebuilt
 // from the folders, so a day's folder can be deleted or copied by hand. Every file is written to a
 // temporary name and renamed, so nothing is ever left half written. Format 2, as Python writes it
-// (test/core.parity.test.ts compares the files).
+// (test/core.golden.test.ts keeps the files).
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, sep } from "node:path";

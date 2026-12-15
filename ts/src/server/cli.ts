@@ -45,7 +45,7 @@ import { VERSION } from "../version.js";
 import { Exit, parseArgs, type Parsed } from "./args.js";
 import { serve } from "./mcp.js";
 import { checkArgs, PRIVACY, PUZZLE_NAMES, SETUP_QUESTIONS, TOOLS, type Shown, type ToolName } from "./tools.js";
-import SAMPLE from "../../../dayonpaper/data/sample_news.json" with { type: "json" };
+import SAMPLE from "../../assets/data/sample_news.json" with { type: "json" };
 
 export interface Io {
   out: (text: string) => void;

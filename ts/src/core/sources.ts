@@ -1,7 +1,7 @@
 // Data the paper needs when no assistant is around to fetch it, ported from dayonpaper/sources.py:
 // headlines from RSS and Atom feeds and the weather from Open-Meteo, all free and with no keys.
 // Fetching goes through src/core/http.ts; the parsing below is Python's, step by step, and
-// test/core.parity.test.ts feeds both the same answers.
+// test/core.golden.test.ts keeps what it makes of canned answers.
 import { pyGet, pyInt, pyItem, pyOr, pyStrip, pyTruthy, pyTypeName } from "../logic/py.js";
 import { PyError, pyFixed, pyRound, pyStr } from "../render/py.js";
 import { rfc2822ToIso } from "./emaildate.js";

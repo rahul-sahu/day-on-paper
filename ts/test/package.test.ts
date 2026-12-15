@@ -1,4 +1,4 @@
-// The npm package, the Claude Desktop extension, the TypeScript plugin and the MCP Registry entry
+// The npm package, the Claude Desktop extension, the Claude Code plugin and the MCP Registry entry
 // must all name the same package at the same version, taken from package.json.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -9,10 +9,9 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf-8
 const json = (rel: string) => JSON.parse(read(rel));
 const pkg = json("../package.json");
 const manifest = json("../mcpb/manifest.json");
-const plugin = json("../../plugin-ts/.claude-plugin/plugin.json");
-const mcp = json("../../plugin-ts/.mcp.json");
+const plugin = json("../../plugin/.claude-plugin/plugin.json");
+const mcp = json("../../plugin/.mcp.json");
 const server = json("../../server.json");
-const tag = /-/.test(pkg.version) || pkg.version.startsWith("0.") ? "next" : "latest";
 
 describe("one version, one name", () => {
   it("stamped everything from package.json (npm run stamp)", () => {
@@ -39,12 +38,16 @@ describe("one version, one name", () => {
     expect(server.packages.find((p: any) => p.registryType === "npm").identifier).toBe(pkg.name);
   });
 
-  it("has the TypeScript plugin run the npm package from the dist-tag this version publishes under", () => {
-    expect(mcp.mcpServers[pkg.name]).toEqual({ command: "npx", args: ["-y", `${pkg.name}@${tag}`, "mcp"] });
-    for (const f of readdirSync(new URL("../../plugin-ts/", import.meta.url), { recursive: true }).map(String).filter((f) => f.endsWith(".md"))) {
-      const text = read(`../../plugin-ts/${f}`);
-      expect(text, f).not.toMatch(/\buvx?\b|dayonpaper-mcp|git\+https/);
-      for (const m of text.matchAll(/day-on-paper@(\w+)/g)) expect(m[1], f).toBe(tag);
+  it("has the plugin, and every install line in the docs, run this exact version of the npm package", () => {
+    // Anthropic's plugin directory refuses a dist-tag (@next, @latest) or a range
+    expect(mcp.mcpServers[pkg.name]).toEqual({ command: "npx", args: ["-y", `${pkg.name}@${pkg.version}`, "mcp"] });
+    const plugin = readdirSync(new URL("../../plugin/", import.meta.url), { recursive: true }).map(String)
+      .filter((f) => f.endsWith(".md")).map((f) => `../../plugin/${f}`);
+    for (const f of [...plugin, "../README.md", "../../README.md", "../../docs/SKILL.md", "../../docs/index.html"]) {
+      const text = read(f);
+      if (f.startsWith("../../plugin/")) expect(text, f).not.toMatch(/\buvx?\b|dayonpaper-mcp|git\+https/);
+      // a dist-tag or any version: npx's package spec (not `plugin@marketplace` or a git commit)
+      for (const m of text.matchAll(/\bday-on-paper@(next|latest|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) expect(m[1], f).toBe(pkg.version);
     }
   });
 });

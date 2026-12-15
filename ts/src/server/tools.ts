@@ -1,7 +1,7 @@
 // The twelve tools of dayonpaper/server.py, as plain functions: the same names, parameters and
 // defaults, the same descriptions and the same JSON back. The MCP server (src/server/mcp.ts) and
-// `dayonpaper tool` (src/server/cli.ts) both call these; test/server.parity.test.ts calls them
-// next to Python's.
+// `dayonpaper tool` (src/server/cli.ts) both call these; test/server.golden.test.ts keeps what they
+// return, which matched Python's.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, extname } from "node:path";
 import { evaluate, type Stock } from "../logic/finance.js";

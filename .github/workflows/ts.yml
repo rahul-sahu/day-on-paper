@@ -6,86 +6,26 @@ on:
       - "ts/**"
       - ".github/workflows/ts.yml"
       # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
-      - "plugin-ts/**"
+      - "plugin/**"
+      - ".claude-plugin/**"
       - "server.json"
       - "LICENSE"
-      # the Python the port copies, which the parity job checks it against
-      - "dayonpaper/schema.py"
-      - "dayonpaper/render.py"
-      - "dayonpaper/fontcss.py"
-      - "dayonpaper/forecast.py"
-      - "dayonpaper/coupons.py"
-      - "dayonpaper/puzzles.py"
-      - "dayonpaper/occasions.py"
-      - "dayonpaper/finance.py"
-      - "dayonpaper/mood.py"
-      - "dayonpaper/quotes.py"
-      - "dayonpaper/writer.py"
-      - "dayonpaper/templates/**"
-      - "dayonpaper/fonts/**"
-      - "dayonpaper/data/coupons.json"
-      - "dayonpaper/data/quotes.json"
-      - "dayonpaper/data/riddles.json"
-      - "dayonpaper/data/chess_puzzles.json"
-      - "dayonpaper/__init__.py"
-      - "dayonpaper/server.py"
-      - "dayonpaper/cli.py"
-      - "dayonpaper/config.py"
-      - "dayonpaper/archive.py"
-      - "dayonpaper/sources.py"
-      - "dayonpaper/printing.py"
-      - "dayonpaper/deliver.py"
-      - "dayonpaper/schedule.py"
-      - "dayonpaper/pdf.py"
-      - "dayonpaper/calendar_mcp.py"
-      - "dayonpaper/llm.py"
-      - "dayonpaper/runner.py"
-      - "dayonpaper/data/haiku.json"
-      - "dayonpaper/data/sample_news.json"
-      - "examples/sample_edition.json"
+      - "README.md"
+      - "docs/SKILL.md"
+      - "docs/index.html"
   push:
     branches: [main]
     paths:
       - "ts/**"
       - ".github/workflows/ts.yml"
       # the files ts/scripts/stamp-version.mjs keeps in step with ts/package.json
-      - "plugin-ts/**"
+      - "plugin/**"
+      - ".claude-plugin/**"
       - "server.json"
       - "LICENSE"
-      # the Python the port copies, which the parity job checks it against
-      - "dayonpaper/schema.py"
-      - "dayonpaper/render.py"
-      - "dayonpaper/fontcss.py"
-      - "dayonpaper/forecast.py"
-      - "dayonpaper/coupons.py"
-      - "dayonpaper/puzzles.py"
-      - "dayonpaper/occasions.py"
-      - "dayonpaper/finance.py"
-      - "dayonpaper/mood.py"
-      - "dayonpaper/quotes.py"
-      - "dayonpaper/writer.py"
-      - "dayonpaper/templates/**"
-      - "dayonpaper/fonts/**"
-      - "dayonpaper/data/coupons.json"
-      - "dayonpaper/data/quotes.json"
-      - "dayonpaper/data/riddles.json"
-      - "dayonpaper/data/chess_puzzles.json"
-      - "dayonpaper/__init__.py"
-      - "dayonpaper/server.py"
-      - "dayonpaper/cli.py"
-      - "dayonpaper/config.py"
-      - "dayonpaper/archive.py"
-      - "dayonpaper/sources.py"
-      - "dayonpaper/printing.py"
-      - "dayonpaper/deliver.py"
-      - "dayonpaper/schedule.py"
-      - "dayonpaper/pdf.py"
-      - "dayonpaper/calendar_mcp.py"
-      - "dayonpaper/llm.py"
-      - "dayonpaper/runner.py"
-      - "dayonpaper/data/haiku.json"
-      - "dayonpaper/data/sample_news.json"
-      - "examples/sample_edition.json"
+      - "README.md"
+      - "docs/SKILL.md"
+      - "docs/index.html"
 
 permissions:
   contents: read
@@ -113,40 +53,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-
-  parity:
-    # The TypeScript port has to accept, fix up and refuse exactly what the Python version does,
-    # print the same page from the same edition, work out the same dates, flags, moods and puzzle
-    # picks, edit config.toml and keep the archive the same way, read feeds, weather and quotes the
-    # same way, answer every MCP tool with the same JSON, and run the whole command line, the
-    # calendar, the model client and the morning run the same way against a fake calendar server
-    # and fake models (python-chess, httpx, anthropic, pypdf and the MCP SDK are stood in for, so
-    # only pydantic and jinja2 are needed).
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.13"]
-    defaults:
-      run:
-        working-directory: ts
-    env:
-      DOP_PARITY: require
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - run: python -m pip install "pydantic==2.13.5" "jinja2==3.1.6"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: ts/package-lock.json
-      - run: npm ci
-      - run: >-
-          npx vitest run test/schema.parity.test.ts test/render.parity.test.ts test/py.test.ts test/logic.parity.test.ts
-          test/core.parity.test.ts test/server.parity.test.ts test/standalone.parity.test.ts
 
   electron:
     # Claude Desktop runs a .mcpb's server on its own Electron Node, where native add-ons fail. The

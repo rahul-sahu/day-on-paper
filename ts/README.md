@@ -12,19 +12,19 @@ Add it to any MCP client as a local (stdio) server:
 ```json
 {
   "mcpServers": {
-    "day-on-paper": { "command": "npx", "args": ["-y", "day-on-paper@next", "mcp"] }
+    "day-on-paper": { "command": "npx", "args": ["-y", "day-on-paper@0.9.0", "mcp"] }
   }
 }
 ```
 
-Claude Code: `claude mcp add --scope user day-on-paper -- npx -y day-on-paper@next mcp`
+Claude Code: `claude mcp add --scope user day-on-paper -- npx -y day-on-paper@0.9.0 mcp`
 
 It also works as a command line without an assistant:
 
 ```sh
-npx day-on-paper@next start      # your first paper in under a minute
-npx day-on-paper@next setup      # five quick questions to make it yours
-npx day-on-paper@next --help     # everything else
+npx day-on-paper@0.9.0 start      # your first paper in under a minute
+npx day-on-paper@0.9.0 setup      # five quick questions to make it yours
+npx day-on-paper@0.9.0 --help     # everything else
 ```
 
 Needs Node.js 22 or newer, and Google Chrome (or Chromium) for the PDF. The package has no

@@ -1,4 +1,4 @@
-// The ported page has to print on exactly two Letter pages, as the Python one does.
+// The page has to print on exactly two Letter pages, as the Python version's did.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,8 +8,8 @@ import { findChrome, htmlToPdf } from "../src/core/pdf.js";
 import { renderHtml, type Puzzle } from "../src/render/template.js";
 import { checkEdition } from "../src/schema.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
-const PUZZLES: Record<string, Puzzle[]> = JSON.parse(readFileSync(new URL("../parity/puzzles.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("./fixtures/sample_edition.json", import.meta.url), "utf-8"));
+const PUZZLES: Record<string, Puzzle[]> = JSON.parse(readFileSync(new URL("./cases/puzzles.json", import.meta.url), "utf-8"));
 
 // GitHub's runners have Chrome; a computer without one skips this.
 describe.skipIf(!findChrome())("the sample edition in Chrome", () => {

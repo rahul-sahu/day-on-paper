@@ -9,7 +9,7 @@ import { findChrome } from "../src/core/pdf.js";
 import { checkEdition, type Edition } from "../src/schema.js";
 import { showNewspaper } from "../src/server/tools.js";
 
-const SAMPLE = JSON.parse(readFileSync(new URL("../../examples/sample_edition.json", import.meta.url), "utf-8"));
+const SAMPLE = JSON.parse(readFileSync(new URL("./fixtures/sample_edition.json", import.meta.url), "utf-8"));
 const sample = (): Edition => {
   const c = checkEdition(SAMPLE);
   if (!c.ok) throw new Error(JSON.stringify(c.errors));

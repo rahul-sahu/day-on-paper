@@ -1,5 +1,5 @@
-// Pieces of src/core that the parity tests reach only through Python's eyes: the XML reader's
-// tree, the launchd job the port writes (which runs the bundle, not Python), and HTTP errors.
+// Pieces of src/core that the golden suites keep only as the Python version saw them: the XML
+// reader's tree, the launchd job the port writes (which runs the bundle, not Python), and HTTP errors.
 import { describe, expect, it } from "vitest";
 import { get, net, withParams } from "../src/core/http.js";
 import { plistDict, plistXml } from "../src/core/schedule.js";

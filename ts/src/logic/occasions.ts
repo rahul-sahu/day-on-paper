@@ -1,6 +1,6 @@
 // Birthdays and anniversaries, today and the next N days: ported from dayonpaper/occasions.py.
 // Dates are "YYYY-MM-DD" text, as the schema has them. The Python's quirks are kept on purpose
-// (see the notes on each function); test/logic.parity.test.ts checks the port against it.
+// (see the notes on each function); test/logic.golden.test.ts keeps the results, which matched it.
 import { PyError, pyStr, strftime } from "../render/py.js";
 import { daysBetween, pyDate, pyGet, pyInt, pyItem, pyMod, pyOr, pyStrip, pyStripChars, pyTruthy, strptimeYmd, ymd } from "./py.js";
 

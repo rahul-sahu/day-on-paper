@@ -1,6 +1,6 @@
 // The reader's settings in ~/.dayonpaper/config.toml: ported from dayonpaper/config.py. The same
 // file, the same sample, the same defaults and the same edits, which keep comments and everything
-// else in the file (test/core.parity.test.ts checks the edits against Python's).
+// else in the file (test/core.golden.test.ts keeps the edits, which matched Python's).
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";

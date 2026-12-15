@@ -3,8 +3,8 @@
 // Any model (Claude, ChatGPT, Gemini, or a local model) fills this schema. Limits are enforced
 // here, not in prompts, so every model produces a paper that fits on two pages.
 //
-// Parity with Python is checked by test/schema.parity.test.ts, which feeds the same inputs to
-// pydantic and to this file. Pydantic's "lax mode" accepts more than plain JSON types (numbers
+// It was checked against Python (pydantic) on the inputs test/schema.golden.test.ts still keeps
+// the results of. Pydantic's "lax mode" accepts more than plain JSON types (numbers
 // as strings, "yes" for true, midnight datetimes for dates), so the helpers below copy those
 // rules, because models do send such values and Python accepts them today.
 import { z } from "zod";

@@ -14,20 +14,24 @@ ask for, and tell them what you're about to install before you run it.
 If you can see the `day-on-paper` tools (`get_newspaper_spec`, `render_newspaper`) or the
 `day-on-paper` skill, skip to step 4.
 
-## 2. Make sure uv is there
+## 2. Make sure Node.js is there
 
-The server runs with `uvx`, which fetches Python by itself. If `uvx --version` fails and you can
-run commands, tell the reader you'll install uv, then run the official installer from
-docs.astral.sh/uv. If you can't run commands, ask them to install it from there.
+The server runs with `npx`, which comes with Node.js. It needs Node.js 22 or newer. If
+`node --version` fails or shows an older version, ask the reader to install Node.js from
+nodejs.org (don't install it for them without asking). Claude Desktop doesn't need this step: its
+extension brings its own.
 
 ## 3. Install for this assistant (pick the first that fits)
 
 | You are running in | Do this |
 |---|---|
 | Claude Code | `claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper`, then ask the reader to run `/reload-plugins` |
-| Claude Desktop chat | Ask the reader to open Settings, Developer, Edit Config, and add the server below under `mcpServers`, then restart Claude |
-| ChatGPT desktop app | Ask the reader to open Settings, MCP servers, Add server, choose STDIO, command `uvx`, arguments `--from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp`, then Restart |
-| Codex CLI | Add the server below to `~/.codex/config.toml` as `[mcp_servers.day-on-paper]` with the same command and arguments |
+| Claude Desktop chat | Ask the reader to download `day-on-paper.mcpb` from the newest release at github.com/rahul-sahu/day-on-paper/releases and open it, then restart Claude |
+| ChatGPT desktop app | Ask the reader to open Settings, MCP servers, Add server, choose STDIO, command `npx`, arguments `-y day-on-paper@0.9.0 mcp`, then Restart |
+| Codex | `codex mcp add day-on-paper -- npx -y day-on-paper@0.9.0 mcp` |
+| Cursor | Add the server below to `~/.cursor/mcp.json` under `mcpServers` |
+| VS Code | `code --add-mcp '{"name":"day-on-paper","command":"npx","args":["-y","day-on-paper@0.9.0","mcp"]}'` |
+| Gemini CLI | Add the server below to `~/.gemini/settings.json` under `mcpServers` |
 | LM Studio | Ask the reader to add the server below to `mcp.json` from the Program tab |
 | Any other agent that can run commands | `npx skills add rahul-sahu/day-on-paper`. The `day-on-paper` skill adds the server the first time it runs, or add the server below to the agent's MCP settings yourself |
 | No way to run local tools (web or phone apps) | Tell the reader Day on Paper needs a desktop app for now, and that a hosted version for web, phone and Grok is planned once the project reaches 100 GitHub stars |
@@ -37,8 +41,8 @@ The server, for any MCP config:
 ```json
 {
   "day-on-paper": {
-    "command": "uvx",
-    "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"]
+    "command": "npx",
+    "args": ["-y", "day-on-paper@0.9.0", "mcp"]
   }
 }
 ```

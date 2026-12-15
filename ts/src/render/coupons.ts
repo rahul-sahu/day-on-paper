@@ -1,6 +1,6 @@
 // Tear-off coupons for the bottom of page 2, ported from dayonpaper/coupons.py. The bank is the
 // same JSON file, bundled in at build time, and the pick by date is the same arithmetic.
-import BANK from "../../../dayonpaper/data/coupons.json" with { type: "json" };
+import BANK from "../../assets/data/coupons.json" with { type: "json" };
 import type { Edition } from "../schema.js";
 import { toordinal } from "./py.js";
 

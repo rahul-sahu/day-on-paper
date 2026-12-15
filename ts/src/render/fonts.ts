@@ -8,25 +8,25 @@
 // The .woff2 files are inlined as base64 when the code is bundled (esbuild's base64 loader in
 // scripts/build.mjs, and the same in vitest.config.ts), so the bundle carries them and reads no
 // file at run time. Same faces, same order and same unicode ranges as Python, which skips the
-// files that don't exist (Cousine has only bold upright); test/render.parity.test.ts compares the CSS.
-import gelasio_latin_400_normal from "../../../dayonpaper/fonts/gelasio-latin-400-normal.woff2";
-import gelasio_latin_ext_400_normal from "../../../dayonpaper/fonts/gelasio-latin-ext-400-normal.woff2";
-import gelasio_latin_400_italic from "../../../dayonpaper/fonts/gelasio-latin-400-italic.woff2";
-import gelasio_latin_ext_400_italic from "../../../dayonpaper/fonts/gelasio-latin-ext-400-italic.woff2";
-import gelasio_latin_700_normal from "../../../dayonpaper/fonts/gelasio-latin-700-normal.woff2";
-import gelasio_latin_ext_700_normal from "../../../dayonpaper/fonts/gelasio-latin-ext-700-normal.woff2";
-import gelasio_latin_700_italic from "../../../dayonpaper/fonts/gelasio-latin-700-italic.woff2";
-import gelasio_latin_ext_700_italic from "../../../dayonpaper/fonts/gelasio-latin-ext-700-italic.woff2";
-import arimo_latin_400_normal from "../../../dayonpaper/fonts/arimo-latin-400-normal.woff2";
-import arimo_latin_ext_400_normal from "../../../dayonpaper/fonts/arimo-latin-ext-400-normal.woff2";
-import arimo_latin_400_italic from "../../../dayonpaper/fonts/arimo-latin-400-italic.woff2";
-import arimo_latin_ext_400_italic from "../../../dayonpaper/fonts/arimo-latin-ext-400-italic.woff2";
-import arimo_latin_700_normal from "../../../dayonpaper/fonts/arimo-latin-700-normal.woff2";
-import arimo_latin_ext_700_normal from "../../../dayonpaper/fonts/arimo-latin-ext-700-normal.woff2";
-import arimo_latin_700_italic from "../../../dayonpaper/fonts/arimo-latin-700-italic.woff2";
-import arimo_latin_ext_700_italic from "../../../dayonpaper/fonts/arimo-latin-ext-700-italic.woff2";
-import cousine_latin_700_normal from "../../../dayonpaper/fonts/cousine-latin-700-normal.woff2";
-import cousine_latin_ext_700_normal from "../../../dayonpaper/fonts/cousine-latin-ext-700-normal.woff2";
+// files that don't exist (Cousine has only bold upright); test/render.golden.test.ts keeps the CSS.
+import gelasio_latin_400_normal from "../../assets/fonts/gelasio-latin-400-normal.woff2";
+import gelasio_latin_ext_400_normal from "../../assets/fonts/gelasio-latin-ext-400-normal.woff2";
+import gelasio_latin_400_italic from "../../assets/fonts/gelasio-latin-400-italic.woff2";
+import gelasio_latin_ext_400_italic from "../../assets/fonts/gelasio-latin-ext-400-italic.woff2";
+import gelasio_latin_700_normal from "../../assets/fonts/gelasio-latin-700-normal.woff2";
+import gelasio_latin_ext_700_normal from "../../assets/fonts/gelasio-latin-ext-700-normal.woff2";
+import gelasio_latin_700_italic from "../../assets/fonts/gelasio-latin-700-italic.woff2";
+import gelasio_latin_ext_700_italic from "../../assets/fonts/gelasio-latin-ext-700-italic.woff2";
+import arimo_latin_400_normal from "../../assets/fonts/arimo-latin-400-normal.woff2";
+import arimo_latin_ext_400_normal from "../../assets/fonts/arimo-latin-ext-400-normal.woff2";
+import arimo_latin_400_italic from "../../assets/fonts/arimo-latin-400-italic.woff2";
+import arimo_latin_ext_400_italic from "../../assets/fonts/arimo-latin-ext-400-italic.woff2";
+import arimo_latin_700_normal from "../../assets/fonts/arimo-latin-700-normal.woff2";
+import arimo_latin_ext_700_normal from "../../assets/fonts/arimo-latin-ext-700-normal.woff2";
+import arimo_latin_700_italic from "../../assets/fonts/arimo-latin-700-italic.woff2";
+import arimo_latin_ext_700_italic from "../../assets/fonts/arimo-latin-ext-700-italic.woff2";
+import cousine_latin_700_normal from "../../assets/fonts/cousine-latin-700-normal.woff2";
+import cousine_latin_ext_700_normal from "../../assets/fonts/cousine-latin-ext-700-normal.woff2";
 
 export const RANGES = {
   "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",

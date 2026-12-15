@@ -1,5 +1,5 @@
-// The plain logic, by hand, where no Python is needed (test/logic.parity.test.ts compares each
-// function with Python on thousands of cases). Each case here is one of Python's habits or quirks
+// The plain logic, by hand (test/logic.golden.test.ts keeps each function's results on thousands
+// of cases, which matched Python's). Each case here is one of Python's habits or quirks
 // that the port keeps on purpose.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

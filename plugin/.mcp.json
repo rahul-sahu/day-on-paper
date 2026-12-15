@@ -1,8 +1,12 @@
 {
   "mcpServers": {
     "day-on-paper": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/rahul-sahu/day-on-paper", "dayonpaper-mcp"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "day-on-paper@0.9.0",
+        "mcp"
+      ]
     }
   }
 }

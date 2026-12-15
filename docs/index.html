@@ -44,6 +44,7 @@
   .setup small { display: block; border-top: 1px solid rgba(0,0,0,.1); padding: .55rem 1rem;
                  font: .78rem/1.4 "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
   .setup small a { color: var(--ink); }
+  .setup small code { flex: none; padding: 0; font: .76rem/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
 
   /* both pages fully visible, side by side; a swipeable row on phones */
   .previews { display: flex; gap: 1.25rem; align-items: flex-start; padding: 1rem 0 2rem; }
@@ -80,10 +81,10 @@
       </div>
       <div class="setup" id="setup" hidden>
         <div class="row">
-          <code id="cmd">claude "Set up Day on Paper from https://github.com/rahul-sahu/day-on-paper and connect it to Claude Desktop"</code>
+          <code id="cmd">claude plugin install day-on-paper --marketplace rahul-sahu/day-on-paper</code>
           <button id="copy" type="button">Copy</button>
         </div>
-        <small>Paste in Terminal. Needs <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a>.</small>
+        <small>Paste in Terminal. Needs <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a> and <a href="https://nodejs.org/">Node.js</a> 22 or newer. On Claude Desktop, open <code>day-on-paper.mcpb</code> from the <a href="https://github.com/rahul-sahu/day-on-paper/releases">newest release</a> instead. Other apps: <code>npx -y day-on-paper@0.9.0 mcp</code>, see the <a href="https://github.com/rahul-sahu/day-on-paper#step-1-install-and-get-todays-paper-under-a-minute">README</a>.</small>
       </div>
     </section>
     <section class="previews" aria-label="Sample edition">
