@@ -206,7 +206,7 @@ the only version) and the first `latest` release moves it.
 
 `plugin/` is the plugin the marketplace (`.claude-plugin/marketplace.json`) installs. Its
 `.mcp.json` runs `npx -y day-on-paper@x.y.z mcp`, stamped from `ts/package.json`. Until 0.9.0 it
-ran the Python version with `uvx`; that version is kept at the git tag `python-0.8.0`.
+ran the Python version with `uvx`; that version is kept at commit `702f0ba` (the last commit with the Python package).
 
 ## What was checked, and what was not
 

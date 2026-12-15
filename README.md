@@ -115,7 +115,7 @@ Day on Paper was a Python package until 0.8.0; from 0.9.0 it is the `day-on-pape
   (the PDF comes from Chrome, Edge, Brave or Chromium). `chess_source = "lichess"` uses the bundled
   chess puzzles for now.
 - **Need the Python version?** The last one stays available:
-  `uvx --from git+https://github.com/rahul-sahu/day-on-paper@python-0.8.0 dayonpaper-mcp`.
+  `uvx --from git+https://github.com/rahul-sahu/day-on-paper@702f0babfc1b8f43f98a810efd8a57d786c04a8c dayonpaper-mcp`.
 
 ## Setup without an AI app
 

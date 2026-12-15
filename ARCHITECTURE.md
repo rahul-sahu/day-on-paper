@@ -8,7 +8,7 @@ The code is TypeScript, in `ts/`, and ships as one bundled file: the npm package
 the Claude Desktop extension (`day-on-paper.mcpb`) run the very same `index.js`, which needs no
 other packages. Until 0.8.0 Day on Paper was a Python package; the TypeScript port copies its
 behaviour exactly, and comments that say "ported from `dayonpaper/....py`" point at that version,
-kept at the git tag `python-0.8.0`.
+kept at commit `702f0ba` (the last commit with the Python package).
 
 One rule shapes the whole design: **the AI writes words, code owns facts.** Times, weather, prices,
 puzzles, answers and layout come from code. A model only writes news bites, meeting notes, gift
