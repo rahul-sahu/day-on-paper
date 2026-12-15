@@ -87,35 +87,21 @@ Ask **"Print my Day on Paper every morning at 7."** The Claude and ChatGPT deskt
 and print it on their own, while the app is open and the computer is awake. In the terminal it's
 `npx -y day-on-paper@0.9.0 schedule 07:00` (on a Mac; on Linux it gives you a line for `crontab -e`).
 
+### Updating
+
+- **Claude Code:** run `claude plugin update day-on-paper@day-on-paper`, or turn on auto-update
+  once: `/plugin` › Marketplaces › day-on-paper › auto-update. Claude Code leaves auto-update off
+  for marketplaces outside Anthropic's own.
+- **Claude Desktop:** download `day-on-paper.mcpb` from the
+  [newest release](https://github.com/rahul-sahu/day-on-paper/releases) and open it again.
+- **Other apps:** change the version in the server line (`day-on-paper@0.9.0`) to the newest one.
+
 **Privacy:** Day on Paper has no server and collects nothing. Your answers are saved in a file on
 your own computer, each day's paper is kept in a folder on that same computer, and your calendar is
 read through the tools you already use.
 
 Using Claude or ChatGPT on the web or phone? Those apps can only reach a hosted server, which comes
 once the project reaches 100 stars.
-
-## Moving from the Python version
-
-Day on Paper was a Python package until 0.8.0; from 0.9.0 it is the `day-on-paper` npm package.
-
-- **Your settings and papers carry over.** The new version reads and writes the same files:
-  `~/.dayonpaper/config.toml`, the mood log, your Google OAuth keys, and every paper kept in
-  `~/DayOnPaper/archive` (older papers without puzzles included). Your calendar sign-in carries
-  over too.
-- **Update how your app starts it.** Configs that run
-  `uvx --from git+https://github.com/rahul-sahu/day-on-paper dayonpaper-mcp` no longer work: that
-  command builds from this repository, which no longer holds the Python version. Replace it with
-  `npx -y day-on-paper@0.9.0 mcp`, as in the table above.
-  With the Claude Code plugin, run `claude plugin marketplace update day-on-paper`, then
-  `claude plugin update day-on-paper@day-on-paper`, and restart Claude Code.
-- **Morning printing on a Mac:** run `npx -y day-on-paper@0.9.0 schedule 07:00` once (with your
-  own time). It replaces the old morning job. If you installed the Python version with
-  `uv tool install`, you can then remove it with `uv tool uninstall day-on-paper`.
-- **Not carried over:** the `--http` server mode, and the Playwright and WeasyPrint PDF engines
-  (the PDF comes from Chrome, Edge, Brave or Chromium). `chess_source = "lichess"` uses the bundled
-  chess puzzles for now.
-- **Need the Python version?** The last one stays available:
-  `uvx --from git+https://github.com/rahul-sahu/day-on-paper@702f0babfc1b8f43f98a810efd8a57d786c04a8c dayonpaper-mcp`.
 
 ## Setup without an AI app
 

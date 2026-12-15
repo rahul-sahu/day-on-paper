@@ -28,8 +28,7 @@ the fake programs in `test/cases/standalone_cases.ts`), so the tests need no acc
 printer. The PDF tests run only where Chrome is installed.
 
 The golden suites (`test/*.golden.test.ts`) keep a short digest of every result of thousands of
-cases in `test/golden/`. Those results matched the Python version Day on Paper was ported from,
-case by case. If your change is meant to change results, look at what moved, then write the
+cases in `test/golden/`. If your change is meant to change results, look at what moved, then write the
 digests again and commit them with your change, saying why they moved:
 
 ```bash
